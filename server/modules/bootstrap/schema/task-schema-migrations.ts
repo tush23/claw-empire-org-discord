@@ -127,12 +127,105 @@ export function applyTaskSchemaMigrations(db: DbLike): void {
     /* already exists */
   }
 
+  // Project lifecycle: status, tags, visual, favorites
+  try {
+    db.exec("ALTER TABLE projects ADD COLUMN status TEXT NOT NULL DEFAULT 'active'");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE projects ADD COLUMN tags TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE projects ADD COLUMN color TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE projects ADD COLUMN icon TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE projects ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("CREATE INDEX IF NOT EXISTS idx_projects_favorite ON projects(is_favorite DESC, last_used_at DESC)");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status, last_used_at DESC)");
+  } catch {
+    /* already exists */
+  }
+
+  // Task bulk import traceability
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS task_import_batches (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        source_format TEXT NOT NULL DEFAULT 'csv',
+        task_count INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch()*1000)
+      )
+    `);
+    db.exec(
+      "CREATE INDEX IF NOT EXISTS idx_task_import_batches_project ON task_import_batches(project_id, created_at DESC)",
+    );
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN import_batch_id TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN worktree_summary_json TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN deadline INTEGER");
+  } catch {
+    /* already exists */
+  }
+
+  // New columns for task attributes
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN labels TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN estimated_hours REAL");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN story_points INTEGER");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE tasks ADD COLUMN parent_task_id TEXT REFERENCES tasks(id)");
+  } catch {
+    /* already exists */
+  }
+
   ensureOfficePackScopedDepartmentSchema(db);
 
   migrateMessagesDirectiveType(db);
   migrateLegacyTasksStatusSchema(db);
   repairLegacyTaskForeignKeys(db);
   ensureMessagesIdempotencySchema(db);
+  ensureNotificationsSchema(db);
 }
 
 function safeJsonParse(raw: string): unknown {
@@ -687,4 +780,27 @@ function ensureMessagesIdempotencySchema(db: DbLike): void {
     ON messages(idempotency_key)
     WHERE idempotency_key IS NOT NULL
   `);
+}
+
+function ensureNotificationsSchema(db: DbLike): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL CHECK(type IN (
+        'task_failed','review_pending','agent_offline',
+        'decision_required','task_overdue','budget_warning','info'
+      )),
+      title TEXT NOT NULL,
+      body TEXT,
+      task_id TEXT,
+      agent_id TEXT,
+      read INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER DEFAULT (unixepoch()*1000)
+    );
+  `);
+  try {
+    db.exec("CREATE INDEX IF NOT EXISTS idx_notifications_read ON notifications(read, created_at DESC)");
+  } catch {
+    /* already exists */
+  }
 }

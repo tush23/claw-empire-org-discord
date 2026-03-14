@@ -43,6 +43,7 @@ export interface Agent {
   avatar_emoji: string;
   sprite_number?: number | null;
   personality: string | null;
+  skills?: { skill_id: string; skill_label?: string; skill_repo: string }[];
   status: AgentStatus;
   current_task_id: string | null;
   stats_tasks_done: number;
@@ -133,9 +134,17 @@ export interface Task {
   subtask_total?: number;
   subtask_done?: number;
   hidden?: number;
+  import_batch_id?: string | null;
+  worktree_summary_json?: string | null;
+  deadline?: number | null;
+  labels?: string | null; // Stored as JSON string
+  estimated_hours?: number | null;
+  story_points?: number | null;
+  parent_task_id?: string | null;
 }
 
 export type AssignmentMode = "auto" | "manual";
+export type ProjectStatus = "active" | "on_hold" | "archived" | "completed";
 
 export interface Project {
   id: string;
@@ -149,6 +158,33 @@ export interface Project {
   created_at: number;
   updated_at: number;
   github_repo?: string | null;
+  // Phase 1 additions
+  status?: ProjectStatus;
+  tags?: string | null; // JSON array string e.g. '["frontend","urgent"]'
+  color?: string | null;
+  icon?: string | null;
+  is_favorite?: number; // 0 or 1
+}
+
+export interface BulkImportPreviewItem {
+  _row: number;
+  title: string;
+  description: string | null;
+  department_id: string | null;
+  assigned_agent_id: string | null;
+  priority: number;
+  task_type: TaskType;
+  deadline: number | null;
+  confidence: number; // 0.0–1.0
+  match_reason: string;
+  duplicate_of_task_id: string | null;
+}
+
+export interface BulkImportResult {
+  batch_id: string;
+  created_count: number;
+  skipped_count: number;
+  errors: Array<{ row: number; message: string }>;
 }
 
 export interface TaskLog {
@@ -285,6 +321,7 @@ export type WSEventType =
   | "ceo_office_call"
   | "chat_stream"
   | "task_report"
+  | "notification"
   | "connected";
 
 export interface WSEvent {

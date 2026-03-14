@@ -22,6 +22,12 @@ export type CreateTaskDraft = {
   createNewProjectMode: boolean;
   newProjectPath: string;
   updatedAt: number;
+  // New fields
+  labels: string; // Stored as comma-separated string in draft
+  deadline: number | null;
+  estimatedHours: number | null;
+  storyPoints: number | null;
+  parentTaskId: string;
 };
 
 export type MissingPathPrompt = {
@@ -89,6 +95,12 @@ export function loadCreateTaskDrafts(): CreateTaskDraft[] {
           createNewProjectMode: Boolean(r.createNewProjectMode),
           newProjectPath: typeof r.newProjectPath === "string" ? r.newProjectPath : "",
           updatedAt: typeof r.updatedAt === "number" ? r.updatedAt : Date.now(),
+          // New fields
+          labels: typeof r.labels === "string" ? r.labels : "",
+          deadline: typeof r.deadline === "number" ? r.deadline : null,
+          estimatedHours: typeof r.estimatedHours === "number" ? r.estimatedHours : null,
+          storyPoints: typeof r.storyPoints === "number" ? r.storyPoints : null,
+          parentTaskId: typeof r.parentTaskId === "string" ? r.parentTaskId : "",
         } satisfies CreateTaskDraft;
       })
       .sort((a, b) => b.updatedAt - a.updatedAt)

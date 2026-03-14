@@ -460,7 +460,7 @@ Whenever you complete a subtask, report it in this format:
         (
           buildAvailableSkillsPromptBlock ||
           ((providerName: string) => `[Available Skills][provider=${providerName || "unknown"}][unavailable]`)
-        )(provider),
+        )(provider, agent.id),
         `[Task Session] id=${executionSession.sessionId} owner=${executionSession.agentId} provider=${executionSession.provider}`,
         "This session is task-scoped. Keep continuity for this task only and do not cross-contaminate context from other projects.",
         projectStructureBlock,
@@ -511,6 +511,9 @@ Whenever you complete a subtask, report it in this format:
         "UPDATE tasks SET status = 'in_progress', assigned_agent_id = ?, started_at = ?, updated_at = ? WHERE id = ?",
       ).run(agentId, t, t, id);
       db.prepare("UPDATE agents SET status = 'working', current_task_id = ? WHERE id = ?").run(id, agentId);
+      if (task.project_id) {
+        db.prepare("UPDATE projects SET last_used_at = ?, updated_at = ? WHERE id = ?").run(t, t, task.project_id);
+      }
 
       const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
       const updatedAgent = db.prepare("SELECT * FROM agents WHERE id = ?").get(agentId);
@@ -568,6 +571,9 @@ Whenever you complete a subtask, report it in this format:
         "UPDATE tasks SET status = 'in_progress', assigned_agent_id = ?, started_at = ?, updated_at = ? WHERE id = ?",
       ).run(agentId, t, t, id);
       db.prepare("UPDATE agents SET status = 'working', current_task_id = ? WHERE id = ?").run(id, agentId);
+      if (task.project_id) {
+        db.prepare("UPDATE projects SET last_used_at = ?, updated_at = ? WHERE id = ?").run(t, t, task.project_id);
+      }
 
       const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
       const updatedAgent = db.prepare("SELECT * FROM agents WHERE id = ?").get(agentId);

@@ -1,5 +1,6 @@
 import type { WorkflowPackKey } from "../types";
 import type { View } from "./types";
+import NotificationBell from "../components/NotificationBell";
 
 type OfficePackOption = {
   key: WorkflowPackKey;
@@ -36,9 +37,12 @@ interface AppHeaderBarProps {
   onOpenReportHistory: () => void;
   onOpenAnnouncement: () => void;
   onOpenRoomManager: () => void;
+  onOpenProjectManager: () => void;
   onToggleTheme: () => void;
   onToggleMobileHeaderMenu: () => void;
   onCloseMobileHeaderMenu: () => void;
+  notificationCount: number;
+  onNotificationCountChange: (count: number) => void;
 }
 
 export default function AppHeaderBar({
@@ -63,9 +67,12 @@ export default function AppHeaderBar({
   onOpenReportHistory,
   onOpenAnnouncement,
   onOpenRoomManager,
+  onOpenProjectManager,
   onToggleTheme,
   onToggleMobileHeaderMenu,
   onCloseMobileHeaderMenu,
+  notificationCount,
+  onNotificationCountChange,
 }: AppHeaderBarProps) {
   return (
     <header
@@ -142,9 +149,8 @@ export default function AppHeaderBar({
         <button
           onClick={onOpenDecisionInbox}
           disabled={decisionInboxLoading}
-          className={`header-action-btn header-action-btn-secondary disabled:cursor-wait disabled:opacity-60${
-            decisionInboxCount > 0 ? " decision-has-pending" : ""
-          }`}
+          className={`header-action-btn header-action-btn-secondary disabled:cursor-wait disabled:opacity-60${decisionInboxCount > 0 ? " decision-has-pending" : ""
+            }`}
           aria-label={decisionLabel}
         >
           <span className="sm:hidden">{decisionInboxLoading ? "⏳" : "🧭"}</span>
@@ -166,6 +172,10 @@ export default function AppHeaderBar({
         <button onClick={onOpenRoomManager} className="header-action-btn header-action-btn-secondary mobile-hidden">
           {roomManagerLabel}
         </button>
+        <button onClick={onOpenProjectManager} className="header-action-btn header-action-btn-secondary mobile-hidden">
+          🗂 {officePackControl?.options.length ? "Projects" : "Projects"}
+        </button>
+        <NotificationBell unreadCount={notificationCount} onCountChange={onNotificationCountChange} />
         <button
           onClick={onToggleTheme}
           className="theme-toggle-btn"
@@ -303,6 +313,16 @@ export default function AppHeaderBar({
                   style={{ color: "var(--th-text-primary)" }}
                 >
                   {roomManagerLabel}
+                </button>
+                <button
+                  onClick={() => {
+                    onOpenProjectManager();
+                    onCloseMobileHeaderMenu();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition hover:opacity-80"
+                  style={{ color: "var(--th-text-primary)" }}
+                >
+                  🗂 Projects
                 </button>
               </div>
             </>

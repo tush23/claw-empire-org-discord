@@ -307,8 +307,8 @@ export default function AgentDetail({
           };
           const existingLeaderName = String(
             details.existing_leader?.name_ko ||
-              details.existing_leader?.name ||
-              t({ ko: "기존 리더", en: "current leader" }),
+            details.existing_leader?.name ||
+            t({ ko: "기존 리더", en: "current leader" }),
           ).trim();
           const packKey = details.pack_key ?? activeOfficeWorkflowPack;
           const packLabel = resolvePackLabel(packKey);
@@ -379,15 +379,14 @@ export default function AgentDetail({
                 className={agent.status === "working" ? "animate-agent-work" : ""}
               />
               <div
-                className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800 ${
-                  agent.status === "working"
+                className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800 ${agent.status === "working"
                     ? "bg-blue-500"
                     : agent.status === "idle"
                       ? "bg-green-500"
                       : agent.status === "break"
                         ? "bg-yellow-500"
                         : "bg-slate-500"
-                }`}
+                  }`}
               />
             </div>
 
@@ -690,8 +689,8 @@ export default function AgentDetail({
                     {agent.cli_provider === "api" && agent.api_model
                       ? `API: ${agent.api_model}`
                       : agent.cli_model &&
-                          CLI_MODEL_OVERRIDE_PROVIDERS.includes(agent.cli_provider) &&
-                          agent.cli_provider !== "api"
+                        CLI_MODEL_OVERRIDE_PROVIDERS.includes(agent.cli_provider) &&
+                        agent.cli_provider !== "api"
                         ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · ${agent.cli_model}${agent.cli_provider === "codex" && agent.cli_reasoning_level ? ` (${agent.cli_reasoning_level})` : ""}`
                         : agent.cli_provider === "codex" && agent.cli_reasoning_level
                           ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · (${agent.cli_reasoning_level})`
@@ -730,31 +729,57 @@ export default function AgentDetail({
             <button
               key={tabItem.key}
               onClick={() => setTab(tabItem.key as typeof tab)}
-              className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
-                tab === tabItem.key ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400 hover:text-slate-200"
-              }`}
+              className={`flex-1 py-2.5 text-sm font-medium transition-colors ${tab === tabItem.key ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400 hover:text-slate-200"
+                }`}
             >
               {tabItem.label}
             </button>
           ))}
         </div>
 
-        <div className="p-4 overflow-y-auto max-h-[40vh]">
-          <AgentDetailTabContent
-            tab={tab}
-            t={t}
-            language={language}
-            agent={agent}
-            departments={departments}
-            agentTasks={agentTasks}
-            agentSubAgents={agentSubAgents}
-            subtasksByTask={subtasksByTask}
-            expandedTaskId={expandedTaskId}
-            setExpandedTaskId={setExpandedTaskId}
-            onChat={onChat}
-            onAssignTask={onAssignTask}
-            onOpenTerminal={onOpenTerminal}
-          />
+        <div className="flex-1 min-h-0 overflow-y-auto max-h-[50vh]">
+          <div className="p-4">
+            <AgentDetailTabContent
+              tab={tab}
+              t={t}
+              language={language}
+              agent={agent}
+              departments={departments}
+              agentTasks={agentTasks}
+              agentSubAgents={agentSubAgents}
+              subtasksByTask={subtasksByTask}
+              expandedTaskId={expandedTaskId}
+              setExpandedTaskId={setExpandedTaskId}
+              onChat={onChat}
+              onAssignTask={onAssignTask}
+              onOpenTerminal={onOpenTerminal}
+            />
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-slate-700 bg-slate-800/80 backdrop-blur-md">
+          <div className="flex gap-2">
+            <button
+              onClick={() => onChat(agent)}
+              className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-900/20"
+            >
+              💬 {t({ ko: "대화하기", en: "Chat", ja: "チャット", zh: "对话" })}
+            </button>
+            <button
+              onClick={() => onAssignTask(agent.id)}
+              className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-purple-900/20"
+            >
+              📋 {t({ ko: "업무 배정", en: "Assign Task", ja: "タスク割り当て", zh: "分配任务" })}
+            </button>
+          </div>
+          {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
+            <button
+              onClick={() => onOpenTerminal(agent.current_task_id!)}
+              className="w-full mt-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+            >
+              &#128421; {t({ ko: "터미널 보기", en: "View Terminal", ja: "ターミナル表示", zh: "查看终端" })}
+            </button>
+          )}
         </div>
       </div>
     </div>

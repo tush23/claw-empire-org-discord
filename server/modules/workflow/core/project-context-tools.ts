@@ -105,7 +105,49 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
     "Thumbs.db",
   ]);
 
-  function buildFileTree(dir: string, prefix = "", depth = 0, maxDepth = 4): string[] {
+  function getRecentlyChangedFiles(projectPath: string, days = 7): Set<string> {
+    const result = new Set<string>();
+    if (!isGitRepo(projectPath)) return result;
+    try {
+      const since = `${days}.days.ago`;
+      const output = execFileSync(
+        "git",
+        ["log", `--since=${since}`, "--name-only", "--pretty=format:", "--diff-filter=ACMR"],
+        { cwd: projectPath, stdio: "pipe", timeout: 5000 },
+      )
+        .toString()
+        .trim();
+      for (const line of output.split("\n")) {
+        const trimmed = line.trim();
+        if (trimmed) result.add(trimmed);
+      }
+    } catch {
+      // non-fatal
+    }
+    return result;
+  }
+
+  function countFilesInDir(dir: string, depth = 0): number {
+    if (depth > 6) return 0;
+    let count = 0;
+    try {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (CONTEXT_IGNORE_DIRS.has(e.name) || e.isSymbolicLink()) continue;
+        if (e.isDirectory()) count += countFilesInDir(path.join(dir, e.name), depth + 1);
+        else count++;
+      }
+    } catch { /* ignore */ }
+    return count;
+  }
+
+  function buildFileTree(
+    dir: string,
+    prefix = "",
+    depth = 0,
+    maxDepth = 4,
+    recentFiles?: Set<string>,
+    projectRoot?: string,
+  ): string[] {
     if (depth >= maxDepth) return [`${prefix}...`];
     let entries: fs.Dirent[];
     try {
@@ -129,11 +171,28 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
       const isLast = i === entries.length - 1;
       const connector = isLast ? "└── " : "├── ";
       const childPrefix = isLast ? "    " : "│   ";
+      const fullPath = path.join(dir, e.name);
+
       if (e.isDirectory()) {
+        // Collapse deep unchanged directories when recentFiles is available
+        if (recentFiles && depth >= 2) {
+          const relDir = projectRoot ? path.relative(projectRoot, fullPath) : e.name;
+          const hasRecentChild = [...recentFiles].some((f) => f.startsWith(relDir + path.sep) || f.startsWith(relDir + "/"));
+          if (!hasRecentChild) {
+            const fileCount = countFilesInDir(fullPath);
+            if (fileCount > 0) {
+              lines.push(`${prefix}${connector}${e.name}/ (${fileCount} files, no recent changes)`);
+              continue;
+            }
+          }
+        }
         lines.push(`${prefix}${connector}${e.name}/`);
-        lines.push(...buildFileTree(path.join(dir, e.name), prefix + childPrefix, depth + 1, maxDepth));
+        lines.push(...buildFileTree(fullPath, prefix + childPrefix, depth + 1, maxDepth, recentFiles, projectRoot));
       } else {
-        lines.push(`${prefix}${connector}${e.name}`);
+        const relPath = projectRoot ? path.relative(projectRoot, fullPath) : e.name;
+        const isRecent = recentFiles ? recentFiles.has(relPath) : false;
+        const marker = isRecent ? " *" : "";
+        lines.push(`${prefix}${connector}${e.name}${marker}`);
       }
     }
     return lines;
@@ -170,23 +229,23 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
     }
     try {
       if (fs.existsSync(path.join(projectPath, "requirements.txt"))) stack.push("Python");
-    } catch {}
+    } catch { }
     try {
       if (fs.existsSync(path.join(projectPath, "go.mod"))) stack.push("Go");
-    } catch {}
+    } catch { }
     try {
       if (fs.existsSync(path.join(projectPath, "Cargo.toml"))) stack.push("Rust");
-    } catch {}
+    } catch { }
     try {
       if (fs.existsSync(path.join(projectPath, "pom.xml"))) stack.push("Java (Maven)");
-    } catch {}
+    } catch { }
     try {
       if (
         fs.existsSync(path.join(projectPath, "build.gradle")) ||
         fs.existsSync(path.join(projectPath, "build.gradle.kts"))
       )
         stack.push("Java (Gradle)");
-    } catch {}
+    } catch { }
     return stack;
   }
 
@@ -215,7 +274,7 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
           const stat = fs.statSync(fullPath);
           result.push(`${p} (${stat.size} bytes)`);
         }
-      } catch {}
+      } catch { }
     }
 
     const srcDirs = ["src", "server", "app", "lib", "pages", "components", "api"];
@@ -236,7 +295,7 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
           countFiles(dirPath);
           result.push(`${d}/ (${count} files)`);
         }
-      } catch {}
+      } catch { }
     }
 
     return result;
@@ -253,9 +312,11 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
       sections.push(`## Tech Stack\n${techStack.join(", ")}\n`);
     }
 
-    const tree = buildFileTree(projectPath);
+    const recentFiles = getRecentlyChangedFiles(projectPath, 7);
+    const tree = buildFileTree(projectPath, "", 0, 4, recentFiles.size > 0 ? recentFiles : undefined, projectPath);
     if (tree.length) {
-      sections.push(`## File Structure\n\`\`\`\n${tree.join("\n")}\n\`\`\`\n`);
+      const legend = recentFiles.size > 0 ? " (* = recently changed)" : "";
+      sections.push(`## File Structure${legend}\n\`\`\`\n${tree.join("\n")}\n\`\`\`\n`);
     }
 
     const keyFiles = getKeyFiles(projectPath);
@@ -271,7 +332,7 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
           sections.push(`## README (first 20 lines)\n${lines.join("\n")}\n`);
           break;
         }
-      } catch {}
+      } catch { }
     }
 
     return sections.join("\n");
@@ -338,8 +399,11 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
         })
           .toString()
           .trim();
-        if (log) parts.push(`### Recent Commits\n${log}`);
-      } catch {}
+        if (log) {
+          const clampedLog = log.length > 1000 ? log.slice(0, 1000) + "\n...[truncated]" : log;
+          parts.push(`### Recent Commits\n${clampedLog}`);
+        }
+      } catch { }
 
       try {
         const worktreeList = execFileSync("git", ["worktree", "list", "--porcelain"], {
@@ -373,12 +437,14 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
               .toString()
               .trim();
             if (stat) worktreeLines.push(`  ${branch}:\n${stat}`);
-          } catch {}
+          } catch { }
         }
         if (worktreeLines.length) {
-          parts.push(`### Active Worktree Changes (other agents)\n${worktreeLines.join("\n")}`);
+          const joinedTrunk = worktreeLines.join("\n");
+          const clampedTrunk = joinedTrunk.length > 2000 ? joinedTrunk.slice(0, 2000) + "\n...[truncated]" : joinedTrunk;
+          parts.push(`### Active Worktree Changes (other agents)\n${clampedTrunk}`);
         }
-      } catch {}
+      } catch { }
     }
 
     try {
@@ -392,17 +458,17 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
     `,
         )
         .all(projectPath, taskId) as Array<{
-        id: string;
-        title: string;
-        agent_name: string | null;
-        updated_at: number;
-      }>;
+          id: string;
+          title: string;
+          agent_name: string | null;
+          updated_at: number;
+        }>;
 
       if (recentTasks.length) {
         const taskLines = recentTasks.map((t) => `- ${t.title} (by ${t.agent_name || "unknown"})`);
         parts.push(`### Recently Completed Tasks\n${taskLines.join("\n")}`);
       }
-    } catch {}
+    } catch { }
 
     if (!parts.length) return "";
     return parts.join("\n\n");
@@ -440,10 +506,10 @@ export function createProjectContextTools(deps: CreateProjectContextToolsDeps) {
       const contextSnapshotRaw = generateProjectContext(projectPath);
       const contextSnapshot = contextSnapshotRaw
         ? contextSnapshotRaw
-            .split("\n")
-            .filter((line) => line.trim().length > 0)
-            .slice(0, 40)
-            .join("\n")
+          .split("\n")
+          .filter((line) => line.trim().length > 0)
+          .slice(0, 40)
+          .join("\n")
         : "";
 
       const content = [

@@ -222,17 +222,17 @@ export default function ChatEditorModal({
                   <div className="text-[11px] text-slate-500">
                     {discordChannels.length > 0
                       ? t({
-                          ko: `${discordChannels.length}개 채널을 자동으로 불러왔습니다.`,
-                          en: `Loaded ${discordChannels.length} channels automatically.`,
-                          ja: `${discordChannels.length} 件のチャネルを自動取得しました。`,
-                          zh: `已自动加载 ${discordChannels.length} 个频道。`,
-                        })
+                        ko: `${discordChannels.length}개 채널을 자동으로 불러왔습니다.`,
+                        en: `Loaded ${discordChannels.length} channels automatically.`,
+                        ja: `${discordChannels.length} 件のチャネルを自動取得しました。`,
+                        zh: `已自动加载 ${discordChannels.length} 个频道。`,
+                      })
                       : t({
-                          ko: "조회된 Discord 채널이 없습니다. Bot 권한/서버 참여 상태를 확인하세요.",
-                          en: "No Discord channels found. Check bot permissions and server membership.",
-                          ja: "取得できるDiscordチャネルがありません。Bot権限とサーバー参加状態を確認してください。",
-                          zh: "未找到可用 Discord 频道。请检查 Bot 权限和服务器加入状态。",
-                        })}
+                        ko: "조회된 Discord 채널이 없습니다. Bot 권한/서버 참여 상태를 확인하세요.",
+                        en: "No Discord channels found. Check bot permissions and server membership.",
+                        ja: "取得できるDiscordチャネルがありません。Bot権限とサーバー参加状態を確認してください。",
+                        zh: "未找到可用 Discord 频道。请检查 Bot 权限和服务器加入状态。",
+                      })}
                   </div>
                 )}
                 {discordChannelsError && <div className="text-[11px] text-red-400">{discordChannelsError}</div>}
@@ -292,7 +292,7 @@ export default function ChatEditorModal({
           )}
         </div>
 
-        {editor.channel === "telegram" && (
+        {(editor.channel === "telegram" || editor.channel === "discord") && (
           <label className="flex items-center gap-2 text-xs text-slate-300">
             <input
               type="checkbox"
@@ -300,12 +300,19 @@ export default function ChatEditorModal({
               onChange={(e) => setEditor((prev) => ({ ...prev, receiveEnabled: e.target.checked }))}
               className="accent-blue-500"
             />
-            {t({
-              ko: "텔레그램 직접 수신 활성화",
-              en: "Enable direct Telegram receive",
-              ja: "Telegram 直接受信を有効化",
-              zh: "启用 Telegram 直接接收",
-            })}
+            {editor.channel === "telegram"
+              ? t({
+                ko: "텔레그램 직접 수신 활성화",
+                en: "Enable direct Telegram receive",
+                ja: "Telegram 直接受信を有効化",
+                zh: "启用 Telegram 直接接收",
+              })
+              : t({
+                ko: "디스코드 직접 수신 활성화",
+                en: "Enable direct Discord receive",
+                ja: "Discord 直接受信を有効化",
+                zh: "启用 Discord 直接接收",
+              })}
           </label>
         )}
 

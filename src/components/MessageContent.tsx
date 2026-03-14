@@ -4,6 +4,7 @@
  */
 
 import type { JSX } from "react";
+import { useI18n } from "../i18n";
 
 interface MessageContentProps {
   content: string;
@@ -35,10 +36,10 @@ function parseTable(block: string): { headers: string[]; rows: string[][] } | nu
 }
 
 /** Render inline markdown: bold, italic, code, links */
-function renderInline(text: string): (string | JSX.Element)[] {
+function renderInline(text: string, t: (obj: any) => string): (string | JSX.Element)[] {
   const parts: (string | JSX.Element)[] = [];
-  // Pattern: **bold**, *italic*, `code`, [text](url), @mention
-  const regex = /(\*\*(.+?)\*\*)|(\*(.+?)\*)|(`(.+?)`)|(\[([^\]]+)\]\(([^)]+)\))|(@[\w가-힣]+)/g;
+  // Pattern: **bold**, *italic*, `code`, [text](url), @mention, [[resolved_mention]]
+  const regex = /(\*\*(.+?)\*\*)|(\*(.+?)\*)|(`(.+?)`)|(\[([^\]]+)\]\(([^)]+)\))|(@[\w가-힣]+)|(\[\[(.+?)\]\])/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -82,10 +83,23 @@ function renderInline(text: string): (string | JSX.Element)[] {
         </a>,
       );
     } else if (match[10]) {
-      // @mention
+      // @mention (Legacy/Plain)
       parts.push(
-        <span key={key++} className="px-1 py-0.5 bg-blue-500/20 text-blue-300 rounded font-medium">
+        <span key={key++} className="px-1.5 py-0.5 bg-blue-500/20 text-blue-300 rounded font-bold border border-blue-500/30">
           {match[10]}
+        </span>,
+      );
+    } else if (match[11]) {
+      // [[@Resolved Mention]]
+      const resolved = match[12];
+      const isChannel = resolved.startsWith("#");
+      const baseClass = isChannel
+        ? "bg-emerald-500/30 text-emerald-200 border-emerald-500/40"
+        : "bg-blue-600/40 text-blue-100 border-blue-400/30";
+
+      parts.push(
+        <span key={key++} className={`px-1.5 py-0.5 rounded-md font-bold border text-[11px] shadow-sm ${baseClass}`}>
+          {resolved}
         </span>,
       );
     }
@@ -98,6 +112,7 @@ function renderInline(text: string): (string | JSX.Element)[] {
 }
 
 export default function MessageContent({ content, className = "" }: MessageContentProps) {
+  const { t } = useI18n();
   // Split content into blocks (code blocks, tables, and regular text)
   const blocks: { type: "text" | "code" | "table"; content: string }[] = [];
 
@@ -180,7 +195,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
                           key={hi}
                           className="px-2.5 py-1.5 text-left font-semibold text-gray-200 border-b border-gray-600 whitespace-nowrap"
                         >
-                          {renderInline(h)}
+                          {renderInline(h, t)}
                         </th>
                       ))}
                     </tr>
@@ -193,7 +208,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
                             key={ci}
                             className="px-2.5 py-1.5 text-gray-300 border-b border-gray-700/50 whitespace-nowrap"
                           >
-                            {renderInline(cell)}
+                            {renderInline(cell, t)}
                           </td>
                         ))}
                       </tr>
@@ -219,21 +234,21 @@ export default function MessageContent({ content, className = "" }: MessageConte
               if (trimmed.startsWith("### ")) {
                 return (
                   <div key={li} className="font-bold text-white text-sm mt-1">
-                    {renderInline(trimmed.slice(4))}
+                    {renderInline(trimmed.slice(4), t)}
                   </div>
                 );
               }
               if (trimmed.startsWith("## ")) {
                 return (
                   <div key={li} className="font-bold text-white text-sm mt-1">
-                    {renderInline(trimmed.slice(3))}
+                    {renderInline(trimmed.slice(3), t)}
                   </div>
                 );
               }
               if (trimmed.startsWith("# ")) {
                 return (
                   <div key={li} className="font-bold text-white mt-1">
-                    {renderInline(trimmed.slice(2))}
+                    {renderInline(trimmed.slice(2), t)}
                   </div>
                 );
               }
@@ -243,7 +258,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
                 return (
                   <div key={li} className="flex gap-1.5 items-start">
                     <span className="text-gray-500 mt-0.5 shrink-0">•</span>
-                    <span>{renderInline(trimmed.slice(2))}</span>
+                    <span>{renderInline(trimmed.slice(2), t)}</span>
                   </div>
                 );
               }
@@ -254,7 +269,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
                 return (
                   <div key={li} className="flex gap-1.5 items-start">
                     <span className="text-gray-500 mt-0.5 shrink-0 min-w-[1em] text-right">{olMatch[1]}.</span>
-                    <span>{renderInline(olMatch[2])}</span>
+                    <span>{renderInline(olMatch[2], t)}</span>
                   </div>
                 );
               }
@@ -265,7 +280,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
               }
 
               // Normal paragraph
-              return <div key={li}>{renderInline(trimmed)}</div>;
+              return <div key={li}>{renderInline(trimmed, t)}</div>;
             })}
           </div>
         );

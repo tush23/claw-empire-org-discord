@@ -73,6 +73,8 @@ export type DiscordDiscoverableChannel = {
   guildId: string;
   guildName: string;
   type: number;
+  parentId?: string;
+  parentName?: string;
 };
 
 function normalizeText(value: unknown): string {
@@ -729,23 +731,41 @@ export async function listDiscordChannelsByToken(tokenRaw: string): Promise<Disc
       continue;
     }
 
+    const channelMap = new Map<string, { id?: unknown; name?: unknown; type?: unknown; parent_id?: unknown }>();
     for (const entry of channelPayload) {
-      const channel = entry as { id?: unknown; name?: unknown; type?: unknown };
+      const channel = entry as { id?: unknown; name?: unknown; type?: unknown; parent_id?: unknown };
+      const channelId = normalizeText(channel.id);
+      if (channelId) {
+        channelMap.set(channelId, channel);
+      }
+    }
+
+    for (const channel of channelMap.values()) {
       const channelType = typeof channel.type === "number" ? channel.type : Number(channel.type);
       if (!isDiscordTextChannelType(channelType)) {
         continue;
       }
       const channelId = normalizeText(channel.id);
-      if (!channelId) {
-        continue;
-      }
+      if (!channelId) continue;
+
       const channelName = normalizeText(channel.name) || `channel-${channelId}`;
+      const parentId = normalizeText(channel.parent_id) || undefined;
+      let parentName: string | undefined = undefined;
+      if (parentId) {
+        const parentNode = channelMap.get(parentId);
+        if (parentNode) {
+          parentName = normalizeText(parentNode.name) || undefined;
+        }
+      }
+
       collected.push({
         id: channelId,
         name: channelName,
         guildId,
         guildName,
         type: channelType,
+        parentId,
+        parentName,
       });
     }
   }

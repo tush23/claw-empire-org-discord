@@ -32,19 +32,20 @@ export function createConversationContextTools(deps: CreateConversationContextTo
   `,
       )
       .all(agentId, agentId, limit) as Array<{
-      sender_type: string;
-      sender_id: string | null;
-      content: string;
-      message_type: string;
-      created_at: number;
-    }>;
+        sender_type: string;
+        sender_id: string | null;
+        content: string;
+        message_type: string;
+        created_at: number;
+      }>;
 
     if (msgs.length === 0) return "";
 
     const lines = msgs.reverse().map((m) => {
       const role = m.sender_type === "ceo" ? "CEO" : "Agent";
       const type = m.message_type !== "chat" ? ` [${m.message_type}]` : "";
-      return `${role}${type}: ${m.content}`;
+      const content = m.content.length > 500 ? m.content.slice(0, 500) + "...[truncated]" : m.content;
+      return `${role}${type}: ${content}`;
     });
 
     return `\n\n--- Recent conversation context ---\n${lines.join("\n")}\n--- End context ---`;

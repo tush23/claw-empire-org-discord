@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import type { Agent, Department } from "../types";
+import { isApiRequestError } from "../api/core";
 import { useI18n } from "../i18n";
 import * as api from "../api";
 import { normalizeOfficeWorkflowPack } from "../app/office-workflow-pack";
@@ -36,6 +37,7 @@ export default function AgentManager({
   const [form, setForm] = useState<FormData>({ ...BLANK });
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [skillConflictMsg, setSkillConflictMsg] = useState<string | null>(null);
 
   const [showDeptModal, setShowDeptModal] = useState(false);
   const [editDept, setEditDept] = useState<Department | null>(null);
@@ -100,12 +102,14 @@ export default function AgentManager({
 
   const openCreate = useCallback(() => {
     setModalAgent(null);
-    setForm({ ...BLANK, department_id: deptTab !== "all" ? deptTab : departments[0]?.id || "" });
+    setSkillConflictMsg(null);
+    setForm({ ...BLANK, department_id: deptTab !== "all" ? deptTab : departments[0]?.id || "", skills: [] });
     setShowModal(true);
   }, [deptTab, departments]);
 
   const openEdit = useCallback(
     (agent: Agent) => {
+      setSkillConflictMsg(null);
       setModalAgent(agent);
       const computed = agent.sprite_number ?? buildSpriteMap(agents).get(agent.id) ?? null;
       setForm({
@@ -119,6 +123,7 @@ export default function AgentManager({
         avatar_emoji: agent.avatar_emoji,
         sprite_number: computed,
         personality: agent.personality || "",
+        skills: agent.skills || [],
       });
       setShowModal(true);
     },
@@ -145,6 +150,7 @@ export default function AgentManager({
         avatar_emoji: form.avatar_emoji || "🤖",
         sprite_number: form.sprite_number,
         personality: form.personality.trim() || null,
+        skills: form.skills || [],
       };
       if (isIsolatedPack) {
         if (useDbBackedPack) {
@@ -218,6 +224,11 @@ export default function AgentManager({
       }
       closeModal();
     } catch (err) {
+      if (isApiRequestError(err) && err.status === 409 && err.code === "skill_already_assigned") {
+        const details = err.details as { message?: string } | null;
+        setSkillConflictMsg(details?.message ?? "This skill is already assigned to another agent.");
+        return; // keep modal open
+      }
       console.error("Save failed:", err);
     } finally {
       setSaving(false);
@@ -578,12 +589,16 @@ export default function AgentManager({
           locale={locale}
           tr={tr}
           form={form}
-          setForm={setForm}
+          setForm={(f) => {
+            setSkillConflictMsg(null);
+            setForm(f);
+          }}
           departments={departments}
           isEdit={!!modalAgent}
           saving={saving}
           onSave={handleSave}
           onClose={closeModal}
+          skillConflictMsg={skillConflictMsg}
         />
       )}
 

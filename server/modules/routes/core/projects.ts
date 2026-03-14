@@ -368,6 +368,38 @@ export function registerProjectRoutes({
       updates.push("default_pack_key = ?");
       params.push(value);
     }
+    if ("status" in body) {
+      const allowed = new Set(["active", "on_hold", "archived", "completed"]);
+      const value = typeof body.status === "string" ? body.status : null;
+      if (!value || !allowed.has(value)) {
+        return res.status(400).json({ error: "invalid_status", allowed: [...allowed] });
+      }
+      updates.push("status = ?");
+      params.push(value);
+    }
+    if ("is_favorite" in body) {
+      updates.push("is_favorite = ?");
+      params.push(body.is_favorite === 1 || body.is_favorite === true ? 1 : 0);
+    }
+    if ("tags" in body) {
+      const value = Array.isArray(body.tags)
+        ? JSON.stringify(body.tags.filter((t: unknown) => typeof t === "string"))
+        : typeof body.tags === "string"
+          ? body.tags
+          : null;
+      updates.push("tags = ?");
+      params.push(value);
+    }
+    if ("color" in body) {
+      const value = typeof body.color === "string" ? body.color.trim() || null : null;
+      updates.push("color = ?");
+      params.push(value);
+    }
+    if ("icon" in body) {
+      const value = typeof body.icon === "string" ? body.icon.trim() || null : null;
+      updates.push("icon = ?");
+      params.push(value);
+    }
 
     const hasAgentIdsUpdate = "agent_ids" in body;
     let agentIds: string[] = [];

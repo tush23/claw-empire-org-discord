@@ -199,6 +199,18 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       return res.status(400).json({ error: "title_required" });
     }
 
+    const labels_raw = (body as any).labels;
+    let labels: string | null = null;
+    if (typeof labels_raw === "string") {
+      labels = labels_raw;
+    } else if (Array.isArray(labels_raw)) {
+      labels = JSON.stringify(labels_raw);
+    }
+
+    const estimated_hours = typeof (body as any).estimated_hours === "number" ? (body as any).estimated_hours : null;
+    const story_points = typeof (body as any).story_points === "number" ? (body as any).story_points : null;
+    const parent_task_id = typeof (body as any).parent_task_id === "string" ? (body as any).parent_task_id : null;
+
     const requestedProjectId = normalizeTextField((body as any).project_id);
     let resolvedProjectId: string | null = null;
     let resolvedProjectPath = normalizeProjectPathInput((body as any).project_path);
@@ -229,7 +241,7 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
     INSERT INTO tasks (
       id, title, description, department_id, assigned_agent_id, project_id,
       status, priority, task_type, workflow_pack_key, workflow_meta_json, output_format,
-      project_path, base_branch, created_at, updated_at
+      project_path, base_branch, labels, estimated_hours, story_points, parent_task_id, deadline, created_at, updated_at
     )
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
@@ -256,6 +268,11 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       typeof (body as any).output_format === "string" ? (body as any).output_format : null,
       resolvedProjectPath,
       (body as any).base_branch ?? null,
+      labels,
+      estimated_hours,
+      story_points,
+      parent_task_id,
+      (body as any).deadline ?? null,
       t,
       t,
     );
@@ -441,6 +458,12 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       "project_path",
       "result",
       "hidden",
+      // New fields
+      "labels",
+      "deadline",
+      "estimated_hours",
+      "story_points",
+      "parent_task_id",
     ];
 
     const updates: string[] = ["updated_at = ?"];

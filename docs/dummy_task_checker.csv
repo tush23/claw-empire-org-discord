@@ -1,0 +1,11 @@
+Title,Description,Department,Priority,Task Type,Labels,Assignee,Due Date,Project,Status,Estimated Hours,Story Points,Parent Task
+Fix login bug,Users cannot login with Google OAuth,Development,1,bug,"bug, urgent, critical",aria@example.com,3/20/2026,myapp,todo,8,5,
+Refactor database,Optimize queries for the user table,Backend,3,development,optimization,dev-lead@example.com,3/25/2026,core-api,in_progress,12,8,
+Design landing page,Create high-fidelity mockups for the homepage,Design,2,design,"ui, ux",designer@example.com,3/18/2026,marketing-site,done,20,13,
+QA testing for v1.2,Run regression tests on the staging environment,QA,1,qa,"testing, release",qa-engineer@example.com,3/15/2026,myapp,todo,10,5,
+API Documentation,Update the Swagger docs for the new endpoints,Documentation,4,development,docs,tech-writer@example.com,4/1/2026,core-api,todo,6,3,TASK-123
+Security Audit,Conduct a vulnerability scan on the production server,Security,1,qa,"security, critical",security-pro@example.com,3/14/2026,infrastructure,in_progress,15,8,
+Update CSS variables,Move hardcoded colors to a theme file,Frontend,5,development,ui-cleanup,fe-dev@example.com,3/30/2026,myapp,done,4,2,
+Setup CI/CD pipeline,Implement GitHub Actions for automated deployments,DevOps,2,development,"devops, infra",devops-lead@example.com,3/22/2026,cloud-ops,todo,16,13,
+User Research,Interview 10 users about the new dashboard,Product,3,design,research,pm@example.com,3/28/2026,dash-v2,todo,25,21,
+Fix mobile responsive menu,Menu doesn't close on small screens,Frontend,2,bug,"bug, mobile",aria@example.com,3/19/2026,marketing-site,todo,5,3,

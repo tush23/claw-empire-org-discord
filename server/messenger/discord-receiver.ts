@@ -18,24 +18,33 @@ type PersistedSession = {
 type PersistedDiscordChannel = {
   token?: unknown;
   sessions?: unknown;
+  receiveEnabled?: unknown;
 };
 
 type PersistedMessengerChannels = {
   discord?: PersistedDiscordChannel;
 };
 
+type DiscordRole = {
+  id: string;
+  name: string;
+};
+
 type DiscordUser = {
-  id?: unknown;
-  username?: unknown;
-  global_name?: unknown;
-  discriminator?: unknown;
-  bot?: unknown;
+  id: string;
+  username: string;
+  global_name?: string | null;
+  discriminator?: string;
+  bot?: boolean;
 };
 
 type DiscordMessage = {
-  id?: unknown;
-  content?: unknown;
-  author?: DiscordUser;
+  id: string;
+  content: string;
+  author: DiscordUser;
+  guild_id?: string;
+  mentions: DiscordUser[];
+  mention_roles: string[];
 };
 
 type DiscordRoute = {
@@ -48,12 +57,14 @@ type DiscordRoute = {
 type DiscordReceiverConfig = {
   hasToken: boolean;
   hasSession: boolean;
+  receiveEnabled: boolean;
   routes: DiscordRoute[];
 };
 
 export type DiscordReceiverStatus = {
   running: boolean;
   configured: boolean;
+  receiveEnabled: boolean;
   enabled: boolean;
   routeCount: number;
   nextCursorCount: number;
@@ -76,6 +87,7 @@ type ReceiverHandle = {
 const initialStatus = (): DiscordReceiverStatus => ({
   running: false,
   configured: false,
+  receiveEnabled: false,
   enabled: false,
   routeCount: 0,
   nextCursorCount: 0,
@@ -87,6 +99,8 @@ const initialStatus = (): DiscordReceiverStatus => ({
 
 let receiverHandle: ReceiverHandle | null = null;
 const runtimeCursorByStatus = new WeakMap<DiscordReceiverStatus, Map<string, string>>();
+const guildRolesCache = new Map<string, { roles: Map<string, string>; expiresAt: number }>();
+const GUILD_ROLES_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 function cloneStatus(status: DiscordReceiverStatus): DiscordReceiverStatus {
   return { ...status };
@@ -141,12 +155,17 @@ function readMessengerChannels(db: DatabaseSync): PersistedMessengerChannels | n
 function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
   let channelToken = "";
   let hasSession = false;
+  let receiveEnabled = true;
   const tokenToChannels = new Map<string, Set<string>>();
 
   const messengerChannels = readMessengerChannels(db);
   const discord = messengerChannels?.discord;
   if (!discord || typeof discord !== "object") {
-    return { hasToken: false, hasSession: false, routes: [] };
+    return { hasToken: false, hasSession: false, receiveEnabled: false, routes: [] };
+  }
+
+  if (typeof (discord as PersistedDiscordChannel).receiveEnabled === "boolean") {
+    receiveEnabled = (discord as PersistedDiscordChannel).receiveEnabled as boolean;
   }
 
   if (Object.prototype.hasOwnProperty.call(discord, "token")) {
@@ -189,6 +208,7 @@ function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
   return {
     hasToken: Boolean(channelToken) || tokens.length > 0,
     hasSession,
+    receiveEnabled,
     routes,
   };
 }
@@ -290,12 +310,37 @@ async function fetchDiscordMessages(params: {
   return Array.isArray(payload) ? payload : [];
 }
 
+async function fetchGuildRoles(token: string, guildId: string, fetchImpl: typeof fetch): Promise<Map<string, string>> {
+  const cached = guildRolesCache.get(guildId);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.roles;
+  }
+
+  try {
+    const res = await fetchImpl(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
+      headers: { authorization: `Bot ${token}` },
+    });
+    if (!res.ok) throw new Error(`Status ${res.status}`);
+    const roles = (await res.json()) as DiscordRole[];
+    const map = new Map<string, string>();
+    for (const role of roles) {
+      map.set(role.id, role.name);
+    }
+    guildRolesCache.set(guildId, { roles: map, expiresAt: Date.now() + GUILD_ROLES_TTL_MS });
+    return map;
+  } catch (err) {
+    console.warn(`[Claw-Empire] failed to fetch roles for guild ${guildId}:`, err);
+    return cached?.roles || new Map();
+  }
+}
+
 async function forwardDiscordMessage(params: {
   route: DiscordRoute;
   message: DiscordMessage;
   fetchImpl: typeof fetch;
+  roles?: Map<string, string>;
 }): Promise<"forwarded" | "skipped"> {
-  const { route, message, fetchImpl } = params;
+  const { route, message, fetchImpl, roles } = params;
   const messageId = normalizeText(message.id);
   if (!messageId) return "skipped";
 
@@ -304,9 +349,29 @@ async function forwardDiscordMessage(params: {
     return "skipped";
   }
 
-  const text = normalizeText(message.content);
+  let text = normalizeText(message.content);
   if (!text) {
     return "skipped";
+  }
+
+  // Resolve user mentions
+  if (Array.isArray(message.mentions)) {
+    for (const mention of message.mentions) {
+      const mentionName = mention.global_name || mention.username || mention.id;
+      const mentionString = `[[@${mentionName}]]`;
+      // Replace both <@ID> and <@!ID>
+      text = text.replace(new RegExp(`<@!?${mention.id}>`, "g"), mentionString);
+    }
+  }
+
+  // Resolve role mentions
+  if (roles && Array.isArray(message.mention_roles)) {
+    for (const roleId of message.mention_roles) {
+      const roleName = roles.get(roleId);
+      if (roleName) {
+        text = text.replace(new RegExp(`<@&${roleId}>`, "g"), `[[@${roleName}]]`);
+      }
+    }
   }
 
   const inboxRes = await fetchImpl(`http://${OAUTH_BASE_HOST}:${PORT}/api/inbox`, {
@@ -344,9 +409,14 @@ export async function pollDiscordReceiverOnce(options: {
   const config = resolveDiscordConfig(db);
   status.routeCount = config.routes.length;
   status.configured = config.routes.length > 0;
+  status.receiveEnabled = config.receiveEnabled;
   status.enabled = false;
   status.nextCursorCount = 0;
 
+  if (!config.receiveEnabled) {
+    status.lastError = "receive disabled";
+    return;
+  }
   if (!config.hasToken) {
     status.lastError = "discord token missing";
     return;
@@ -375,54 +445,73 @@ export async function pollDiscordReceiverOnce(options: {
     let cursor = persistedCursor || memoryCursor;
 
     if (!cursor) {
-      const latest = await fetchDiscordMessages({
+      try {
+        const latest = await fetchDiscordMessages({
+          token: route.token,
+          channelId: route.channelId,
+          limit: 1,
+          fetchImpl,
+        });
+        const latestId = normalizeText(latest[0]?.id);
+        if (latestId) {
+          cursor = latestId;
+          persistedCursors[route.routeKey] = latestId;
+          inMemoryCursors.set(route.routeKey, latestId);
+          highestMessageId = pickMaxSnowflake(highestMessageId, latestId);
+          changed = true;
+        }
+      } catch (err) {
+        console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+      }
+      continue;
+    }
+
+    try {
+      const messages = await fetchDiscordMessages({
         token: route.token,
         channelId: route.channelId,
-        limit: 1,
+        after: cursor,
+        limit: DISCORD_FETCH_LIMIT,
         fetchImpl,
       });
-      const latestId = normalizeText(latest[0]?.id);
-      if (latestId) {
-        cursor = latestId;
-        persistedCursors[route.routeKey] = latestId;
-        inMemoryCursors.set(route.routeKey, latestId);
-        highestMessageId = pickMaxSnowflake(highestMessageId, latestId);
+
+      if (messages.length === 0) {
+        inMemoryCursors.set(route.routeKey, cursor);
+        continue;
+      }
+
+      const sorted = [...messages].sort((a, b) => compareSnowflake(normalizeText(a.id), normalizeText(b.id)));
+      let routeMaxMessageId = cursor;
+      let guildRoles: Map<string, string> | undefined;
+
+      for (const message of sorted) {
+        const messageId = normalizeText(message.id);
+        if (!messageId) continue;
+        if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
+          routeMaxMessageId = messageId;
+        }
+
+        // Fetch roles for the guild if not already fetched in this batch
+        if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
+          guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
+        } else if (message.guild_id) {
+          guildRoles = guildRolesCache.get(message.guild_id)?.roles;
+        }
+
+        const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
+        if (result === "forwarded") {
+          forwardedAny = true;
+        }
+        highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
+      }
+
+      if (routeMaxMessageId && compareSnowflake(routeMaxMessageId, cursor) > 0) {
+        persistedCursors[route.routeKey] = routeMaxMessageId;
+        inMemoryCursors.set(route.routeKey, routeMaxMessageId);
         changed = true;
       }
-      continue;
-    }
-
-    const messages = await fetchDiscordMessages({
-      token: route.token,
-      channelId: route.channelId,
-      after: cursor,
-      limit: DISCORD_FETCH_LIMIT,
-      fetchImpl,
-    });
-    if (messages.length === 0) {
-      inMemoryCursors.set(route.routeKey, cursor);
-      continue;
-    }
-
-    const sorted = [...messages].sort((a, b) => compareSnowflake(normalizeText(a.id), normalizeText(b.id)));
-    let routeMaxMessageId = cursor;
-    for (const message of sorted) {
-      const messageId = normalizeText(message.id);
-      if (!messageId) continue;
-      if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
-        routeMaxMessageId = messageId;
-      }
-      const result = await forwardDiscordMessage({ route, message, fetchImpl });
-      if (result === "forwarded") {
-        forwardedAny = true;
-      }
-      highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
-    }
-
-    if (routeMaxMessageId && compareSnowflake(routeMaxMessageId, cursor) > 0) {
-      persistedCursors[route.routeKey] = routeMaxMessageId;
-      inMemoryCursors.set(route.routeKey, routeMaxMessageId);
-      changed = true;
+    } catch (err) {
+      console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
     }
   }
 

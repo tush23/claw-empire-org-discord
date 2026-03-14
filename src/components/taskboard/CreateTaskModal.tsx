@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { Agent, Department, TaskType, WorkflowPackKey } from "../../types";
+import type { Agent, Department, Task, TaskType, WorkflowPackKey } from "../../types";
 import { useI18n } from "../../i18n";
 import { type CreateTaskDraft, type FormFeedback } from "./constants";
 import type { CreateTaskModalOverlaysProps } from "./create-modal/overlay-types";
@@ -10,6 +10,7 @@ import { usePathHelperMessages } from "./create-modal/usePathHelperMessages";
 import { useProjectPickerState } from "./create-modal/useProjectPickerState";
 
 interface CreateModalProps {
+  tasks: Task[];
   agents: Agent[];
   departments: Department[];
   onClose: () => void;
@@ -23,11 +24,17 @@ interface CreateModalProps {
     project_path?: string;
     assigned_agent_id?: string;
     workflow_pack_key?: WorkflowPackKey;
+    // New fields
+    labels?: string[];
+    deadline?: number | null;
+    estimated_hours?: number | null;
+    story_points?: number | null;
+    parent_task_id?: string | null;
   }) => void;
   onAssign: (taskId: string, agentId: string) => void;
 }
 
-function CreateModal({ agents, departments, onClose, onCreate, onAssign }: CreateModalProps) {
+function CreateModal({ tasks, agents, departments, onClose, onCreate, onAssign }: CreateModalProps) {
   void onAssign;
   const { t, language: locale, locale: localeTag } = useI18n();
   const [title, setTitle] = useState("");
@@ -39,6 +46,13 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
   const [submitBusy, setSubmitBusy] = useState(false);
   const [submitWithoutProjectPromptOpen, setSubmitWithoutProjectPromptOpen] = useState(false);
   const [formFeedback, setFormFeedback] = useState<FormFeedback | null>(null);
+
+  // New fields
+  const [labels, setLabels] = useState<string>(""); // For comma-separated labels
+  const [deadline, setDeadline] = useState<number | null>(null); // Unix timestamp for due date
+  const [estimatedHours, setEstimatedHours] = useState<number | null>(null);
+  const [storyPoints, setStoryPoints] = useState<number | null>(null);
+  const [parentTaskId, setParentTaskId] = useState<string>("");
 
   const filteredAgents = useMemo(
     () => (departmentId ? agents.filter((agent) => agent.department_id === departmentId) : agents),
@@ -68,6 +82,12 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
       projectPicker.setNewProjectPath(draft.newProjectPath);
       projectPicker.setProjectDropdownOpen(false);
       projectPicker.setProjectActiveIndex(-1);
+      // New fields
+      setLabels(draft.labels ?? "");
+      setDeadline(draft.deadline);
+      setEstimatedHours(draft.estimatedHours);
+      setStoryPoints(draft.storyPoints);
+      setParentTaskId(draft.parentTaskId ?? "");
     },
     [projectPicker],
   );
@@ -101,6 +121,12 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
       projectQuery: projectPicker.projectQuery,
       createNewProjectMode: projectPicker.createNewProjectMode,
       newProjectPath: projectPicker.newProjectPath,
+      // New fields
+      labels,
+      deadline,
+      estimatedHours,
+      storyPoints,
+      parentTaskId,
     },
     applyFormState: applyFormStateFromDraft,
     onClose,
@@ -115,6 +141,12 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
         taskType,
         priority,
         assignAgentId,
+        // New fields
+        labels: labels.split(",").map((s) => s.trim()).filter(Boolean),
+        deadline,
+        estimated_hours: estimatedHours,
+        story_points: storyPoints,
+        parent_task_id: parentTaskId,
         projectId: projectPicker.projectId,
         projectQuery: projectPicker.projectQuery,
         createNewProjectMode: projectPicker.createNewProjectMode,
@@ -270,6 +302,7 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
       submitBusy={submitBusy}
       formFeedback={formFeedback}
       departments={departments}
+      tasks={tasks}
       filteredAgents={filteredAgents}
       projectSectionProps={projectSectionProps}
       overlaysProps={overlaysProps}
@@ -298,6 +331,16 @@ function CreateModal({ agents, departments, onClose, onCreate, onAssign }: Creat
       }}
       onPriorityChange={handlePriorityChange}
       onAssignAgentChange={handleAssignAgentChange}
+      labels={labels}
+      setLabels={setLabels}
+      deadline={deadline}
+      setDeadline={setDeadline}
+      estimatedHours={estimatedHours}
+      setEstimatedHours={setEstimatedHours}
+      storyPoints={storyPoints}
+      setStoryPoints={setStoryPoints}
+      parentTaskId={parentTaskId}
+      setParentTaskId={setParentTaskId}
     />
   );
 }

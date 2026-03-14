@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { bulkHideTasks } from "../api";
+import type { TaskReportDetail } from "../api";
+import { bulkHideTasks, getTaskReportDetail } from "../api";
 import { useI18n } from "../i18n";
 import type { Agent, Department, SubTask, Task, WorkflowPackKey } from "../types";
-import ProjectManagerModal from "./ProjectManagerModal";
 import BulkHideModal from "./taskboard/BulkHideModal";
+import BulkImportModal from "./taskboard/BulkImportModal";
 import CreateTaskModal from "./taskboard/CreateTaskModal";
+import TaskReportPopup from "./TaskReportPopup";
 import FilterBar from "./taskboard/FilterBar";
 import TaskCard from "./taskboard/TaskCard";
 import { COLUMNS, isHideableStatus, taskStatusLabel, type HideableStatus } from "./taskboard/constants";
@@ -14,6 +16,7 @@ interface TaskBoardProps {
   agents: Agent[];
   departments: Department[];
   subtasks: SubTask[];
+  projectId: string | null;
   onCreateTask: (input: {
     title: string;
     description?: string;
@@ -43,6 +46,7 @@ export function TaskBoard({
   agents,
   departments,
   subtasks,
+  projectId,
   onCreateTask,
   onUpdateTask,
   onDeleteTask,
@@ -58,13 +62,23 @@ export function TaskBoard({
 }: TaskBoardProps) {
   const { t } = useI18n();
   const [showCreate, setShowCreate] = useState(false);
-  const [showProjectManager, setShowProjectManager] = useState(false);
   const [showBulkHideModal, setShowBulkHideModal] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
   const [filterDept, setFilterDept] = useState("");
   const [filterAgent, setFilterAgent] = useState("");
   const [filterType, setFilterType] = useState("");
   const [search, setSearch] = useState("");
   const [showAllTasks, setShowAllTasks] = useState(false);
+  const [taskReport, setTaskReport] = useState<TaskReportDetail | null>(null);
+
+  const handleOpenDetail = useCallback(async (taskId: string) => {
+    try {
+      const d = await getTaskReportDetail(taskId);
+      setTaskReport(d);
+    } catch (e) {
+      console.error("Failed to load task detail:", e);
+    }
+  }, []);
 
   const hiddenTaskIds = useMemo(
     () => new Set(tasks.filter((task) => task.hidden === 1).map((task) => task.id)),
@@ -208,10 +222,18 @@ export function TaskBoard({
             🙈 {t({ ko: "숨김", en: "Hide", ja: "非表示", zh: "隐藏" })}
           </button>
           <button
-            onClick={() => setShowProjectManager(true)}
-            className="taskboard-project-manage-btn rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+            onClick={() => {
+              setShowBulkImport(true);
+            }}
+            className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            title={t({
+              ko: "CSV로 업무 일괄 가져오기",
+              en: "Bulk import tasks from CSV",
+              ja: "CSVからタスクを一括インポート",
+              zh: "从CSV批量导入任务",
+            })}
           >
-            🗂 {t({ ko: "프로젝트 관리", en: "Project Manager", ja: "プロジェクト管理", zh: "项目管理" })}
+            📊 {t({ ko: "가져오기", en: "Import CSV", ja: "インポート", zh: "导入CSV" })}
           </button>
           <button
             onClick={() => setShowCreate(true)}
@@ -282,6 +304,7 @@ export function TaskBoard({
                       onDiscardTask={onDiscardTask}
                       onHideTask={hideTask}
                       onUnhideTask={unhideTask}
+                      onOpenDetail={handleOpenDetail}
                     />
                   ))
                 )}
@@ -293,6 +316,7 @@ export function TaskBoard({
 
       {showCreate && (
         <CreateTaskModal
+          tasks={tasks}
           agents={agents}
           departments={departments}
           onClose={() => setShowCreate(false)}
@@ -301,8 +325,15 @@ export function TaskBoard({
         />
       )}
 
-      {showProjectManager && (
-        <ProjectManagerModal agents={agents} departments={departments} onClose={() => setShowProjectManager(false)} />
+      {taskReport && (
+        <TaskReportPopup
+          report={taskReport}
+          agents={agents}
+          departments={departments}
+          uiLanguage={t({ ko: "ko", en: "en", ja: "ja", zh: "zh" }) as any}
+          onUpdateTask={onUpdateTask}
+          onClose={() => setTaskReport(null)}
+        />
       )}
 
       {showBulkHideModal && (
@@ -313,6 +344,18 @@ export function TaskBoard({
           onApply={(statuses) => {
             hideByStatuses(statuses);
             setShowBulkHideModal(false);
+          }}
+        />
+      )}
+
+      {showBulkImport && (
+        <BulkImportModal
+          projectId={projectId || ""}
+          agents={agents}
+          departments={departments}
+          onClose={() => setShowBulkImport(false)}
+          onComplete={() => {
+            setShowBulkImport(false);
           }}
         />
       )}

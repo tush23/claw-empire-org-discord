@@ -78,6 +78,7 @@ describe("discord receiver", () => {
         lastForwardAt: null,
         lastMessageId: null,
         lastError: null,
+        receiveEnabled: false,
       };
 
       const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
@@ -160,6 +161,7 @@ describe("discord receiver", () => {
         lastForwardAt: null,
         lastMessageId: null,
         lastError: null,
+        receiveEnabled: false,
       };
 
       const fetchMock = vi.fn(async (input: string | URL) => {
@@ -233,6 +235,7 @@ describe("discord receiver", () => {
         lastForwardAt: null,
         lastMessageId: null,
         lastError: null,
+        receiveEnabled: false,
       };
 
       const inboxSources: string[] = [];

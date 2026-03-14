@@ -248,4 +248,42 @@ export function registerSkillCatalogRoutes(ctx: RuntimeContext): void {
     }
     res.json({ ok: !!detail, detail: detail ?? null });
   });
+
+  app.get("/api/skills/local", async (_req, res) => {
+    try {
+      const fs = (await import("node:fs")).default;
+      const path = (await import("node:path")).default;
+      const skillsDir = path.join(process.cwd(), ".agents", "skills");
+      if (!fs.existsSync(skillsDir)) {
+        return res.json({ ok: true, skills: [] });
+      }
+      const entries = fs.readdirSync(skillsDir, { recursive: true, withFileTypes: true });
+      const skills = entries
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+        .map((entry) => {
+          // entry.path and entry.parentPath aren't typed in all `@types/node` versions.
+          // By relying on recursive iteration and `entry.name`, we can reconstruct the path 
+          // carefully, or just typecast `entry as any` since `parentPath` exists in node ≥ 20.
+          const e = entry as any;
+          const parent = e.parentPath || e.path || skillsDir;
+          const absolutePath = path.join(parent, entry.name);
+          const relPath = path.relative(skillsDir, absolutePath);
+          let preview = "";
+          try {
+            const content = fs.readFileSync(absolutePath, "utf-8");
+            preview = content.slice(0, 500) + (content.length > 500 ? "..." : "");
+          } catch (err) { }
+          return {
+            skill_id: relPath, // relative path e.g. "ab-test-setup/references/test-templates.md"
+            skill_label: entry.name, // filename e.g. "test-templates.md"
+            skill_repo: `local/.agents/skills/${relPath}`,
+            preview,
+          };
+        });
+      res.json({ ok: true, skills });
+    } catch (err) {
+      console.error("[skills/local:list]", err);
+      res.status(500).json({ ok: false, error: "Failed to list local skills" });
+    }
+  });
 }

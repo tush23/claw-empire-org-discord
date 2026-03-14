@@ -127,10 +127,63 @@ function buildSkillRuntimePolicyLines(providerScoped: boolean): string[] {
   ];
 }
 
+const PROFICIENCY_GUIDANCE: Record<number, string> = {
+  1: "still learning — ask for clarification when unsure",
+  2: "building familiarity — follow examples closely",
+  3: "proficient — apply best practices proactively",
+  4: "advanced — lead with confidence",
+  5: "expert — lead and mentor others",
+};
+
+function buildAgentSkillProficiencyBlock(db: DatabaseSync, agentId: string): string {
+  try {
+    const rows = db
+      .prepare(
+        `SELECT skill_label, proficiency_level
+         FROM agent_skills
+         WHERE agent_id = ?
+         ORDER BY proficiency_level DESC, last_used_at DESC
+         LIMIT 20`,
+      )
+      .all(agentId) as Array<{ skill_label: string; proficiency_level: number }>;
+    if (!rows || rows.length === 0) return "";
+
+    // Group by proficiency tier: expert(5), advanced(4), proficient(3), learning(1-2)
+    const groups: Record<string, string[]> = { expert: [], advanced: [], proficient: [], learning: [] };
+    for (const row of rows) {
+      const level = row.proficiency_level ?? 1;
+      const label = clipPromptSkillLabel(row.skill_label, 40);
+      if (!label) continue;
+      if (level >= 5) groups.expert.push(label);
+      else if (level >= 4) groups.advanced.push(label);
+      else if (level >= 3) groups.proficient.push(label);
+      else groups.learning.push(label);
+    }
+
+    const parts: string[] = [];
+    if (groups.expert.length) parts.push(`Expert(5): ${groups.expert.join(", ")}`);
+    if (groups.advanced.length) parts.push(`Advanced(4): ${groups.advanced.join(", ")}`);
+    if (groups.proficient.length) parts.push(`Proficient(3): ${groups.proficient.join(", ")}`);
+    if (groups.learning.length) parts.push(`Learning(1-2): ${groups.learning.join(", ")}`);
+    if (parts.length === 0) return "";
+
+    // Determine top proficiency level for overall guidance
+    const topLevel = (rows[0]?.proficiency_level ?? 1) as number;
+    const guidance = PROFICIENCY_GUIDANCE[Math.min(Math.max(topLevel, 1), 5)] ?? PROFICIENCY_GUIDANCE[3];
+
+    return [
+      `[Agent Skill Proficiency] ${guidance}`,
+      parts.join(" | "),
+    ].join("\n");
+  } catch {
+    return "";
+  }
+}
+
 export function createPromptSkillsHelper(db: DatabaseSync): {
-  buildAvailableSkillsPromptBlock: (provider: string) => string;
+  buildAvailableSkillsPromptBlock: (provider: string, agentId?: string) => string;
 } {
-  function buildAvailableSkillsPromptBlock(provider: string): string {
+  function buildAvailableSkillsPromptBlock(provider: string, agentId?: string): string {
     const providerDisplay = getPromptSkillProviderDisplayName(provider);
     try {
       const providerKey = isPromptSkillProvider(provider) ? provider : null;
@@ -139,26 +192,31 @@ export function createPromptSkillsHelper(db: DatabaseSync): {
         : [];
       const globalLearnedSkills = queryPromptSkillsGlobal(db, SKILL_PROMPT_FETCH_LIMIT);
 
+      const proficiencyBlock = agentId ? buildAgentSkillProficiencyBlock(db, agentId) : "";
+
       if (providerLearnedSkills.length > 0) {
         return [
           `[Available Skills][provider=${providerDisplay}][source=skills-library-db][scope=provider]${formatPromptSkillTagLine(providerLearnedSkills)}`,
           `[Available Skills][provider=${providerDisplay}][source=skills-library-db][scope=global]${formatPromptSkillTagLine(globalLearnedSkills)}`,
           ...buildSkillRuntimePolicyLines(true),
-        ].join("\n");
+          proficiencyBlock,
+        ].filter(Boolean).join("\n");
       }
 
       if (globalLearnedSkills.length > 0) {
         return [
           `[Available Skills][provider=${providerDisplay}][source=skills-library-db][scope=global]${formatPromptSkillTagLine(globalLearnedSkills)}`,
           ...buildSkillRuntimePolicyLines(false),
-        ].join("\n");
+          proficiencyBlock,
+        ].filter(Boolean).join("\n");
       }
 
       return [
         `[Available Skills][provider=${providerDisplay}][source=skills-library-db][scope=global][empty]${formatPromptSkillTagLine([])}`,
         "[Skills Rule] No learned skills recorded in DB yet.",
         ...buildSkillRuntimePolicyLines(false),
-      ].join("\n");
+        proficiencyBlock,
+      ].filter(Boolean).join("\n");
     } catch {
       return [
         `[Available Skills][provider=${providerDisplay}][source=skills-library-db][fallback=unavailable]${formatPromptSkillTagLine([])}`,

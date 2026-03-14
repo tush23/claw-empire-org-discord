@@ -392,6 +392,7 @@ export default function App() {
   return (
     <AppMainLayout
       connected={connected}
+      wsOn={on}
       view={view}
       setView={setView}
       departments={departments}

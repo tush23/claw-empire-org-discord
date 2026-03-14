@@ -62,6 +62,7 @@ interface AppOverlaysProps {
   taskPanel: { taskId: string; tab: TaskPanelTab } | null;
   onCloseTaskPanel: () => void;
   taskReport: TaskReportDetail | null;
+  onUpdateTask?: (id: string, data: Partial<Task>) => void;
   onCloseTaskReport: () => void;
   showReportHistory: boolean;
   onCloseReportHistory: () => void;
@@ -109,6 +110,7 @@ export default function AppOverlays({
   taskPanel,
   onCloseTaskPanel,
   taskReport,
+  onUpdateTask,
   onCloseTaskReport,
   showReportHistory,
   onCloseReportHistory,
@@ -191,6 +193,7 @@ export default function AppOverlays({
           agents={agents}
           departments={departments}
           uiLanguage={uiLanguage}
+          onUpdateTask={onUpdateTask}
           onClose={onCloseTaskReport}
         />
       )}

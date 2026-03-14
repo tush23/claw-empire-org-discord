@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import type { Agent, Department, SubTask, Task, TaskStatus } from "../../types";
 import { useI18n } from "../../i18n";
 import AgentAvatar from "../AgentAvatar";
 import AgentSelect from "../AgentSelect";
+import ProjectSelect from "../ProjectSelect";
 import DiffModal from "./DiffModal";
 import {
   getTaskTypeBadge,
@@ -33,6 +34,7 @@ interface TaskCardProps {
   onDiscardTask?: (id: string) => void;
   onHideTask?: (id: string) => void;
   onUnhideTask?: (id: string) => void;
+  onOpenDetail?: (taskId: string) => void;
 }
 
 const SUBTASK_STATUS_ICON: Record<string, string> = {
@@ -61,6 +63,7 @@ export default function TaskCard({
   onDiscardTask,
   onHideTask,
   onUnhideTask,
+  onOpenDetail,
 }: TaskCardProps) {
   void onMergeTask;
   void onDiscardTask;
@@ -79,6 +82,16 @@ export default function TaskCard({
   const department = departments.find((d) => d.id === task.department_id);
   const typeBadge = getTaskTypeBadge(task.task_type, t);
 
+  const labels = useMemo(() => {
+    if (!task.labels) return [];
+    try {
+      const parsed = JSON.parse(task.labels);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return task.labels.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }, [task.labels]);
+
   const canRun = task.status === "planned" || task.status === "inbox";
   const canStop = task.status === "in_progress";
   const canPause = task.status === "in_progress" && !!onPauseTask;
@@ -88,16 +101,15 @@ export default function TaskCard({
 
   return (
     <div
-      className={`group rounded-xl border p-3.5 shadow-sm transition hover:shadow-md ${
-        isHiddenTask
-          ? "border-cyan-700/80 bg-slate-800/80 hover:border-cyan-600"
-          : "border-slate-700 bg-slate-800 hover:border-slate-600"
-      }`}
+      className={`group rounded-xl border p-3.5 shadow-sm transition hover:shadow-md ${isHiddenTask
+        ? "border-cyan-700/80 bg-slate-800/80 hover:border-cyan-600"
+        : "border-slate-700 bg-slate-800 hover:border-slate-600"
+        }`}
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         <button
-          onClick={() => setExpanded((v) => !v)}
-          className="flex-1 text-left text-sm font-semibold leading-snug text-white"
+          onClick={() => onOpenDetail ? onOpenDetail(task.id) : setExpanded((v) => !v)}
+          className="flex-1 text-left text-sm font-semibold leading-snug text-white hover:underline decoration-emerald-500 underline-offset-4"
         >
           {task.title}
         </button>
@@ -128,6 +140,44 @@ export default function TaskCard({
           </span>
         )}
       </div>
+
+      {labels.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {labels.map((label, idx) => (
+            <span
+              key={idx}
+              className="rounded border border-slate-600 bg-slate-700/50 px-1.5 py-0.5 text-[10px] text-slate-400"
+            >
+              #{label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {(task.deadline || task.story_points || task.estimated_hours || task.parent_task_id) && (
+        <div className="mb-3 flex flex-wrap items-center gap-3 text-[10px] text-slate-400">
+          {task.deadline && (
+            <span className="flex items-center gap-1" title={t({ ko: "마감일", en: "Due Date", ja: "期日", zh: "截止日期" })}>
+              📅 {new Date(task.deadline).toLocaleDateString(localeTag)}
+            </span>
+          )}
+          {task.estimated_hours && (
+            <span className="flex items-center gap-1" title={t({ ko: "예상 시간", en: "Est. Hours", ja: "見積時間", zh: "预估工时" })}>
+              ⏱️ {task.estimated_hours}h
+            </span>
+          )}
+          {task.story_points && (
+            <span className="flex items-center gap-1" title={t({ ko: "스토리 포인트", en: "Story Points", ja: "ストーリーポイント", zh: "故事点" })}>
+              💎 {task.story_points} SP
+            </span>
+          )}
+          {task.parent_task_id && (
+            <span className="flex items-center gap-1 text-blue-400 font-medium" title={t({ ko: "상위 업무 ID", en: "Parent Task ID", ja: "親タスクID", zh: "上级任务ID" })}>
+              🔗 {task.parent_task_id}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="mb-3">
         <select
@@ -161,6 +211,21 @@ export default function TaskCard({
         <span className="text-xs text-slate-500">{timeAgo(task.created_at, localeTag)}</span>
       </div>
 
+      <div className="mb-2.5">
+        <ProjectSelect
+          value={task.project_id ?? ""}
+          placeholder={t({
+            ko: "프로젝트 미지정",
+            en: "No Project Assigned",
+            ja: "プロジェクト未指定",
+            zh: "未指定项目",
+          })}
+          onChange={(projectId) => {
+            onUpdateTask(task.id, { project_id: projectId || null });
+          }}
+        />
+      </div>
+
       <div
         className={`mb-3 rounded-lg transition-all ${agentWarning ? "ring-2 ring-red-500 animate-[shake_0.4s_ease-in-out]" : ""}`}
       >
@@ -172,11 +237,11 @@ export default function TaskCard({
             assignedAgent || !assignedLabel
               ? undefined
               : t({
-                  ko: `배정됨(숨김): ${assignedLabel}`,
-                  en: `Assigned (hidden): ${assignedLabel}`,
-                  ja: `割り当て済み(非表示): ${assignedLabel}`,
-                  zh: `已分配（隐藏）: ${assignedLabel}`,
-                })
+                ko: `배정됨(숨김): ${assignedLabel}`,
+                en: `Assigned (hidden): ${assignedLabel}`,
+                ja: `割り当て済み(非表示): ${assignedLabel}`,
+                zh: `已分配（隐藏）: ${assignedLabel}`,
+              })
           }
           onChange={(agentId) => {
             setAgentWarning(false);

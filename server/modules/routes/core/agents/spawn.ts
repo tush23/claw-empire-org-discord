@@ -177,7 +177,7 @@ export function registerAgentSpawnRoute(ctx: RuntimeContext): void {
     }
     const logPath = path.join(logsDir, `${taskId}.log`);
     const executionSession = ensureTaskExecutionSession(taskId, agent.id, provider);
-    const availableSkillsPromptBlock = buildAvailableSkillsPromptBlock(provider);
+    const availableSkillsPromptBlock = buildAvailableSkillsPromptBlock(provider, agent.id);
     const roleLabel =
       { team_leader: "Team Leader", senior: "Senior", junior: "Junior", intern: "Intern" }[agent.role] || agent.role;
     const deptConstraint = agent.department_id

@@ -125,7 +125,8 @@ export function registerTaskSubtaskRoutes(deps: TaskSubtaskRouteDeps): void {
       }
     }
 
-    if ((body as any).status === "done" && existing.status !== "done") {
+    const markingDone = (body as any).status === "done" && existing.status !== "done";
+    if (markingDone) {
       updates.push("completed_at = ?");
       params.push(nowMs());
     }
@@ -137,6 +138,27 @@ export function registerTaskSubtaskRoutes(deps: TaskSubtaskRouteDeps): void {
 
     const subtask = db.prepare("SELECT * FROM subtasks WHERE id = ?").get(id);
     broadcast("subtask_update", subtask);
+
+    // Auto-advance parent task to 'review' when all subtasks are done/cancelled
+    if (markingDone && existing.task_id) {
+      const parentId = String(existing.task_id);
+      const parent = db.prepare("SELECT id, status FROM tasks WHERE id = ?").get(parentId) as
+        | { id: string; status: string }
+        | undefined;
+      if (parent && parent.status === "in_progress") {
+        const remaining = db
+          .prepare(
+            "SELECT COUNT(*) AS cnt FROM subtasks WHERE task_id = ? AND status NOT IN ('done', 'cancelled')",
+          )
+          .get(parentId) as { cnt: number } | undefined;
+        if ((remaining?.cnt ?? 1) === 0) {
+          db.prepare("UPDATE tasks SET status = 'review', updated_at = ? WHERE id = ?").run(nowMs(), parentId);
+          broadcast("task_update", db.prepare("SELECT * FROM tasks WHERE id = ?").get(parentId));
+          appendTaskLog(parentId, "system", "All subtasks completed — automatically advanced to review");
+        }
+      }
+    }
+
     res.json(subtask);
   });
 

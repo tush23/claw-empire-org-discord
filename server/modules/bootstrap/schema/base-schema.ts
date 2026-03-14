@@ -334,6 +334,41 @@ CREATE TABLE IF NOT EXISTS skill_learning_history (
   UNIQUE(job_id, provider)
 );
 
+CREATE TABLE IF NOT EXISTS agent_skills (
+  id TEXT PRIMARY KEY,
+  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  skill_id TEXT NOT NULL,
+  skill_label TEXT NOT NULL,
+  skill_repo TEXT NOT NULL,
+  proficiency_level INTEGER DEFAULT 1 CHECK(proficiency_level BETWEEN 1 AND 5),
+  learned_at INTEGER DEFAULT (unixepoch()*1000),
+  last_used_at INTEGER,
+  usage_count INTEGER DEFAULT 0,
+  UNIQUE(agent_id, skill_repo, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS agent_memories (
+  id TEXT PRIMARY KEY,
+  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  memory_type TEXT NOT NULL CHECK(memory_type IN ('task_outcome','meeting_insight','skill_learning','user_feedback','error_pattern')),
+  content TEXT NOT NULL,
+  context_json TEXT,
+  relevance_score REAL DEFAULT 1.0,
+  created_at INTEGER DEFAULT (unixepoch()*1000),
+  last_accessed_at INTEGER,
+  access_count INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS agent_learning_patterns (
+  id TEXT PRIMARY KEY,
+  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  pattern_type TEXT NOT NULL,
+  description TEXT NOT NULL,
+  frequency INTEGER DEFAULT 1,
+  last_observed_at INTEGER DEFAULT (unixepoch()*1000),
+  context_json TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_subtasks_task ON subtasks(task_id);
 CREATE INDEX IF NOT EXISTS idx_task_report_archives_root ON task_report_archives(root_task_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_project_review_decision_states_updated
@@ -361,6 +396,11 @@ CREATE INDEX IF NOT EXISTS idx_skill_learning_history_provider_status_updated
   ON skill_learning_history(provider, status, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_skill_learning_history_skill_lookup
   ON skill_learning_history(provider, repo, skill_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_agent_skills_agent ON agent_skills(agent_id);
+CREATE INDEX IF NOT EXISTS idx_agent_skills_repo ON agent_skills(skill_repo, skill_id);
+CREATE INDEX IF NOT EXISTS idx_agent_memories_agent ON agent_memories(agent_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_agent_memories_type ON agent_memories(memory_type, relevance_score DESC);
+CREATE INDEX IF NOT EXISTS idx_agent_learning_patterns ON agent_learning_patterns(agent_id, pattern_type);
 
 CREATE TABLE IF NOT EXISTS api_providers (
   id TEXT PRIMARY KEY,

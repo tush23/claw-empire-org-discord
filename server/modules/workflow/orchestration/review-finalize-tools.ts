@@ -7,6 +7,7 @@ import {
 } from "../packs/video-artifact.ts";
 import { evaluateRemotionOnlyGateFromLogFiles } from "../packs/video-render-engine-gate.ts";
 import { readYoloModeEnabled } from "../../routes/ops/messages/decision-inbox/yolo-mode.ts";
+import { createNotificationService } from "../../services/notifications.ts";
 import { reconcileVideoRenderDelegationState } from "./video-render-delegation-state.ts";
 
 type CreateReviewFinalizeToolsDeps = Record<string, any>;
@@ -183,6 +184,14 @@ export function createReviewFinalizeTools(deps: CreateReviewFinalizeToolsDeps) {
             ),
             taskId,
           );
+          try {
+            createNotificationService(db, broadcast).createNotification({
+              type: "decision_required",
+              title: `Decision required: ${projectName}`,
+              body: `All ${gateSnapshot.activeTotal} active tasks are in Review. Approve from Decision Inbox to start review meetings.`,
+              task_id: taskId,
+            });
+          } catch { /* non-fatal */ }
         }
       } else {
         projectReviewGateNotifiedAt.delete(currentTask.project_id);

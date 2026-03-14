@@ -210,6 +210,21 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
         )
         .all();
     }
+
+    try {
+      const skills = db.prepare("SELECT * FROM agent_skills").all() as any[];
+      const skillsByAgentId = new Map<string, any[]>();
+      for (const s of skills) {
+        if (!skillsByAgentId.has(s.agent_id)) skillsByAgentId.set(s.agent_id, []);
+        skillsByAgentId.get(s.agent_id)!.push(s);
+      }
+      for (const a of agents as any[]) {
+        a.skills = skillsByAgentId.get(a.id) || [];
+      }
+    } catch (err) {
+      console.warn("Failed to attach skills to agents:", err);
+    }
+
     res.json({ agents });
   });
 
@@ -283,6 +298,13 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     }
     if (!agent) return res.status(404).json({ error: "not_found" });
 
+    try {
+      const skills = db.prepare("SELECT * FROM agent_skills WHERE agent_id = ?").all(id);
+      (agent as Record<string, unknown>).skills = skills;
+    } catch (err) {
+      console.warn("Failed to attach skills to agent:", err);
+    }
+
     const recentTasks = db
       .prepare("SELECT * FROM tasks WHERE assigned_agent_id = ? ORDER BY updated_at DESC LIMIT 10")
       .all(id);
@@ -331,42 +353,59 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
 
       const id = randomUUID();
       try {
-        if (hasAgentWorkflowPackColumn) {
-          db.prepare(
-            `INSERT INTO agents (id, name, name_ko, name_ja, name_zh, department_id, workflow_pack_key, role, cli_provider, avatar_emoji, sprite_number, personality)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          ).run(
-            id,
-            name,
-            name_ko,
-            name_ja,
-            name_zh,
-            department_id,
-            workflowPackKey,
-            role,
-            cli_provider,
-            avatar_emoji,
-            sprite_number,
-            personality,
-          );
-        } else {
-          db.prepare(
-            `INSERT INTO agents (id, name, name_ko, name_ja, name_zh, department_id, role, cli_provider, avatar_emoji, sprite_number, personality)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          ).run(
-            id,
-            name,
-            name_ko,
-            name_ja,
-            name_zh,
-            department_id,
-            role,
-            cli_provider,
-            avatar_emoji,
-            sprite_number,
-            personality,
-          );
-        }
+        runInTransaction(() => {
+          if (hasAgentWorkflowPackColumn) {
+            db.prepare(
+              `INSERT INTO agents (id, name, name_ko, name_ja, name_zh, department_id, workflow_pack_key, role, cli_provider, avatar_emoji, sprite_number, personality)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ).run(
+              id,
+              name,
+              name_ko,
+              name_ja,
+              name_zh,
+              department_id,
+              workflowPackKey,
+              role,
+              cli_provider,
+              avatar_emoji,
+              sprite_number,
+              personality,
+            );
+          } else {
+            db.prepare(
+              `INSERT INTO agents (id, name, name_ko, name_ja, name_zh, department_id, role, cli_provider, avatar_emoji, sprite_number, personality)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ).run(
+              id,
+              name,
+              name_ko,
+              name_ja,
+              name_zh,
+              department_id,
+              role,
+              cli_provider,
+              avatar_emoji,
+              sprite_number,
+              personality,
+            );
+          }
+
+          if (Array.isArray(body.skills) && body.skills.length > 0) {
+            const skill = body.skills[0];
+            if (
+              skill &&
+              typeof skill === "object" &&
+              typeof skill.skill_id === "string" &&
+              typeof skill.skill_repo === "string"
+            ) {
+              const skillLabel = typeof skill.skill_label === "string" ? skill.skill_label : skill.skill_id;
+              db.prepare(
+                `INSERT INTO agent_skills (id, agent_id, skill_id, skill_label, skill_repo) VALUES (?, ?, ?, ?, ?)`,
+              ).run(randomUUID(), id, skill.skill_id, skillLabel, skill.skill_repo);
+            }
+          }
+        });
       } catch (err: any) {
         const msg = String(err?.message ?? err);
         if (msg.includes("FOREIGN KEY constraint failed")) {
@@ -404,6 +443,14 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       `,
           )
           .get(id);
+      }
+      if (created && typeof created === "object") {
+        try {
+          const skills = db.prepare("SELECT * FROM agent_skills WHERE agent_id = ?").all(id);
+          (created as Record<string, unknown>).skills = skills;
+        } catch (err) {
+          console.warn("Failed to attach skills to agent:", err);
+        }
       }
       broadcast("agent_created", created);
       res.status(201).json({ ok: true, agent: created });
@@ -660,7 +707,7 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
       }
     }
 
-    if (updates.length === 0) {
+    if (updates.length === 0 && !Array.isArray(body.skills)) {
       return res.status(400).json({ error: "no_fields_to_update" });
     }
 
@@ -694,8 +741,50 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
           }
         }
 
-        params.push(id);
-        db.prepare(`UPDATE agents SET ${updates.join(", ")} WHERE id = ?`).run(...(params as SQLInputValue[]));
+        if (updates.length > 0) {
+          params.push(id);
+          db.prepare(`UPDATE agents SET ${updates.join(", ")} WHERE id = ?`).run(...(params as SQLInputValue[]));
+        }
+
+        if (Array.isArray(body.skills)) {
+          if (body.skills.length > 0) {
+            const skill = body.skills[0];
+            if (
+              skill &&
+              typeof skill === "object" &&
+              typeof skill.skill_id === "string" &&
+              typeof skill.skill_repo === "string"
+            ) {
+              // Uniqueness guard: a non-empty skill_repo may only belong to one agent.
+              // Empty skill_repo means the skill was uploaded via the UI with no filesystem path.
+              const conflict = skill.skill_repo
+                ? (db
+                    .prepare(
+                      `SELECT a.id, a.name FROM agent_skills s
+                       JOIN agents a ON a.id = s.agent_id
+                       WHERE s.skill_repo = ? AND s.agent_id != ?`,
+                    )
+                    .get(skill.skill_repo, id) as { id: string; name: string } | undefined)
+                : undefined;
+              if (conflict) {
+                return res.status(409).json({
+                  error: "skill_already_assigned",
+                  message: `This skill is already assigned to "${conflict.name}". Remove it from that agent first.`,
+                  ownerAgentId: conflict.id,
+                  ownerAgentName: conflict.name,
+                });
+              }
+              const skillLabel = typeof skill.skill_label === "string" ? skill.skill_label : skill.skill_id;
+              db.prepare("DELETE FROM agent_skills WHERE agent_id = ?").run(id);
+              db.prepare(
+                `INSERT INTO agent_skills (id, agent_id, skill_id, skill_label, skill_repo) VALUES (?, ?, ?, ?, ?)`,
+              ).run(randomUUID(), id, skill.skill_id, skillLabel, skill.skill_repo);
+            }
+          } else {
+            // Empty array = clear all skills
+            db.prepare("DELETE FROM agent_skills WHERE agent_id = ?").run(id);
+          }
+        }
 
         if ("acts_as_planning_leader" in body) {
           syncPlanningLeadFlagToPackProfile({
@@ -716,6 +805,14 @@ export function registerAgentCrudRoutes(ctx: RuntimeContext): void {
     }
 
     const updated = db.prepare("SELECT * FROM agents WHERE id = ?").get(id);
+    if (updated && typeof updated === "object") {
+      try {
+        const skills = db.prepare("SELECT * FROM agent_skills WHERE agent_id = ?").all(id);
+        (updated as Record<string, unknown>).skills = skills;
+      } catch (err) {
+        console.warn("Failed to attach skills to agent:", err);
+      }
+    }
     broadcast("agent_status", updated);
     res.json({ ok: true, agent: updated });
   });

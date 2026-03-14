@@ -108,6 +108,11 @@ export interface TaskReportSummary {
   dept_name: string;
   dept_name_ko: string;
   project_name?: string;
+  labels?: string | null;
+  deadline?: number | null;
+  estimated_hours?: number | null;
+  story_points?: number | null;
+  parent_task_id?: string | null;
 }
 
 export interface TaskReportDocument {

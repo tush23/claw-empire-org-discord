@@ -103,13 +103,13 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
       )
       .get(taskId) as
       | {
-          title: string;
-          description: string | null;
-          assigned_agent_id: string | null;
-          department_id: string | null;
-          project_id: string | null;
-          workflow_pack_key: string | null;
-        }
+        title: string;
+        description: string | null;
+        assigned_agent_id: string | null;
+        department_id: string | null;
+        project_id: string | null;
+        workflow_pack_key: string | null;
+      }
       | undefined;
     if (!task) return;
 
@@ -143,31 +143,31 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
       blockedReason: string | null;
       targetDepartmentId: string | null;
     }> = [
-      {
-        title: pickL(
-          l(
-            ["Planned 상세 실행 계획 확정"],
-            ["Finalize detailed execution plan from planned meeting"],
-            ["Planned会議の詳細実行計画を確定"],
-            ["确定 Planned 会议的详细执行计划"],
+        {
+          title: pickL(
+            l(
+              ["Planned 상세 실행 계획 확정"],
+              ["Finalize detailed execution plan from planned meeting"],
+              ["Planned会議の詳細実行計画を確定"],
+              ["确定 Planned 会议的详细执行计划"],
+            ),
+            lang,
           ),
-          lang,
-        ),
-        description: pickL(
-          l(
-            [`Planned 회의 기준으로 상세 작업 순서/산출물 기준을 확정합니다. (${task.title})`],
-            [`Finalize detailed task sequence and deliverable criteria from the planned meeting. (${task.title})`],
-            [`Planned会議を基準に、詳細な作業順序と成果物基準を確定します。(${task.title})`],
-            [`基于 Planned 会议，确定详细任务顺序与交付物标准。（${task.title}）`],
+          description: pickL(
+            l(
+              [`Planned 회의 기준으로 상세 작업 순서/산출물 기준을 확정합니다. (${task.title})`],
+              [`Finalize detailed task sequence and deliverable criteria from the planned meeting. (${task.title})`],
+              [`Planned会議を基準に、詳細な作業順序と成果物基準を確定します。(${task.title})`],
+              [`基于 Planned 会议，确定详细任务顺序与交付物标准。（${task.title}）`],
+            ),
+            lang,
           ),
-          lang,
-        ),
-        status: "pending",
-        assignedAgentId: baseAssignee,
-        blockedReason: null,
-        targetDepartmentId: null,
-      },
-    ];
+          status: "pending",
+          assignedAgentId: baseAssignee,
+          blockedReason: null,
+          targetDepartmentId: null,
+        },
+      ];
     const noteDetectedDeptSet = new Set<string>();
 
     for (const note of uniquePlanNotes) {
@@ -206,14 +206,14 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
         assignedAgentId: targetDeptId ? (targetLeader?.id ?? null) : baseAssignee,
         blockedReason: targetDeptId
           ? pickL(
-              l(
-                [`${targetDeptName} 협업 대기`],
-                [`Waiting for ${targetDeptName} collaboration`],
-                [`${targetDeptName}の協業待ち`],
-                [`等待${targetDeptName}协作`],
-              ),
-              lang,
-            )
+            l(
+              [`${targetDeptName} 협업 대기`],
+              [`Waiting for ${targetDeptName} collaboration`],
+              [`${targetDeptName}の協業待ち`],
+              [`等待${targetDeptName}协作`],
+            ),
+            lang,
+          )
           : null,
         targetDepartmentId: targetDeptId,
       });
@@ -377,13 +377,13 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
       )
       .get(taskId) as
       | {
-          title: string;
-          description: string | null;
-          assigned_agent_id: string | null;
-          department_id: string | null;
-          project_id: string | null;
-          workflow_pack_key: string | null;
-        }
+        title: string;
+        description: string | null;
+        assigned_agent_id: string | null;
+        department_id: string | null;
+        project_id: string | null;
+        workflow_pack_key: string | null;
+      }
       | undefined;
     if (!task) return 0;
 
@@ -450,14 +450,14 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
         assignedAgentId: targetDeptId ? (targetLeader?.id ?? null) : baseAssignee,
         blockedReason: targetDeptId
           ? pickL(
-              l(
-                [`${targetDeptName} 협업 대기`],
-                [`Waiting for ${targetDeptName} collaboration`],
-                [`${targetDeptName}の協業待ち`],
-                [`等待${targetDeptName}协作`],
-              ),
-              lang,
-            )
+            l(
+              [`${targetDeptName} 협업 대기`],
+              [`Waiting for ${targetDeptName} collaboration`],
+              [`${targetDeptName}の協業待ち`],
+              [`等待${targetDeptName}协作`],
+            ),
+            lang,
+          )
           : null,
         targetDepartmentId: targetDeptId,
       });

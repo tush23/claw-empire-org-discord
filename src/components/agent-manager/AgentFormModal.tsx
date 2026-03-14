@@ -1,19 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Department } from "../../types";
 import { localeName, useI18n } from "../../i18n";
-import * as api from "../../api";
 import { CLI_PROVIDERS, ROLE_BADGE, ROLE_LABEL, ROLES } from "./constants";
 import EmojiPicker from "./EmojiPicker";
 import type { FormData } from "./types";
-
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export default function AgentFormModal({
   isKo,
@@ -26,6 +16,7 @@ export default function AgentFormModal({
   saving,
   onSave,
   onClose,
+  skillConflictMsg = null,
 }: {
   isKo: boolean;
   locale: string;
@@ -37,17 +28,13 @@ export default function AgentFormModal({
   saving: boolean;
   onSave: () => void;
   onClose: () => void;
+  skillConflictMsg?: string | null;
 }) {
   const { t } = useI18n();
   const overlayRef = useRef<HTMLDivElement>(null);
-  const [spriteFile, setSpriteFile] = useState<File | null>(null);
-  const [processing, setProcessing] = useState(false);
-  const [previews, setPreviews] = useState<Record<string, string> | null>(null);
-  const [spriteNum, setSpriteNum] = useState(form.sprite_number ?? 0);
-  const [registering, setRegistering] = useState(false);
-  const [registered, setRegistered] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ESC 키로 닫기
+  // ESC to close
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -63,6 +50,44 @@ export default function AgentFormModal({
     borderColor: "var(--th-input-border)",
     color: "var(--th-text-primary)",
   };
+
+  // ── Skill / personality helpers ──────────────────────────────────────────────
+
+  const skillContent = form.personality ?? "";
+  const hasFrontmatter = skillContent.trimStart().startsWith("---");
+
+  function handleFileLoad(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === "string" ? reader.result : "";
+      // Derive skill_id from filename (strip .md suffix, slugify)
+      const skillId = file.name
+        .replace(/\.md$/i, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-");
+      // Parse name from frontmatter if present
+      const nameMatch = content.match(/^name:\s*(.+)$/m);
+      const skillLabel = nameMatch ? nameMatch[1].trim() : skillId;
+      setForm({
+        ...form,
+        personality: content,
+        // skill_repo is empty for UI-uploaded files (no server-side path)
+        skills: [{ skill_id: skillId, skill_label: skillLabel, skill_repo: "" }],
+      });
+    };
+    reader.readAsText(file);
+    // Reset so the same file can be re-loaded if needed
+    e.target.value = "";
+  }
+
+  function handleClearSkill() {
+    setForm({ ...form, personality: "", skills: [] });
+  }
+
+  // ── Current skill badge (from form.skills metadata) ──────────────────────────
+  const currentSkillMeta = form.skills?.[0];
 
   return (
     <div
@@ -97,7 +122,7 @@ export default function AgentFormModal({
 
         {/* 2-column layout */}
         <div className="grid grid-cols-2 gap-5">
-          {/* ── Left column: 기본 정보 ── */}
+          {/* ── Left column: Basic Info ── */}
           <div className="space-y-4">
             <div
               className="text-[10px] font-semibold uppercase tracking-widest"
@@ -105,56 +130,8 @@ export default function AgentFormModal({
             >
               {tr("기본 정보", "Basic Info")}
             </div>
-            {/* ── 스프라이트 얼굴 미리보기 + 위/아래 변경 ── */}
             <div className="flex items-center gap-3">
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  className="w-6 h-6 rounded flex items-center justify-center text-xs hover:bg-[var(--th-bg-surface-hover)] transition-colors"
-                  style={{ color: "var(--th-text-muted)", border: "1px solid var(--th-input-border)" }}
-                  onClick={() => {
-                    const next = Math.max(1, spriteNum || 0) + 1;
-                    setSpriteNum(next);
-                    setForm({ ...form, sprite_number: next });
-                  }}
-                >
-                  ▲
-                </button>
-                <div
-                  className="w-14 h-14 rounded-xl overflow-hidden bg-gray-700 flex items-center justify-center flex-shrink-0"
-                  style={{ border: "2px solid var(--th-input-border)" }}
-                >
-                  {spriteNum > 0 ? (
-                    <img
-                      src={`/sprites/${spriteNum}-D-1.png`}
-                      alt={`sprite ${spriteNum}`}
-                      className="w-full h-full object-cover"
-                      style={{ imageRendering: "pixelated" }}
-                    />
-                  ) : (
-                    <span className="text-2xl">{form.avatar_emoji || "🤖"}</span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="w-6 h-6 rounded flex items-center justify-center text-xs hover:bg-[var(--th-bg-surface-hover)] transition-colors"
-                  style={{ color: "var(--th-text-muted)", border: "1px solid var(--th-input-border)" }}
-                  onClick={() => {
-                    const next = Math.max(1, (spriteNum || 1) - 1);
-                    setSpriteNum(next);
-                    setForm({ ...form, sprite_number: next });
-                  }}
-                >
-                  ▼
-                </button>
-              </div>
               <div className="flex-1 min-w-0">
-                <span
-                  className="text-xs font-mono px-1.5 py-0.5 rounded"
-                  style={{ color: "var(--th-text-muted)", background: "var(--th-bg-surface-hover)" }}
-                >
-                  #{spriteNum || "—"}
-                </span>
                 <div className="mt-2">
                   <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
                     {tr("영문 이름", "Name")} <span className="text-red-400">*</span>
@@ -170,7 +147,7 @@ export default function AgentFormModal({
                 </div>
               </div>
             </div>
-            {/* 로캘 기반 현지 이름 필드 */}
+            {/* Locale-specific name fields */}
             {locale.startsWith("ko") && (
               <div>
                 <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
@@ -247,7 +224,7 @@ export default function AgentFormModal({
             </div>
           </div>
 
-          {/* ── Right column: 역할 설정 ── */}
+          {/* ── Right column: Role Config ── */}
           <div className="space-y-4">
             <div
               className="text-[10px] font-semibold uppercase tracking-widest"
@@ -255,7 +232,8 @@ export default function AgentFormModal({
             >
               {tr("역할 설정", "Role Config")}
             </div>
-            {/* 직급 */}
+
+            {/* Role */}
             <div>
               <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
                 {tr("직급", "Role")}
@@ -267,9 +245,7 @@ export default function AgentFormModal({
                     <button
                       key={r}
                       onClick={() => setForm({ ...form, role: r })}
-                      className={`py-2 rounded-lg text-xs font-medium border transition-all ${
-                        active ? ROLE_BADGE[r] : ""
-                      }`}
+                      className={`py-2 rounded-lg text-xs font-medium border transition-all ${active ? ROLE_BADGE[r] : ""}`}
                       style={
                         !active ? { borderColor: "var(--th-input-border)", color: "var(--th-text-muted)" } : undefined
                       }
@@ -280,6 +256,7 @@ export default function AgentFormModal({
                 })}
               </div>
             </div>
+
             {/* CLI Provider */}
             <div>
               <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
@@ -305,180 +282,109 @@ export default function AgentFormModal({
                 })}
               </div>
             </div>
-            {/* 성격/프롬프트 */}
-            <div>
-              <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
-                {tr("성격 / 역할 프롬프트", "Personality / Prompt")}
-              </label>
-              <textarea
-                value={form.personality}
-                onChange={(e) => setForm({ ...form, personality: e.target.value })}
-                rows={3}
-                placeholder={tr("전문 분야나 성격 설명...", "Expertise or personality...")}
-                className={`${inputCls} resize-none`}
-                style={inputStyle}
-              />
-            </div>
           </div>
         </div>
 
-        {/* ── Sprite Upload ── */}
-        <div className="mt-5 pt-4" style={{ borderTop: "1px solid var(--th-card-border)" }}>
-          <div
-            className="text-[10px] font-semibold uppercase tracking-widest mb-3"
-            style={{ color: "var(--th-text-muted)" }}
-          >
-            {tr("캐릭터 스프라이트", "Character Sprite")}
-          </div>
-
-          {!previews && !processing && (
-            <label
-              className="flex flex-col items-center justify-center gap-2 py-6 rounded-xl border-2 border-dashed cursor-pointer transition-colors hover:border-blue-500/50"
-              style={{ borderColor: "var(--th-input-border)", color: "var(--th-text-muted)" }}
-            >
-              <span className="text-2xl">🖼️</span>
-              <span className="text-xs">
-                {tr("4방향 스프라이트 시트 업로드 (2x2 그리드)", "Upload 4-direction sprite sheet (2x2 grid)")}
-              </span>
-              <span className="text-xs">{tr("앞 / 왼 / 뒤 / 오른 순서", "Front / Left / Back / Right order")}</span>
-              <span className="text-xs">
-                {t({
-                  ko: "(흰색배경)",
-                  en: "(White background)",
-                  ja: "（白背景）",
-                  zh: "（白色背景）",
-                })}
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  setSpriteFile(file);
-                  setProcessing(true);
-                  setPreviews(null);
-                  setRegistered(false);
-                  try {
-                    const base64 = await fileToBase64(file);
-                    const result = await api.processSprite(base64);
-                    setPreviews(result.previews);
-                    setSpriteNum(result.suggestedNumber);
-                  } catch (err) {
-                    console.error("Sprite processing failed:", err);
-                  } finally {
-                    setProcessing(false);
-                  }
-                }}
-              />
+        {/* ── Full-width: Skill / System Prompt ── */}
+        <div className="mt-5 space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="block text-xs font-medium" style={{ color: "var(--th-text-secondary)" }}>
+              {tr("스킬 / 시스템 프롬프트 (.md)", "Skill / System Prompt (.md)")}
             </label>
-          )}
-
-          {processing && (
-            <div className="flex items-center justify-center gap-2 py-8" style={{ color: "var(--th-text-muted)" }}>
-              <span className="animate-spin text-lg">⏳</span>
-              <span className="text-sm">
-                {tr("배경 제거 및 분할 처리 중...", "Removing background & splitting...")}
+            {/* Current skill metadata badge */}
+            {currentSkillMeta?.skill_id && (
+              <span
+                className="text-[10px] px-2 py-0.5 rounded-full font-mono"
+                style={{
+                  background: "var(--th-bg-surface-hover)",
+                  color: "var(--th-text-muted)",
+                  border: "1px solid var(--th-card-border)",
+                }}
+              >
+                ⚡ {currentSkillMeta.skill_id}
+                {currentSkillMeta.skill_repo ? ` · ${currentSkillMeta.skill_repo}` : ""}
               </span>
+            )}
+          </div>
+
+          <textarea
+            value={skillContent}
+            onChange={(e) => setForm({ ...form, personality: e.target.value })}
+            rows={12}
+            spellCheck={false}
+            placeholder={tr(
+              "---\nname: 에이전트 이름\ndescription: 역할 설명...\n---\n\n# 시스템 프롬프트\n\n여기에 .md 내용을 붙여넣거나 입력하세요...",
+              "---\nname: Agent Name\ndescription: Role description...\n---\n\n# System Prompt\n\nPaste or type your .md content here...",
+            )}
+            className={`${inputCls} resize-y font-mono text-xs`}
+            style={{ ...inputStyle, lineHeight: "1.6" }}
+          />
+
+          {/* Controls row */}
+          <div className="flex items-center justify-between">
+            {/* Status indicators */}
+            <div className="flex items-center gap-3">
+              {hasFrontmatter && (
+                <span className="text-[10px] flex items-center gap-1" style={{ color: "var(--th-text-muted)" }}>
+                  <span className="text-green-400">✓</span>
+                  {tr("프론트매터 감지됨", "Frontmatter detected")}
+                </span>
+              )}
+              {skillContent.length > 0 && (
+                <span className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+                  {skillContent.length.toLocaleString()} {tr("자", "chars")}
+                </span>
+              )}
             </div>
-          )}
 
-          {previews && !processing && (
-            <div className="space-y-3">
-              {/* Preview grid */}
-              <div className="grid grid-cols-3 gap-3">
-                {(["D", "L", "R"] as const).map((dir) => (
-                  <div key={dir} className="text-center">
-                    <div className="text-[10px] font-medium mb-1" style={{ color: "var(--th-text-muted)" }}>
-                      {dir === "D" ? tr("정면", "Front") : dir === "L" ? tr("좌측", "Left") : tr("우측", "Right")}
-                    </div>
-                    <div
-                      className="rounded-lg p-2 flex items-center justify-center h-24"
-                      style={{ background: "var(--th-input-bg)", border: "1px solid var(--th-input-border)" }}
-                    >
-                      {previews[dir] ? (
-                        <img
-                          src={previews[dir]}
-                          alt={dir}
-                          className="max-h-20 object-contain"
-                          style={{ imageRendering: "pixelated" }}
-                        />
-                      ) : (
-                        <span className="text-xs" style={{ color: "var(--th-text-muted)" }}>
-                          —
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Sprite number + register */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <label className="text-xs font-medium" style={{ color: "var(--th-text-secondary)" }}>
-                    {tr("스프라이트 번호", "Sprite #")}
-                  </label>
-                  <input
-                    type="number"
-                    value={spriteNum}
-                    onChange={(e) => setSpriteNum(Number(e.target.value))}
-                    min={1}
-                    className="w-16 px-2 py-1 border rounded-lg text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-                    style={{
-                      background: "var(--th-input-bg)",
-                      borderColor: "var(--th-input-border)",
-                      color: "var(--th-text-primary)",
-                    }}
-                  />
-                </div>
+            {/* Action buttons */}
+            <div className="flex items-center gap-2">
+              {/* Hidden real file input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".md,text/markdown,text/plain"
+                className="hidden"
+                onChange={handleFileLoad}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors hover:bg-[var(--th-bg-surface-hover)]"
+                style={{ borderColor: "var(--th-input-border)", color: "var(--th-text-secondary)" }}
+              >
+                📎 {tr(".md 파일 불러오기", "Load from .md file")}
+              </button>
+              {skillContent.length > 0 && (
                 <button
-                  onClick={async () => {
-                    if (!previews) return;
-                    setRegistering(true);
-                    try {
-                      await api.registerSprite(previews, spriteNum);
-                      setRegistered(true);
-                      setForm({ ...form, sprite_number: spriteNum });
-                    } catch (err) {
-                      console.error("Sprite register failed:", err);
-                    } finally {
-                      setRegistering(false);
-                    }
-                  }}
-                  disabled={registering || registered || !spriteNum}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    registered
-                      ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/30"
-                      : "bg-blue-600 hover:bg-blue-500 text-white"
-                  } disabled:opacity-50`}
+                  type="button"
+                  onClick={handleClearSkill}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border transition-colors hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400"
+                  style={{ borderColor: "var(--th-input-border)", color: "var(--th-text-muted)" }}
                 >
-                  {registering
-                    ? tr("등록 중...", "Registering...")
-                    : registered
-                      ? tr("등록 완료!", "Registered!")
-                      : tr("스프라이트 등록", "Register Sprite")}
+                  🗑 {tr("초기화", "Clear")}
                 </button>
-                {previews && (
-                  <button
-                    onClick={() => {
-                      setPreviews(null);
-                      setSpriteFile(null);
-                      setRegistered(false);
-                    }}
-                    className="text-xs px-2 py-1 rounded-lg hover:bg-[var(--th-bg-surface-hover)] transition-colors"
-                    style={{ color: "var(--th-text-muted)" }}
-                  >
-                    {tr("다시 업로드", "Re-upload")}
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
-        {/* Actions — full width */}
+        {/* Skill conflict error banner */}
+        {skillConflictMsg && (
+          <div
+            className="mt-4 px-3 py-2.5 rounded-lg text-xs flex items-start gap-2"
+            style={{
+              background: "rgba(239,68,68,0.08)",
+              border: "1px solid rgba(239,68,68,0.25)",
+              color: "#f87171",
+            }}
+          >
+            <span className="shrink-0 mt-px">⚠</span>
+            <span>{skillConflictMsg}</span>
+          </div>
+        )}
+
+        {/* Actions */}
         <div className="flex gap-2 mt-5 pt-4" style={{ borderTop: "1px solid var(--th-card-border)" }}>
           <button
             onClick={onSave}

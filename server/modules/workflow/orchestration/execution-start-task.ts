@@ -9,6 +9,7 @@ import {
   consumeInterruptPrompts,
   loadPendingInterruptPrompts,
 } from "../core/interrupt-injection-tools.ts";
+import { createMemoryService } from "../../services/memory.ts";
 
 type CreateExecutionStartTaskToolsDeps = {
   nowMs: RuntimeContext["nowMs"];
@@ -93,14 +94,14 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
 
     const taskData = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId) as
       | {
-          title: string;
-          description: string | null;
-          project_id: string | null;
-          project_path: string | null;
-          department_id: string | null;
-          base_branch: string | null;
-          workflow_pack_key: string | null;
-        }
+        title: string;
+        description: string | null;
+        project_id: string | null;
+        project_path: string | null;
+        department_id: string | null;
+        base_branch: string | null;
+        workflow_pack_key: string | null;
+      }
       | undefined;
     if (!taskData) return;
     ensureVideoPreprodRemotionBestPracticesSkill({
@@ -115,11 +116,11 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     const videoArtifactSpec =
       taskData.workflow_pack_key === "video_preprod"
         ? resolveVideoArtifactSpecForTask(db as any, {
-            project_id: taskData.project_id,
-            project_path: taskData.project_path,
-            department_id: deptId ?? taskData.department_id ?? null,
-            workflow_pack_key: taskData.workflow_pack_key,
-          })
+          project_id: taskData.project_id,
+          project_path: taskData.project_path,
+          department_id: deptId ?? taskData.department_id ?? null,
+          workflow_pack_key: taskData.workflow_pack_key,
+        })
         : null;
     const workflowPackGuidance = buildWorkflowPackExecutionGuidance(taskData.workflow_pack_key, taskLang, {
       videoArtifactRelativePath: videoArtifactSpec?.relativePath,
@@ -184,30 +185,45 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     const conversationCtx = getRecentConversationContext(execAgent.id);
     const continuationCtx = getTaskContinuationContext(taskId);
     const recentChanges = getRecentChanges(projPath, taskId);
+
+    // Inject memories
+    let memoryPromptBlock = "";
+    try {
+      const memoryService = createMemoryService(db);
+      const memories = memoryService.getAgentMemories(execAgent.id, 5) as Array<{ memory_type: string; content: string }>;
+      if (memories && memories.length > 0) {
+        memoryPromptBlock = "[Core Memories]\n" + memories.map(m => {
+          const content = m.content.length > 300 ? m.content.slice(0, 300) + "...[truncated]" : m.content;
+          return `- [${m.memory_type}] ${content}`;
+        }).join("\n");
+      }
+    } catch (err) {
+      console.warn("Failed to load agent memories:", err);
+    }
     if (provider === "claude") {
       ensureClaudeMd(projPath, worktreePath);
     }
     const continuationInstruction = continuationCtx
       ? pickL(
-          l(
-            ["연속 실행: 소유 컨텍스트를 유지하고 인사/착수 멘트 없이 미해결 검토 항목을 즉시 반영하세요."],
-            [
-              "Continuation run: keep ownership, skip greetings/kickoff narration, and execute unresolved review items immediately.",
-            ],
-            ["継続実行: オーナーシップを維持し、挨拶/開始ナレーションなしで未解決レビュー項目を即時反映してください。"],
-            ["连续执行：保持责任上下文，跳过问候/开场说明，立即处理未解决评审项。"],
-          ),
-          taskLang,
-        )
+        l(
+          ["연속 실행: 소유 컨텍스트를 유지하고 인사/착수 멘트 없이 미해결 검토 항목을 즉시 반영하세요."],
+          [
+            "Continuation run: keep ownership, skip greetings/kickoff narration, and execute unresolved review items immediately.",
+          ],
+          ["継続実行: オーナーシップを維持し、挨拶/開始ナレーションなしで未解決レビュー項目を即時反映してください。"],
+          ["连续执行：保持责任上下文，跳过问候/开场说明，立即处理未解决评审项。"],
+        ),
+        taskLang,
+      )
       : pickL(
-          l(
-            ["긴 서론 없이 바로 실행하고, 메시지는 간결하게 유지하세요."],
-            ["Execute directly without long preamble and keep messages concise."],
-            ["長い前置きなしで直ちに実行し、メッセージは簡潔にしてください。"],
-            ["无需冗长前言，直接执行并保持消息简洁。"],
-          ),
-          taskLang,
-        );
+        l(
+          ["긴 서론 없이 바로 실행하고, 메시지는 간결하게 유지하세요."],
+          ["Execute directly without long preamble and keep messages concise."],
+          ["長い前置きなしで直ちに実行し、メッセージは簡潔にしてください。"],
+          ["无需冗长前言，直接执行并保持消息简洁。"],
+        ),
+        taskLang,
+      );
     const runInstruction = pickL(
       l(
         ["위 작업을 충분히 완수하세요. 필요 시 연속 실행 요약과 대화 맥락을 참고하세요."],
@@ -219,12 +235,31 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
       ),
       taskLang,
     );
-    const availableSkillsPromptBlock = buildAvailableSkillsPromptBlock(provider);
+    let injectedSkillBlock = "";
+    try {
+      const skills = db.prepare("SELECT skill_repo FROM agent_skills WHERE agent_id = ?").all(execAgent.id) as Array<{ skill_repo: string }>;
+      if (skills && skills.length > 0) {
+        const primarySkill = skills[0].skill_repo;
+        if (primarySkill.startsWith("local/")) {
+          const fs = require("node:fs");
+          const fsPath = require("node:path");
+          const relativePath = primarySkill.replace(/^local\//, "");
+          const absoluteSkillPath = fsPath.join(process.cwd(), relativePath);
+          if (fs.existsSync(absoluteSkillPath)) {
+            const skillContent = fs.readFileSync(absoluteSkillPath, "utf-8");
+            injectedSkillBlock = `[Assigned Skill Directive]\nYou must strictly adhere to the following assigned skill template and execute your task according to its guidelines:\n\n${skillContent}\n\n`;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to inject agent primary skill:", err);
+    }
+
     const spawnPrompt = buildTaskExecutionPrompt(
       [
-        availableSkillsPromptBlock,
         `[Task Session] id=${executionSession.sessionId} owner=${executionSession.agentId} provider=${executionSession.provider}`,
         "This session is scoped to this task only. Keep context continuity inside this task session and do not mix with other projects.",
+        injectedSkillBlock,
         recentChanges ? `[Recent Changes]\n${recentChanges}` : "",
         `[Task] ${taskData.title}`,
         taskData.description ? `\n${taskData.description}` : "",
@@ -234,6 +269,7 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
         `\n---`,
         `Agent: ${execAgent.name} (${roleLabel}, ${deptName})`,
         execAgent.personality ? `Personality: ${execAgent.personality}` : "",
+        memoryPromptBlock,
         deptConstraint,
         deptPromptBlock,
         `NOTE: You are working in an isolated Git worktree branch (climpire/${taskId.slice(0, 8)}). Commit your changes normally.`,

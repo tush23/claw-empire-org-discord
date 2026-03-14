@@ -44,7 +44,7 @@ export function emptyChannelConfig(channel: MessengerChannelType): MessengerChan
   return {
     token: "",
     sessions: [],
-    receiveEnabled: channel === "telegram",
+    receiveEnabled: channel === "telegram" || channel === "discord",
   };
 }
 
@@ -81,7 +81,9 @@ export function normalizeChannelsConfig(config: MessengerChannelsConfig): Messen
     acc[channel] = {
       token: channelConfig.token?.trim?.() ?? "",
       receiveEnabled:
-        channel === "telegram" ? channelConfig.receiveEnabled !== false : channelConfig.receiveEnabled === true,
+        channel === "telegram" || channel === "discord"
+          ? channelConfig.receiveEnabled !== false
+          : channelConfig.receiveEnabled === true,
       sessions: (channelConfig.sessions ?? []).map((session, idx) => normalizeSession(session, channel, idx)),
     };
     return acc;

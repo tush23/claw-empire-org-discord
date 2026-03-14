@@ -22,6 +22,7 @@ export interface FormData {
   avatar_emoji: string;
   sprite_number: number | null;
   personality: string;
+  skills?: { skill_id: string; skill_label?: string; skill_repo: string }[];
 }
 
 export interface DeptForm {

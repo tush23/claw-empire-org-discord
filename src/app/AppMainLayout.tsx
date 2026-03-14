@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Sidebar from "../components/Sidebar";
 import OfficeView from "../components/OfficeView";
 import Dashboard from "../components/Dashboard";
@@ -6,6 +6,7 @@ import TaskBoard from "../components/TaskBoard";
 import AgentManager from "../components/AgentManager";
 import SkillsLibrary from "../components/SkillsLibrary";
 import SettingsPanel from "../components/SettingsPanel";
+import ProjectManagerModal from "../components/ProjectManagerModal";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -19,6 +20,7 @@ import type {
   SubAgent,
   SubTask,
   Task,
+  WSEventType,
   WorkflowPackKey,
 } from "../types";
 import type { UpdateStatus } from "../api";
@@ -65,6 +67,7 @@ interface AppMainLayoutLabels {
 
 interface AppMainLayoutProps {
   connected: boolean;
+  wsOn: (event: WSEventType, handler: (payload: unknown) => void) => () => void;
   view: View;
   setView: (view: View) => void;
   departments: Department[];
@@ -136,6 +139,7 @@ interface AppMainLayoutProps {
 
 export default function AppMainLayout({
   connected,
+  wsOn,
   view,
   setView,
   departments,
@@ -194,6 +198,15 @@ export default function AppMainLayout({
   officePackBootstrappingLabel,
   children,
 }: AppMainLayoutProps) {
+  const [showProjectManager, setShowProjectManager] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
+
+  useEffect(() => {
+    return wsOn("notification", () => {
+      setNotificationCount((c) => c + 1);
+    });
+  }, [wsOn]);
+
   const uiLanguage =
     labels.uiLanguage === "ko" || labels.uiLanguage === "ja" || labels.uiLanguage === "zh" ? labels.uiLanguage : "en";
   const officePackKey = normalizeOfficeWorkflowPack(activeOfficeWorkflowPack);
@@ -333,6 +346,13 @@ export default function AppMainLayout({
     [onCreateTask, officePackKey],
   );
 
+  const currentProjectId = useMemo(() => {
+      if (tasksForActivePack.length > 0 && tasksForActivePack[0].project_id) {
+          return tasksForActivePack[0].project_id;
+      }
+      return null;
+  }, [tasksForActivePack]);
+
   return (
     <I18nProvider language={labels.uiLanguage}>
       <div className="app-shell flex h-[100dvh] min-h-[100dvh] overflow-hidden">
@@ -355,9 +375,8 @@ export default function AppMainLayout({
           />
         )}
         <div
-          className={`fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:hidden ${
-            mobileNavOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
-          }`}
+          className={`fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:hidden ${mobileNavOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
+            }`}
         >
           <Sidebar
             currentView={view}
@@ -394,19 +413,22 @@ export default function AppMainLayout({
             onOpenReportHistory={onOpenReportHistory}
             onOpenAnnouncement={onOpenAnnouncement}
             onOpenRoomManager={onOpenRoomManager}
+            onOpenProjectManager={() => setShowProjectManager(true)}
             officePackControl={
               view === "office" || view === "agents" || view === "tasks"
                 ? {
-                    label: officePackLabel,
-                    value: officePackKey,
-                    options: officePackOptions,
-                    onChange: onChangeOfficeWorkflowPack,
-                  }
+                  label: officePackLabel,
+                  value: officePackKey,
+                  options: officePackOptions,
+                  onChange: onChangeOfficeWorkflowPack,
+                }
                 : null
             }
             onToggleTheme={toggleTheme}
             onToggleMobileHeaderMenu={() => setMobileHeaderMenuOpen(!mobileHeaderMenuOpen)}
             onCloseMobileHeaderMenu={() => setMobileHeaderMenuOpen(false)}
+            notificationCount={notificationCount}
+            onNotificationCountChange={setNotificationCount}
           />
 
           {officePackBootstrappingMessage && (
@@ -506,6 +528,7 @@ export default function AppMainLayout({
                 agents={displayAgents}
                 departments={displayDepartments}
                 subtasks={subtasks}
+                projectId={currentProjectId}
                 onCreateTask={handleCreateTaskForActivePack}
                 onUpdateTask={onUpdateTask}
                 onDeleteTask={onDeleteTask}
@@ -557,6 +580,14 @@ export default function AppMainLayout({
             )}
           </div>
         </main>
+
+        {showProjectManager && (
+          <ProjectManagerModal
+            agents={managerAgents}
+            departments={managerDepartments}
+            onClose={() => setShowProjectManager(false)}
+          />
+        )}
 
         {children}
       </div>

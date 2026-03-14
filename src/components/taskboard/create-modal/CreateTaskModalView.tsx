@@ -1,9 +1,10 @@
 import type { ComponentProps, FormEventHandler } from "react";
-import type { Agent, Department, TaskType } from "../../../types";
+import type { Agent, Department, Task, TaskType } from "../../../types";
 import { TASK_TYPE_OPTIONS, taskTypeLabel, type FormFeedback, type TFunction } from "../constants";
 import CreateTaskModalOverlays from "./Overlays";
 import type { CreateTaskModalOverlaysProps } from "./overlay-types";
 import { AssigneeSection, PrioritySection, ProjectSection } from "./Sections";
+import TaskSelect from "../../TaskSelect";
 
 interface CreateTaskModalViewProps {
   t: TFunction;
@@ -19,6 +20,7 @@ interface CreateTaskModalViewProps {
   submitBusy: boolean;
   formFeedback: FormFeedback | null;
   departments: Department[];
+  tasks: Task[];
   filteredAgents: Agent[];
   projectSectionProps: ComponentProps<typeof ProjectSection>;
   overlaysProps: CreateTaskModalOverlaysProps;
@@ -31,6 +33,16 @@ interface CreateTaskModalViewProps {
   onTaskTypeChange: (value: TaskType) => void;
   onPriorityChange: (value: number) => void;
   onAssignAgentChange: (value: string) => void;
+  labels: string;
+  setLabels: (value: string) => void;
+  deadline: number | null;
+  setDeadline: (value: number | null) => void;
+  estimatedHours: number | null;
+  setEstimatedHours: (value: number | null) => void;
+  storyPoints: number | null;
+  setStoryPoints: (value: number | null) => void;
+  parentTaskId: string;
+  setParentTaskId: (value: string) => void;
 }
 
 export default function CreateTaskModalView({
@@ -47,6 +59,7 @@ export default function CreateTaskModalView({
   submitBusy,
   formFeedback,
   departments,
+  tasks,
   filteredAgents,
   projectSectionProps,
   overlaysProps,
@@ -59,6 +72,16 @@ export default function CreateTaskModalView({
   onTaskTypeChange,
   onPriorityChange,
   onAssignAgentChange,
+  labels,
+  setLabels,
+  deadline,
+  setDeadline,
+  estimatedHours,
+  setEstimatedHours,
+  storyPoints,
+  setStoryPoints,
+  parentTaskId,
+  setParentTaskId,
 }: CreateTaskModalViewProps) {
   return (
     <div
@@ -180,6 +203,73 @@ export default function CreateTaskModalView({
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-xl border border-slate-700/50 bg-slate-800/30 p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                      {t({ ko: "라벨 (쉼표로 구분)", en: "Labels (comma separated)", ja: "ラベル（カンマ区切り）", zh: "标签（逗号分隔）" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={labels}
+                      onChange={(e) => setLabels(e.target.value)}
+                      placeholder="e.g. bug, ui, urgent"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                      {t({ ko: "마감일", en: "Due Date", ja: "期日", zh: "截止日期" })}
+                    </label>
+                    <input
+                      type="date"
+                      value={deadline ? new Date(deadline).toISOString().split("T")[0] : ""}
+                      onChange={(e) => setDeadline(e.target.value ? new Date(e.target.value).getTime() : null)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                      {t({ ko: "예상 시간", en: "Est. Hours", ja: "見積時間", zh: "预估工时" })}
+                    </label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={estimatedHours ?? ""}
+                      onChange={(e) => setEstimatedHours(e.target.value ? parseFloat(e.target.value) : null)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                      {t({ ko: "스토리 포인트", en: "Story Points", ja: "ストーリーポイント", zh: "故事点" })}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={storyPoints ?? ""}
+                      onChange={(e) => setStoryPoints(e.target.value ? parseInt(e.target.value, 10) : null)}
+                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                      {t({ ko: "상위 업무", en: "Parent Task", ja: "親タスク", zh: "上级任务" })}
+                    </label>
+                    <TaskSelect
+                      tasks={tasks}
+                      value={parentTaskId}
+                      onChange={setParentTaskId}
+                      className="w-full"
+                    />
+                  </div>
                 </div>
               </div>
 

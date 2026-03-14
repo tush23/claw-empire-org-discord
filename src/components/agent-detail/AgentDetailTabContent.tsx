@@ -68,28 +68,6 @@ export default function AgentDetailTabContent({
           </div>
         </div>
 
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={() => onChat(agent)}
-            className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
-          >
-            💬 {t({ ko: "대화하기", en: "Chat", ja: "チャット", zh: "对话" })}
-          </button>
-          <button
-            onClick={() => onAssignTask(agent.id)}
-            className="flex-1 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors"
-          >
-            📋 {t({ ko: "업무 배정", en: "Assign Task", ja: "タスク割り当て", zh: "分配任务" })}
-          </button>
-        </div>
-        {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
-          <button
-            onClick={() => onOpenTerminal(agent.current_task_id!)}
-            className="w-full mt-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
-          >
-            &#128421; {t({ ko: "터미널 보기", en: "View Terminal", ja: "ターミナル表示", zh: "查看终端" })}
-          </button>
-        )}
       </div>
     );
   }
@@ -119,13 +97,12 @@ export default function AgentDetailTabContent({
                   className="flex items-start gap-3 w-full text-left"
                 >
                   <div
-                    className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                      taskItem.status === "done"
+                    className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${taskItem.status === "done"
                         ? "bg-green-500"
                         : taskItem.status === "in_progress"
                           ? "bg-blue-500"
                           : "bg-slate-500"
-                    }`}
+                      }`}
                   />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm text-white truncate">{taskItem.title}</div>

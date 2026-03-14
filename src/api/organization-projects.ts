@@ -134,6 +134,7 @@ export async function updateAgent(
       | "avatar_emoji"
       | "sprite_number"
       | "personality"
+      | "skills"
     >
   > & {
     workflow_pack_key?: WorkflowPackKey;
@@ -226,6 +227,12 @@ export async function createTask(input: {
   workflow_pack_key?: WorkflowPackKey;
   workflow_meta_json?: Record<string, unknown> | string;
   output_format?: string;
+  // New fields
+  labels?: string[];
+  deadline?: number | null; // For Due Date
+  estimated_hours?: number | null;
+  story_points?: number | null;
+  parent_task_id?: string | null;
 }): Promise<string> {
   const j = (await post("/api/tasks", input)) as { id: string };
   return j.id;
@@ -248,6 +255,12 @@ export async function updateTask(
       | "workflow_meta_json"
       | "output_format"
       | "hidden"
+      // New fields
+      | "labels"
+      | "deadline" // For Due Date
+      | "estimated_hours"
+      | "story_points"
+      | "parent_task_id"
     >
   >,
 ): Promise<void> {
@@ -477,6 +490,76 @@ export async function pickProjectPathNative(): Promise<{ cancelled: boolean; pat
 
 export async function deleteProject(id: string): Promise<void> {
   await del(`/api/projects/${id}`);
+}
+
+export async function toggleProjectFavorite(id: string, isFavorite: boolean): Promise<void> {
+  await patch(`/api/projects/${id}`, { is_favorite: isFavorite ? 1 : 0 });
+}
+
+export async function updateProjectStatus(
+  id: string,
+  status: "active" | "on_hold" | "archived" | "completed",
+): Promise<void> {
+  await patch(`/api/projects/${id}`, { status });
+}
+
+// Bulk task import — Phase 1 (CSV only)
+export interface BulkImportPreviewItem {
+  _row: number;
+  title: string;
+  description: string | null;
+  department_id: string | null;
+  assigned_agent_id: string | null;
+  priority: number;
+  task_type: string;
+  labels: string | null;
+  deadline: number | null;
+  confidence: number;
+  match_reason: string;
+  duplicate_of_task_id: string | null;
+  status_raw: string | null;
+  parent_task_id: string | null;
+  estimated_hours: number | null;
+  story_points: number | null;
+  _skip?: boolean;
+}
+
+export interface BulkImportDryRunResult {
+  ok: boolean;
+  dry_run: true;
+  total: number;
+  preview: BulkImportPreviewItem[];
+  parse_errors: Array<{ row: number; message: string }>;
+  header_warnings: string[];
+}
+
+export interface BulkImportExecuteResult {
+  ok: boolean;
+  dry_run: false;
+  batch_id: string;
+  created_count: number;
+  skipped_count: number;
+  error_count: number;
+  created: Array<{ id: string; title: string }>;
+  skipped: Array<{ row: number; reason: string }>;
+  errors: Array<{ row: number; message: string }>;
+}
+
+export async function bulkImportTasksDryRun(projectId: string, csvContent: string): Promise<BulkImportDryRunResult> {
+  return post<BulkImportDryRunResult>(`/api/projects/${projectId}/tasks/bulk-import`, {
+    dry_run: true,
+    content: csvContent,
+  });
+}
+
+export async function bulkImportTasksExecute(
+  projectId: string,
+  items: BulkImportPreviewItem[],
+): Promise<BulkImportExecuteResult> {
+  return post<BulkImportExecuteResult>(`/api/projects/${projectId}/tasks/bulk-import`, {
+    dry_run: false,
+    items,
+  });
 }
 
 export async function getProjectDetail(id: string): Promise<ProjectDetailResponse> {

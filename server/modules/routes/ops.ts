@@ -14,6 +14,7 @@ import { registerOAuthRoutes } from "./ops/oauth/routes.ts";
 import { registerSkillRoutes } from "./ops/skills/routes.ts";
 import { registerApiDocsRoutes } from "./ops/api-docs.ts";
 import { registerWorkflowPackRoutes } from "./ops/workflow-packs.ts";
+import { registerNotificationRoutes } from "./ops/notifications-routes.ts";
 
 export function registerRoutesPartC(ctx: RuntimeContext): RouteOpsExports {
   const __ctx: RuntimeContext = ctx;
@@ -176,6 +177,7 @@ export function registerRoutesPartC(ctx: RuntimeContext): RouteOpsExports {
   const scheduleAgentReply = __ctx.scheduleAgentReply;
 
   Object.assign(__ctx, registerOpsMessageRoutes(__ctx));
+  registerNotificationRoutes(__ctx);
 
   // ---------------------------------------------------------------------------
   // CLI Status

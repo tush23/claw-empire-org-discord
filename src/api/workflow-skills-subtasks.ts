@@ -349,6 +349,8 @@ export type DiscordDiscoverableChannel = {
   guildId: string;
   guildName: string;
   type: number;
+  parentId?: string;
+  parentName?: string;
 };
 
 export async function getMessengerRuntimeSessions(): Promise<MessengerRuntimeSession[]> {

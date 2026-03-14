@@ -13,6 +13,11 @@ type CreateTaskHandler = (input: {
   project_path?: string;
   assigned_agent_id?: string;
   workflow_pack_key?: WorkflowPackKey;
+  labels?: string[];
+  deadline?: number | null;
+  estimated_hours?: number | null;
+  story_points?: number | null;
+  parent_task_id?: string | null;
 }) => void | Promise<void>;
 
 type ResolvePathHelperErrorMessage = (error: unknown, fallback: Record<Locale, string>) => string;
@@ -33,6 +38,11 @@ interface SubmitTaskContext {
   projectQuery: string;
   createNewProjectMode: boolean;
   newProjectPath: string;
+  labels: string[];
+  deadline: number | null;
+  estimated_hours: number | null;
+  story_points: number | null;
+  parent_task_id: string | null;
   selectedProject: Project | null;
   projects: Project[];
   submitBusy: boolean;
@@ -72,6 +82,11 @@ export async function submitTaskWithProjectHandling(
     projectQuery,
     createNewProjectMode,
     newProjectPath,
+    labels,
+    deadline,
+    estimated_hours,
+    story_points,
+    parent_task_id,
     selectedProject,
     projects,
     submitBusy,
@@ -352,6 +367,11 @@ export async function submitTaskWithProjectHandling(
         project_id: resolvedProject?.id,
         project_path: resolvedProject?.project_path,
         assigned_agent_id: assignAgentId || undefined,
+        labels,
+        deadline,
+        estimated_hours,
+        story_points,
+        parent_task_id,
       }),
     );
     onClose();

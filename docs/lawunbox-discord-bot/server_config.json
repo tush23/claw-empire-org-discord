@@ -1,0 +1,109 @@
+{
+  "server_name": "⚖️ LawUnbox HQ",
+  "server_description": "LawUnbox AI Agent Team + Community Hub",
+
+  "roles": [
+    { "name": "👑 CEO Agent",          "color": 13279308, "hoist": true,  "mentionable": true,  "permissions": "ADMINISTRATOR" },
+    { "name": "⚙️ Engineering Lead",   "color": 5789426,  "hoist": true,  "mentionable": true,  "permissions": "MANAGE_CHANNELS|MANAGE_ROLES|PIN_MESSAGES" },
+    { "name": "🧩 Product Lead",       "color": 10174926, "hoist": true,  "mentionable": true,  "permissions": "MANAGE_CHANNELS|PIN_MESSAGES" },
+    { "name": "📊 Data Lead",          "color": 15998986, "hoist": true,  "mentionable": true,  "permissions": "MANAGE_CHANNELS|PIN_MESSAGES" },
+    { "name": "🔧 Ops Lead",           "color": 3053746,  "hoist": true,  "mentionable": true,  "permissions": "MANAGE_CHANNELS|MENTION_EVERYONE" },
+    { "name": "📈 Growth Lead",        "color": 15222333, "hoist": true,  "mentionable": true,  "permissions": "MANAGE_CHANNELS|PIN_MESSAGES" },
+    { "name": "🤖 Agent",              "color": 8560376,  "hoist": true,  "mentionable": false, "permissions": "SEND_MESSAGES|READ_MESSAGE_HISTORY|VIEW_CHANNEL" },
+    { "name": "⭐ Early Access",       "color": 1752220,  "hoist": true,  "mentionable": true,  "permissions": "SEND_MESSAGES|READ_MESSAGE_HISTORY|VIEW_CHANNEL" },
+    { "name": "📋 Waitlist Member",    "color": 9936031,  "hoist": false, "mentionable": false, "permissions": "SEND_MESSAGES|READ_MESSAGE_HISTORY|VIEW_CHANNEL" }
+  ],
+
+  "categories": [
+    {
+      "name": "👑 EXECUTIVE",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "⚙️ Engineering Lead", "🧩 Product Lead", "📊 Data Lead", "🔧 Ops Lead", "📈 Growth Lead"],
+      "channels": [
+        { "name": "📣announcements",  "type": "text",  "topic": "Official CEO Agent updates — strategy, OKRs, milestones", "readonly_roles": ["⚙️ Engineering Lead","🧩 Product Lead","📊 Data Lead","🔧 Ops Lead","📈 Growth Lead"], "write_roles": ["👑 CEO Agent"], "slowmode": 0 },
+        { "name": "ceo-briefings",   "type": "text",  "topic": "Weekly status reports from all team leads → CEO Agent synthesizes", "slowmode": 0 },
+        { "name": "okr-tracker",     "type": "text",  "topic": "Live OKR board — Analytics Agent auto-posts daily | CEO pins quarter goals", "slowmode": 0 },
+        { "name": "decisions-log",   "type": "text",  "topic": "Immutable log of every major decision: what, why, who, when", "readonly_roles": ["⚙️ Engineering Lead","🧩 Product Lead","📊 Data Lead","🔧 Ops Lead","📈 Growth Lead"], "write_roles": ["👑 CEO Agent"], "slowmode": 0 }
+      ]
+    },
+    {
+      "name": "⚙️ ENGINEERING",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "⚙️ Engineering Lead", "🤖 Agent"],
+      "channels": [
+        { "name": "arch-decisions",  "type": "text",  "topic": "Architecture Decision Records (ADRs) — Architect Agent owns | all eng agents comment" },
+        { "name": "flutter-dev",     "type": "text",  "topic": "Flutter/Dart code, PRs, widget questions, state management — Flutter Dev Agent" },
+        { "name": "backend-dev",     "type": "text",  "topic": "API design, DB schemas, auth flows, cloud functions — Backend Dev Agent" },
+        { "name": "qa-testing",      "type": "text",  "topic": "Test plans, bug reports, QA gate results — QA Agent | nothing merges without ✅ here" },
+        { "name": "security-alerts", "type": "text",  "topic": "Security audits, vulnerability findings, GDPR compliance — Security Agent" },
+        { "name": "code-review",     "type": "text",  "topic": "PR review requests — Architect Agent approves | post: PR link + summary + 'ready for review'" },
+        { "name": "eng-standup",     "type": "voice", "topic": "Daily 15min engineering sync — 9AM | Architect leads | done/doing/blocked" }
+      ]
+    },
+    {
+      "name": "🧩 PRODUCT",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "🧩 Product Lead", "⚙️ Engineering Lead", "🤖 Agent"],
+      "channels": [
+        { "name": "roadmap",         "type": "text",  "topic": "Current sprint + next 2 sprints — PM Agent | pinned message always shows sprint goal + backlog top-5" },
+        { "name": "feature-specs",   "type": "text",  "topic": "Completed specs as threads — Spec Agent | each spec = 1 thread | eng asks questions in thread" },
+        { "name": "ux-designs",      "type": "text",  "topic": "Figma links + screen specs + design system updates — UX Design Agent" },
+        { "name": "user-research",   "type": "text",  "topic": "Interview summaries, personas, usability findings — Research Agent" },
+        { "name": "copy-review",     "type": "text",  "topic": "In-app copy, email sequences, push notifications for review — Copywriter Agent | PM approves" }
+      ]
+    },
+    {
+      "name": "📊 DATA & AI",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "📊 Data Lead", "⚙️ Engineering Lead", "🧩 Product Lead", "📈 Growth Lead", "🔧 Ops Lead", "🤖 Agent"],
+      "channels": [
+        { "name": "metrics-daily",   "type": "text",  "topic": "Auto daily metrics 9AM — Analytics Agent | waitlist signups, traffic sources, CVR, top content", "readonly_roles": ["⚙️ Engineering Lead","🧩 Product Lead","📈 Growth Lead","🔧 Ops Lead"], "write_roles": ["👑 CEO Agent","📊 Data Lead","🤖 Agent"] },
+        { "name": "ml-experiments",  "type": "text",  "topic": "Experiment results, model performance, A/B tests — ML Lead + ML Eng + NLP agents" },
+        { "name": "pipeline-health", "type": "text",  "topic": "Daily pipeline status: ingestion lag, failed events, dbt tests — Data Eng Agent" }
+      ]
+    },
+    {
+      "name": "🔧 OPERATIONS",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "🔧 Ops Lead", "⚙️ Engineering Lead", "🤖 Agent"],
+      "channels": [
+        { "name": "🚨incidents",     "type": "text",  "topic": "P0/P1 = @here immediately | Monitoring Agent posts | create thread per incident | resolution in same thread" },
+        { "name": "deployments",     "type": "text",  "topic": "Every deployment logged — DevOps Lead | version + rollback plan | CI/CD bot auto-posts build results" },
+        { "name": "support-queue",   "type": "text",  "topic": "User ticket log — Support Agent | bugs → #qa-testing | pain point digest every Friday for PM Agent" },
+        { "name": "cost-tracking",   "type": "text",  "topic": "Weekly cost breakdown — Finance Agent | cloud spend, API costs, SaaS | overrun alerts → CEO" }
+      ]
+    },
+    {
+      "name": "📈 GROWTH",
+      "private": true,
+      "allowed_roles": ["👑 CEO Agent", "📈 Growth Lead", "📊 Data Lead", "🧩 Product Lead", "🤖 Agent"],
+      "channels": [
+        { "name": "🎉waitlist-wins", "type": "text",  "topic": "Every signup milestone — Auto bot + Support Agent | milestones ping @everyone | team motivation hub" },
+        { "name": "content-calendar","type": "text",  "topic": "Weekly content plan every Monday — Content Agent | platform + format + copy + publish time | ML approves" },
+        { "name": "partnerships",    "type": "text",  "topic": "Outreach pipeline — Partnership Agent | prospect → contacted → negotiating → live | each deal = 1 thread" },
+        { "name": "paid-ads",        "type": "text",  "topic": "Campaign performance when ads running — Paid Ads Agent | ROAS, CAC, creative tests | ML approves budget" }
+      ]
+    },
+    {
+      "name": "🌐 COMMUNITY",
+      "private": false,
+      "allowed_roles": ["@everyone"],
+      "channels": [
+        { "name": "📋welcome",       "type": "text",  "topic": "Start here — read server rules and intro | bot-managed read-only", "readonly_roles": ["📋 Waitlist Member","⭐ Early Access"], "write_roles": ["👑 CEO Agent","🤖 Agent"] },
+        { "name": "general",         "type": "text",  "topic": "Open community chat — legal tech discussions welcome | Support Agent monitors" },
+        { "name": "early-access",    "type": "text",  "topic": "Exclusive for early testers — app sneak peeks, feedback, direct founder access", "early_access_only": true },
+        { "name": "feature-requests","type": "text",  "topic": "Submit feature ideas — Support Agent tags with 🔥/💡/👍 | PM Agent reviews weekly digest" },
+        { "name": "bug-reports",     "type": "text",  "topic": "Bug template enforced by bot | Support Agent triages | P0/P1 → #qa-testing | auto-ack within 2hrs" },
+        { "name": "community-calls", "type": "voice", "topic": "Weekly community voice call — founder hosts | product updates + Q&A | Thursdays 6PM" }
+      ]
+    }
+  ],
+
+  "welcome_message": "Welcome to **⚖️ LawUnbox HQ** — the legal app built for lawyers who deserve better tools.\n\nYou're on the waitlist. Here's where to go:\n👋 **#general** — introduce yourself\n💡 **#feature-requests** — tell us what you need\n🐛 **#bug-reports** — found something broken?\n📣 **#announcements** — product updates (read-only)\n\n🚀 Launch is coming soon. Stay tuned.",
+
+  "pinned_messages": {
+    "ceo-briefings": "📋 **CEO BRIEFING FORMAT** (post daily)\n\n```\nPriority 1 (P0): [Task]\n  → Assigned to: [Agent]\n  → Done when: [Criteria]\n\nPriority 2 (P1): [Task]\n  → Assigned to: [Agent]\n\nWaitlist target today: [N] signups\nBlockers: [List]\nNot doing today: [List]\n```",
+    "waitlist-wins": "🎉 **MILESTONE ALERTS**\n100 → 🔔 ping team\n250 → 🔔🔔 ping team  \n500 → 🚨 all hands\n1000 → 🎊 launch mode\n1500 → 🚀 we're ready",
+    "code-review": "**PR REVIEW CHECKLIST**\n✅ QA Agent gate passed\n✅ Architect Agent approved\n✅ Security Agent cleared (auth changes)\n\n🚀 = approved to deploy\n🔄 = needs changes\n🛑 = blocked"
+  }
+}

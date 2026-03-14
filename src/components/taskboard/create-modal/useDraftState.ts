@@ -13,6 +13,11 @@ interface DraftFormState {
   projectQuery: string;
   createNewProjectMode: boolean;
   newProjectPath: string;
+  labels: string;
+  deadline: number | null;
+  estimatedHours: number | null;
+  storyPoints: number | null;
+  parentTaskId: string;
 }
 
 interface UseDraftStateParams {
@@ -60,7 +65,12 @@ export function useDraftState({ localeTag, submitBusy, formState, applyFormState
       Boolean(formState.projectId) ||
       Boolean(formState.projectQuery.trim()) ||
       formState.createNewProjectMode ||
-      Boolean(formState.newProjectPath.trim()),
+      Boolean(formState.newProjectPath.trim()) ||
+      Boolean(formState.labels.trim()) ||
+      formState.deadline !== null ||
+      formState.estimatedHours !== null ||
+      formState.storyPoints !== null ||
+      Boolean(formState.parentTaskId.trim()),
     [formState],
   );
 
@@ -80,6 +90,12 @@ export function useDraftState({ localeTag, submitBusy, formState, applyFormState
       createNewProjectMode: formState.createNewProjectMode,
       newProjectPath: formState.newProjectPath,
       updatedAt: Date.now(),
+      // New fields
+      labels: formState.labels,
+      deadline: formState.deadline,
+      estimatedHours: formState.estimatedHours,
+      storyPoints: formState.storyPoints,
+      parentTaskId: formState.parentTaskId,
     };
 
     persistDrafts((prev) => {

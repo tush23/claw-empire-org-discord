@@ -27,9 +27,12 @@ function createBaseProps(): ComponentProps<typeof AppHeaderBar> {
     onOpenReportHistory: vi.fn(),
     onOpenAnnouncement: vi.fn(),
     onOpenRoomManager: vi.fn(),
+    onOpenProjectManager: vi.fn(),
     onToggleTheme: vi.fn(),
     onToggleMobileHeaderMenu: vi.fn(),
     onCloseMobileHeaderMenu: vi.fn(),
+    notificationCount: 0,
+    onNotificationCountChange: vi.fn(),
   };
 }
 
