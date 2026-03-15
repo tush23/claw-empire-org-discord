@@ -97,15 +97,7 @@ export type TaskStatus =
   | "pending"
   | "cancelled";
 export type TaskType = "general" | "development" | "design" | "analysis" | "presentation" | "documentation";
-export const WORKFLOW_PACK_KEYS = [
-  "development",
-  "novel",
-  "report",
-  "video_preprod",
-  "web_research_report",
-  "roleplay",
-] as const;
-export type WorkflowPackKey = (typeof WORKFLOW_PACK_KEYS)[number];
+export type WorkflowPackKey = string;
 
 export interface Task {
   id: string;

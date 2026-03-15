@@ -1,4 +1,4 @@
-import { WORKFLOW_PACK_KEYS, type MessengerChannelType, type WorkflowPackKey } from "../../../types";
+import type { MessengerChannelType, WorkflowPackKey } from "../../../types";
 
 export const CHANNEL_META: Record<
   MessengerChannelType,
@@ -25,10 +25,8 @@ export const CHANNEL_META: Record<
   imessage: { label: "iMessage", targetHint: "전화번호/이메일 (macOS Messages)", transportReady: true },
 };
 
-const WORKFLOW_PACK_KEY_SET = new Set<string>(WORKFLOW_PACK_KEYS as readonly string[]);
-
 export function isWorkflowPackKey(value: unknown): value is WorkflowPackKey {
-  return typeof value === "string" && WORKFLOW_PACK_KEY_SET.has(value);
+  return typeof value === "string" && value.length > 0;
 }
 
 export function channelTargetHint(channel: MessengerChannelType): string {

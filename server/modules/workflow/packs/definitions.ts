@@ -1,18 +1,9 @@
-export const WORKFLOW_PACK_KEYS = [
-  "development",
-  "novel",
-  "report",
-  "video_preprod",
-  "web_research_report",
-  "roleplay",
-] as const;
-
-export type WorkflowPackKey = (typeof WORKFLOW_PACK_KEYS)[number];
+export type WorkflowPackKey = string;
 
 export const DEFAULT_WORKFLOW_PACK_KEY: WorkflowPackKey = "development";
 
 export function isWorkflowPackKey(value: unknown): value is WorkflowPackKey {
-  return typeof value === "string" && (WORKFLOW_PACK_KEYS as readonly string[]).includes(value);
+  return typeof value === "string" && value.length > 0;
 }
 
 export type WorkflowPackSeed = {

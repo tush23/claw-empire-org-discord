@@ -3,6 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 import type { Lang } from "../../../types/lang.ts";
+import { notifyDiscordStep } from "../../services/discord-event-notifier.ts";
 import { resolveWorkflowPackKeyForTask } from "../../workflow/packs/task-pack-resolver.ts";
 import { ensureVideoPreprodRemotionBestPracticesSkill } from "../../workflow/core/video-skill-bootstrap.ts";
 import { resolveConstrainedAgentScopeForTask } from "../core/tasks/execution-run-auto-assign.ts";
@@ -416,6 +417,18 @@ export function createSubtaskDelegationBatch(deps: BatchDeps) {
           "UPDATE subtasks SET delegated_task_id = ?, status = 'in_progress', blocked_reason = NULL WHERE id = ?",
         ).run(delegatedTaskId, sid);
         broadcast("subtask_update", db.prepare("SELECT * FROM subtasks WHERE id = ?").get(sid));
+      }
+      // Notify Discord for each subtask assigned
+      for (const sub of subtasks) {
+        notifyDiscordStep(
+          {
+            type: "subtask_created",
+            subtaskTitle: String(sub.title ?? delegatedTitle),
+            assignedAgentId: execAgent.id,
+            parentTaskTitle: parentTask.title,
+          },
+          db,
+        );
       }
       delegatedTaskToSubtask.set(delegatedTaskId, subtaskIds[0]);
       if (onBatchDone) {

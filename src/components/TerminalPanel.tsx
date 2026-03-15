@@ -19,6 +19,7 @@ export default function TerminalPanel({
   agent,
   agents,
   initialTab = "terminal",
+  isGlobal = false,
   onClose,
 }: TerminalPanelProps) {
   const [text, setText] = useState("");
@@ -415,7 +416,14 @@ export default function TerminalPanel({
       : null;
 
   return (
-    <div className="terminal-panel-shell fixed inset-0 z-50 flex w-full max-w-full flex-col shadow-2xl lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[560px] lg:border-l">
+    <div
+      className={
+        isGlobal
+          ? "flex h-full w-full flex-col rounded-lg border shadow-sm"
+          : "terminal-panel-shell fixed inset-0 z-50 flex w-full max-w-full flex-col shadow-2xl lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[560px] lg:border-l"
+      }
+      style={isGlobal ? { borderColor: "var(--th-border)", backgroundColor: "var(--th-bg-surface)" } : {}}
+    >
       {/* Header */}
       <div className="terminal-panel-header flex items-center gap-3 border-b px-4 py-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -423,53 +431,57 @@ export default function TerminalPanel({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold truncate" style={{ color: "var(--th-text-heading)" }}>
-                {task?.title ?? taskId}
+                {isGlobal ? tr("시스템 콘솔", "System Console", "システムコンソール", "系统控制台") : (task?.title ?? taskId)}
               </h3>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded border ${badge.color} flex-shrink-0`}>
-                {badgeLabel}
-              </span>
+              {!isGlobal && (
+                <span className={`text-[10px] px-1.5 py-0.5 rounded border ${badge.color} flex-shrink-0`}>
+                  {badgeLabel}
+                </span>
+              )}
             </div>
             {logPath && (
               <div className="text-[10px] truncate font-mono mt-0.5" style={{ color: "var(--th-text-muted)" }}>
                 {logPath}
               </div>
             )}
-            <div
-              className="mt-1 inline-flex rounded-md border overflow-hidden w-fit"
-              style={{ borderColor: "var(--th-border)" }}
-            >
-              <button
-                onClick={() => setActiveTab("terminal")}
-                className={`px-2 py-0.5 text-[10px] transition ${
-                  activeTab === "terminal" ? "bg-cyan-700/30 text-cyan-200" : ""
-                }`}
-                style={
-                  activeTab !== "terminal"
-                    ? { background: "var(--th-bg-surface)", color: "var(--th-text-secondary)" }
-                    : undefined
-                }
+            {!isGlobal && (
+              <div
+                className="mt-1 inline-flex rounded-md border overflow-hidden w-fit"
+                style={{ borderColor: "var(--th-border)" }}
               >
-                {tr("터미널", "Terminal", "ターミナル", "终端")}
-              </button>
-              <button
-                onClick={() => setActiveTab("minutes")}
-                className={`px-2 py-0.5 text-[10px] transition ${
-                  activeTab === "minutes" ? "bg-cyan-700/30 text-cyan-200" : ""
-                }`}
-                style={
-                  activeTab !== "minutes"
-                    ? { background: "var(--th-bg-surface)", color: "var(--th-text-secondary)" }
-                    : undefined
-                }
-              >
-                {tr("회의록", "Minutes", "会議録", "会议纪要")}
-              </button>
-            </div>
+                <button
+                  onClick={() => setActiveTab("terminal")}
+                  className={`px-2 py-0.5 text-[10px] transition ${
+                    activeTab === "terminal" ? "bg-cyan-700/30 text-cyan-200" : ""
+                  }`}
+                  style={
+                    activeTab !== "terminal"
+                      ? { background: "var(--th-bg-surface)", color: "var(--th-text-secondary)" }
+                      : undefined
+                  }
+                >
+                  {tr("터미널", "Terminal", "ターミナル", "终端")}
+                </button>
+                <button
+                  onClick={() => setActiveTab("minutes")}
+                  className={`px-2 py-0.5 text-[10px] transition ${
+                    activeTab === "minutes" ? "bg-cyan-700/30 text-cyan-200" : ""
+                  }`}
+                  style={
+                    activeTab !== "minutes"
+                      ? { background: "var(--th-bg-surface)", color: "var(--th-text-secondary)" }
+                      : undefined
+                  }
+                >
+                  {tr("회의록", "Minutes", "会議録", "会议纪要")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          {isInterventionTarget && (
+          {!isGlobal && isInterventionTarget && (
             <button
               onClick={() => {
                 setInterventionOpen((prev) => !prev);

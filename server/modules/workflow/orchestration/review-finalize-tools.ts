@@ -8,6 +8,7 @@ import {
 import { evaluateRemotionOnlyGateFromLogFiles } from "../packs/video-render-engine-gate.ts";
 import { readYoloModeEnabled } from "../../routes/ops/messages/decision-inbox/yolo-mode.ts";
 import { createNotificationService } from "../../services/notifications.ts";
+import { notifyDiscordStep } from "../../services/discord-event-notifier.ts";
 import { reconcileVideoRenderDelegationState } from "./video-render-delegation-state.ts";
 
 type CreateReviewFinalizeToolsDeps = Record<string, any>;
@@ -191,7 +192,9 @@ export function createReviewFinalizeTools(deps: CreateReviewFinalizeToolsDeps) {
               body: `All ${gateSnapshot.activeTotal} active tasks are in Review. Approve from Decision Inbox to start review meetings.`,
               task_id: taskId,
             });
-          } catch { /* non-fatal */ }
+          } catch {
+            /* non-fatal */
+          }
         }
       } else {
         projectReviewGateNotifiedAt.delete(currentTask.project_id);
@@ -623,6 +626,11 @@ export function createReviewFinalizeTools(deps: CreateReviewFinalizeToolsDeps) {
       const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId);
       broadcast("task_update", updatedTask);
       notifyTaskStatus(taskId, taskTitle, "done", lang);
+      notifyDiscordStep({ type: "review_approved", taskId, taskTitle }, db);
+      const taskAgentRow = db.prepare("SELECT assigned_agent_id FROM tasks WHERE id = ?").get(taskId) as
+        | { assigned_agent_id: string | null }
+        | undefined;
+      notifyDiscordStep({ type: "task_done", agentId: taskAgentRow?.assigned_agent_id ?? "", taskTitle, taskId }, db);
 
       refreshCliUsageData()
         .then((usage: unknown) => broadcast("cli_usage_update", usage))

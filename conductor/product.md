@@ -1,0 +1,19 @@
+# Product Guide: Claw-Empire
+
+## Initial Concept
+Command your AI Agent Empire from the CEO Desk. Claw-Empire is a local-first AI agent office simulator that orchestrates CLI, OAuth, and API-connected providers as a virtual company of autonomous agents.
+
+## Target Users
+- **Developers:** Those looking to orchestrate and manage multiple AI coding assistants and tools from a single interface.
+- **AI Enthusiasts:** Individuals interested in exploring AI agent simulations and virtual company dynamics.
+
+## Core Goals
+- **Office Simulation:** Provide a charming and intuitive virtual office environment where AI agents collaborate across departments.
+- **Workflow Automation:** Streamline and automate complex multi-agent workflows using high-level directives and isolated execution environments.
+
+## Key Features
+- **Pixel-Art Office:** A visual engine (PixiJS) that brings the AI agents to life, showing them walking, working, and interacting in a stylized office.
+- **Kanban Board Expansion:** A comprehensive task management system that tracks the full lifecycle of agent tasks, from initial assignment to final review and completion.
+
+## Unique Value Proposition
+- **Visual Orchestration:** Claw-Empire provides a unique visual layer over traditional AI orchestration, making agent activity transparent and engaging through its pixel-art interface.

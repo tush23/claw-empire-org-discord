@@ -3,7 +3,6 @@ import * as api from "../../api";
 import AgentAvatar, { useSpriteMap } from "../AgentAvatar";
 import {
   MESSENGER_CHANNELS,
-  WORKFLOW_PACK_KEYS,
   type Agent,
   type MessengerSessionConfig,
   type WorkflowPackKey,
@@ -97,9 +96,6 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
 
   const workflowPackOptions = useMemo(() => {
     const map = new Map<WorkflowPackKey, { key: WorkflowPackKey; name: string; enabled: boolean }>();
-    for (const key of WORKFLOW_PACK_KEYS) {
-      map.set(key, { key, name: defaultWorkflowPackLabel(t, key), enabled: true });
-    }
     for (const pack of workflowPacks) {
       if (!isWorkflowPackKey(pack.key)) continue;
       const existing = map.get(pack.key);
@@ -109,7 +105,11 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         enabled: pack.enabled !== false,
       });
     }
-    return Array.from(map.values());
+    const arr = Array.from(map.values());
+    if (arr.length === 0) {
+      arr.push({ key: "development", name: defaultWorkflowPackLabel(t, "development"), enabled: true });
+    }
+    return arr;
   }, [workflowPacks, t]);
 
   const workflowPackNameByKey = useMemo(() => {

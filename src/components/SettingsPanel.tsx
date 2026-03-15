@@ -7,6 +7,7 @@ import { LANGUAGE_STORAGE_KEY, normalizeLanguage, useI18n } from "../i18n";
 import ApiSettingsTab from "./settings/ApiSettingsTab";
 import CliSettingsTab from "./settings/CliSettingsTab";
 import GatewaySettingsTab from "./settings/GatewaySettingsTab";
+import WorkflowPacksSettingsTab from "./settings/WorkflowPacksSettingsTab";
 import GeneralSettingsTab from "./settings/GeneralSettingsTab";
 import OAuthSettingsTab from "./settings/OAuthSettingsTab";
 import SettingsTabNav from "./settings/SettingsTabNav";
@@ -455,6 +456,8 @@ export default function SettingsPanel({
       {tab === "gateway" && (
         <GatewaySettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
       )}
+
+      {tab === "workflow_packs" && <WorkflowPacksSettingsTab t={t} />}
     </div>
   );
 }

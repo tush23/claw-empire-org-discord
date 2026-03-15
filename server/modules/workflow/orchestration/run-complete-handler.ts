@@ -8,6 +8,7 @@ import {
 import { evaluateRemotionOnlyGateFromLogFiles } from "../packs/video-render-engine-gate.ts";
 import { createMemoryService } from "../../services/memory.ts";
 import { createNotificationService } from "../../services/notifications.ts";
+import { notifyDiscordStep } from "../../services/discord-event-notifier.ts";
 
 type CreateRunCompleteHandlerDeps = Record<string, any>;
 
@@ -62,17 +63,17 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
     // Get latest task snapshot early for stop/delete race handling.
     const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId) as
       | {
-        assigned_agent_id: string | null;
-        department_id: string | null;
-        title: string;
-        description: string | null;
-        status: string;
-        task_type: string | null;
-        workflow_pack_key: string | null;
-        project_id: string | null;
-        project_path: string | null;
-        source_task_id: string | null;
-      }
+          assigned_agent_id: string | null;
+          department_id: string | null;
+          title: string;
+          description: string | null;
+          status: string;
+          task_type: string | null;
+          workflow_pack_key: string | null;
+          project_id: string | null;
+          project_path: string | null;
+          source_task_id: string | null;
+        }
       | undefined;
     const stopRequested = stopRequestedTasks.has(taskId);
     const stopMode = stopRequestModeByTask.get(taskId);
@@ -501,7 +502,13 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
 
       const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId);
       broadcast("task_update", updatedTask);
-      if (task) notifyTaskStatus(taskId, task.title, "review", resolveLang(task.description ?? task.title));
+      if (task) {
+        notifyTaskStatus(taskId, task.title, "review", resolveLang(task.description ?? task.title));
+        notifyDiscordStep(
+          { type: "task_review", agentId: task.assigned_agent_id ?? "", taskTitle: task.title, taskId },
+          db,
+        );
+      }
 
       // Collaboration child tasks should wait in review until parent consolidation meeting.
       // Queue continuation is still triggered so sequential delegation does not stall.
@@ -607,23 +614,23 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
         const reportLang = resolveLang(task.description ?? task.title);
         let reportContent = reportBody
           ? pickL(
-            l(
-              [`대표님, '${task.title}' 업무 완료 보고드립니다.\n\n📋 결과:\n${reportBody}`],
-              [`CEO, reporting completion for '${task.title}'.\n\n📋 Result:\n${reportBody}`],
-              [`CEO、'${task.title}' の完了をご報告します。\n\n📋 結果:\n${reportBody}`],
-              [`CEO，汇报 '${task.title}' 已完成。\n\n📋 结果:\n${reportBody}`],
-            ),
-            reportLang,
-          )
+              l(
+                [`대표님, '${task.title}' 업무 완료 보고드립니다.\n\n📋 결과:\n${reportBody}`],
+                [`CEO, reporting completion for '${task.title}'.\n\n📋 Result:\n${reportBody}`],
+                [`CEO、'${task.title}' の完了をご報告します。\n\n📋 結果:\n${reportBody}`],
+                [`CEO，汇报 '${task.title}' 已完成。\n\n📋 结果:\n${reportBody}`],
+              ),
+              reportLang,
+            )
           : pickL(
-            l(
-              [`대표님, '${task.title}' 업무 완료 보고드립니다. 작업이 성공적으로 마무리되었습니다.`],
-              [`CEO, reporting completion for '${task.title}'. The work has been finished successfully.`],
-              [`CEO、'${task.title}' の完了をご報告します。作業は正常に完了しました。`],
-              [`CEO，汇报 '${task.title}' 已完成。任务已成功结束。`],
-            ),
-            reportLang,
-          );
+              l(
+                [`대표님, '${task.title}' 업무 완료 보고드립니다. 작업이 성공적으로 마무리되었습니다.`],
+                [`CEO, reporting completion for '${task.title}'. The work has been finished successfully.`],
+                [`CEO、'${task.title}' の完了をご報告します。作業は正常に完了しました。`],
+                [`CEO，汇报 '${task.title}' 已完成。任务已成功结束。`],
+              ),
+              reportLang,
+            );
 
         const subtaskProgressLabel = pickL(
           l(
@@ -696,39 +703,39 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
             const failLang = resolveLang(task.description ?? task.title);
             const failContent = errorBody
               ? pickL(
-                l(
-                  [
-                    `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}).\n\n❌ 오류 내용:\n${errorBody}\n\n재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
-                  ],
-                  [
-                    `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}).\n\n❌ Error:\n${errorBody}\n\nPlease reassign the agent or revise the task, then try again.`,
-                  ],
-                  [
-                    `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。\n\n❌ エラー内容:\n${errorBody}\n\n担当再割り当てまたはタスク内容を修正して再試行してください。`,
-                  ],
-                  [
-                    `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。\n\n❌ 错误内容:\n${errorBody}\n\n请重新分配代理或修改任务后重试。`,
-                  ],
-                ),
-                failLang,
-              )
+                  l(
+                    [
+                      `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}).\n\n❌ 오류 내용:\n${errorBody}\n\n재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
+                    ],
+                    [
+                      `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}).\n\n❌ Error:\n${errorBody}\n\nPlease reassign the agent or revise the task, then try again.`,
+                    ],
+                    [
+                      `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。\n\n❌ エラー内容:\n${errorBody}\n\n担当再割り当てまたはタスク内容を修正して再試行してください。`,
+                    ],
+                    [
+                      `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。\n\n❌ 错误内容:\n${errorBody}\n\n请重新分配代理或修改任务后重试。`,
+                    ],
+                  ),
+                  failLang,
+                )
               : pickL(
-                l(
-                  [
-                    `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}). 에이전트를 재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
-                  ],
-                  [
-                    `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}). Please reassign the agent or revise the task, then try again.`,
-                  ],
-                  [
-                    `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。担当再割り当てまたはタスク内容を修正して再試行してください。`,
-                  ],
-                  [
-                    `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。请重新分配代理或修改任务后重试。`,
-                  ],
-                ),
-                failLang,
-              );
+                  l(
+                    [
+                      `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}). 에이전트를 재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
+                    ],
+                    [
+                      `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}). Please reassign the agent or revise the task, then try again.`,
+                    ],
+                    [
+                      `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。担当再割り当てまたはタスク内容を修正して再試行してください。`,
+                    ],
+                    [
+                      `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。请重新分配代理或修改任务后重试。`,
+                    ],
+                  ),
+                  failLang,
+                );
 
             sendAgentMessage(leader, failContent, "report", "all", null, taskId);
           }, 1500);
@@ -754,7 +761,13 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
             task_id: taskId,
             agent_id: task.assigned_agent_id ?? undefined,
           });
-        } catch { /* non-fatal */ }
+        } catch {
+          /* non-fatal */
+        }
+        notifyDiscordStep(
+          { type: "task_failed", taskTitle: task.title, taskId, error: `Exit code ${finalExitCode}` },
+          db,
+        );
       }
 
       // Even on failure, trigger next cross-dept cooperation so the queue doesn't stall

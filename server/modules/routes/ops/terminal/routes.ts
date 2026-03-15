@@ -13,6 +13,31 @@ export function registerTaskTerminalRoutes(ctx: RuntimeContext): void {
     const lines = Math.min(Math.max(Number(req.query.lines ?? 200), 20), 20000);
     const logLimit = Math.min(Math.max(Number(req.query.log_limit ?? 400), 50), 2000);
     const pretty = String(req.query.pretty ?? "0") === "1";
+    
+    if (id === "system") {
+      const filePath = path.join(logsDir, "server.log");
+      let text = "";
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf8");
+        const parts = raw.split(/\r?\n/);
+        text = parts.slice(Math.max(0, parts.length - lines)).join("\n");
+      }
+      const taskLogs = db
+        .prepare("SELECT id, kind, message, created_at FROM task_logs ORDER BY created_at DESC LIMIT ?")
+        .all(logLimit) as Array<{ id: number; kind: string; message: string; created_at: number }>;
+      taskLogs.reverse();
+
+      return res.json({
+        ok: true,
+        exists: true,
+        path: filePath,
+        text,
+        task_logs: taskLogs,
+        progress_hints: null,
+        interrupt: null,
+      });
+    }
+
     const filePath = path.join(logsDir, `${id}.log`);
     let activeSession = taskExecutionSessions.get(id);
     if (!activeSession) {

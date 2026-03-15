@@ -53,7 +53,7 @@ function parseStoredJson(raw: string): unknown {
   }
 }
 
-function classifyWorkflowPack(text: string): WorkflowRouteResult {
+function classifyWorkflowPack(db: Pick<RuntimeContext["db"], "prepare">, text: string): WorkflowRouteResult {
   const normalized = String(text || "").trim();
   const lower = normalized.toLowerCase();
   if (!lower) {
@@ -73,14 +73,25 @@ function classifyWorkflowPack(text: string): WorkflowRouteResult {
 
   const matcher = (re: RegExp): boolean => re.test(normalized) || re.test(lower);
 
-  if (matcher(/(웹\s*서치|web\s*search|research|리서치|자료\s*조사|market\s*research|fact\s*check)/i))
-    addScore("web_research_report", 0.78);
-  if (matcher(/(보고서|리포트|brief|summary\s*report|status\s*report|executive\s*summary)/i)) addScore("report", 0.74);
-  if (matcher(/(소설|novel|fiction|chapter|스토리|세계관|시놉시스)/i)) addScore("novel", 0.76);
-  if (matcher(/(영상|video|콘티|storyboard|shot\s*list|샷리스트|script\s*for\s*video|릴스|쇼츠)/i))
-    addScore("video_preprod", 0.77);
-  if (matcher(/(역할\s*놀이|roleplay|rp\b|캐릭터\s*대화|in\s*character)/i)) addScore("roleplay", 0.79);
-  if (matcher(/(코드|개발|버그|테스트|fix|refactor|build|api|feature|deploy)/i)) addScore("development", 0.72);
+  const packs = db.prepare("SELECT key, routing_keywords_json FROM workflow_packs WHERE enabled = 1").all() as Array<{ key: string; routing_keywords_json: string }>;
+  
+  for (const pack of packs) {
+    let keywords: string[] = [];
+    try {
+      keywords = JSON.parse(pack.routing_keywords_json);
+    } catch {
+      continue;
+    }
+    
+    if (Array.isArray(keywords) && keywords.length > 0) {
+      // Escape keywords for regex and create a single pattern
+      const escaped = keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const pattern = new RegExp(`(${escaped.join('|')})`, 'i');
+      if (matcher(pattern)) {
+        addScore(pack.key, 0.75); // base score for keyword match
+      }
+    }
+  }
 
   if (scoreByPack.size <= 0) {
     addScore("development", 0.5);
@@ -156,6 +167,81 @@ export function registerWorkflowPackRoutes(
       updated_at: row.updated_at,
     }));
     return res.json({ packs });
+  });
+
+  app.post("/api/workflow-packs", (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const packKey = normalizeTextField(body.key);
+    if (!packKey || !isWorkflowPackKey(packKey)) {
+      return res.status(400).json({ error: "invalid_pack_key", message: "Key is required and cannot be empty." });
+    }
+
+    const existing = db.prepare("SELECT key FROM workflow_packs WHERE key = ?").get(packKey);
+    if (existing) {
+      return res.status(409).json({ error: "pack_already_exists" });
+    }
+
+    const name = normalizeTextField(body.name) || packKey;
+    const enabled = body.enabled === false || body.enabled === 0 || String(body.enabled) === "0" ? 0 : 1;
+
+    const getJsonField = (aliases: string[], defaultValue: unknown = {}): string => {
+      const alias = aliases.find((candidate) => candidate in body);
+      if (!alias) return JSON.stringify(defaultValue);
+      const normalized = normalizeJsonStorageInput(body[alias]);
+      return normalized.ok ? normalized.json : JSON.stringify(defaultValue);
+    };
+
+    const inputSchemaJson = getJsonField(["input_schema", "inputSchema", "input_schema_json"]);
+    const promptPresetJson = getJsonField(["prompt_preset", "promptPreset", "prompt_preset_json"]);
+    const qaRulesJson = getJsonField(["qa_rules", "qaRules", "qa_rules_json"]);
+    const outputTemplateJson = getJsonField(["output_template", "outputTemplate", "output_template_json"]);
+    const routingKeywordsJson = getJsonField(["routing_keywords", "routingKeywords", "routing_keywords_json"], []);
+    const costProfileJson = getJsonField(["cost_profile", "costProfile", "cost_profile_json"]);
+
+    const t = nowMs();
+
+    db.prepare(`
+      INSERT INTO workflow_packs (
+        key, name, enabled, input_schema_json, prompt_preset_json, qa_rules_json, output_template_json, routing_keywords_json, cost_profile_json, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      packKey, name, enabled, inputSchemaJson, promptPresetJson, qaRulesJson, outputTemplateJson, routingKeywordsJson, costProfileJson, t, t
+    );
+
+    const row = db.prepare("SELECT * FROM workflow_packs WHERE key = ?").get(packKey) as WorkflowPackRow | undefined;
+    if (!row) return res.status(500).json({ error: "pack_creation_failed" });
+
+    return res.json({
+      ok: true,
+      pack: {
+        key: row.key,
+        name: row.name,
+        enabled: row.enabled !== 0,
+        input_schema: parseStoredJson(row.input_schema_json),
+        prompt_preset: parseStoredJson(row.prompt_preset_json),
+        qa_rules: parseStoredJson(row.qa_rules_json),
+        output_template: parseStoredJson(row.output_template_json),
+        routing_keywords: parseStoredJson(row.routing_keywords_json),
+        cost_profile: parseStoredJson(row.cost_profile_json),
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      }
+    });
+  });
+
+  app.delete("/api/workflow-packs/:key", (req, res) => {
+    const packKey = String(req.params.key || "").trim();
+    if (!packKey) return res.status(400).json({ error: "invalid_pack_key" });
+
+    const existing = db.prepare("SELECT key FROM workflow_packs WHERE key = ?").get(packKey);
+    if (!existing) return res.status(404).json({ error: "pack_not_found" });
+
+    if (packKey === DEFAULT_WORKFLOW_PACK_KEY) {
+      return res.status(400).json({ error: "cannot_delete_default_pack" });
+    }
+
+    db.prepare("DELETE FROM workflow_packs WHERE key = ?").run(packKey);
+    return res.json({ ok: true });
   });
 
   app.put("/api/workflow-packs/:key", (req, res) => {
@@ -281,7 +367,7 @@ export function registerWorkflowPackRoutes(
       }
     }
 
-    const inferred = classifyWorkflowPack(text);
+    const inferred = classifyWorkflowPack(db, text);
     const inferredEnabled = isEnabled(inferred.packKey)
       ? inferred
       : {

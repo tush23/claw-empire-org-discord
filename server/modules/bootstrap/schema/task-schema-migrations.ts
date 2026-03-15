@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { DEFAULT_WORKFLOW_PACK_KEY, WORKFLOW_PACK_KEYS, isWorkflowPackKey } from "../../workflow/packs/definitions.ts";
+import { DEFAULT_WORKFLOW_PACK_KEY, isWorkflowPackKey } from "../../workflow/packs/definitions.ts";
 
 type DbLike = Pick<DatabaseSync, "exec" | "prepare">;
 
@@ -285,7 +285,15 @@ function ensureOfficePackScopedDepartmentSchema(db: DbLike): void {
   }
 
   // Seed-id based backfill for legacy rows before profile-based backfill.
-  for (const packKey of WORKFLOW_PACK_KEYS) {
+  const legacyPackKeys = [
+    "development",
+    "novel",
+    "report",
+    "video_preprod",
+    "web_research_report",
+    "roleplay",
+  ];
+  for (const packKey of legacyPackKeys) {
     if (packKey === DEFAULT_WORKFLOW_PACK_KEY) continue;
     try {
       db.prepare(

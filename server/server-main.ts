@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import express from "express";
 import { WebSocketServer, WebSocket } from "ws";
 import type { BaseRuntimeContext, RuntimeContext } from "./types/runtime-context.ts";
@@ -47,6 +49,34 @@ const app = express();
 installSecurityMiddleware(app);
 
 const { dbPath, db, logsDir } = initializeDatabaseRuntime();
+
+const serverLogStream = fs.createWriteStream(path.join(logsDir, "server.log"), { flags: "a" });
+const originalConsoleLog = console.log;
+const originalConsoleInfo = console.info;
+const originalConsoleWarn = console.warn;
+const originalConsoleError = console.error;
+
+function formatConsoleArgs(args: any[]) {
+  return args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" ");
+}
+
+console.log = function (...args) {
+  serverLogStream.write(`[LOG] ${new Date().toISOString()} ${formatConsoleArgs(args)}\n`);
+  originalConsoleLog.apply(console, args as any);
+};
+console.info = function (...args) {
+  serverLogStream.write(`[INFO] ${new Date().toISOString()} ${formatConsoleArgs(args)}\n`);
+  originalConsoleInfo.apply(console, args as any);
+};
+console.warn = function (...args) {
+  serverLogStream.write(`[WARN] ${new Date().toISOString()} ${formatConsoleArgs(args)}\n`);
+  originalConsoleWarn.apply(console, args as any);
+};
+console.error = function (...args) {
+  serverLogStream.write(`[ERROR] ${new Date().toISOString()} ${formatConsoleArgs(args)}\n`);
+  originalConsoleError.apply(console, args as any);
+};
+
 const distDir = DIST_DIR;
 const isProduction = IS_PRODUCTION;
 

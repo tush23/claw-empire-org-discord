@@ -1,5 +1,6 @@
 import path from "node:path";
 import { notifyTaskStatus } from "../../../../gateway/client.ts";
+import { notifyDiscordStep } from "../../../services/discord-event-notifier.ts";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import { buildWorkflowPackExecutionGuidance } from "../../../workflow/packs/execution-guidance.ts";
 import { resolveVideoArtifactSpecForTask } from "../../../workflow/packs/video-artifact.ts";
@@ -248,6 +249,7 @@ export function registerAgentSpawnRoute(ctx: RuntimeContext): void {
       broadcast("agent_status", updatedAgent);
       broadcast("task_update", db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId));
       notifyTaskStatus(taskId, task.title, "in_progress", taskLang);
+      notifyDiscordStep({ type: "agent_spawned", agentId: id, taskTitle: task.title, taskId }, db);
       launchApiProviderAgent(
         taskId,
         agent.api_provider_id ?? null,
@@ -274,6 +276,7 @@ export function registerAgentSpawnRoute(ctx: RuntimeContext): void {
       broadcast("agent_status", updatedAgent);
       broadcast("task_update", db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId));
       notifyTaskStatus(taskId, task.title, "in_progress", taskLang);
+      notifyDiscordStep({ type: "agent_spawned", agentId: id, taskTitle: task.title, taskId }, db);
       launchHttpAgent(taskId, provider, prompt, agentCwd, logPath, controller, fakePid, agent.oauth_account_id ?? null);
       return res.json({ ok: true, pid: fakePid, logPath, cwd: agentCwd });
     }
@@ -294,6 +297,7 @@ export function registerAgentSpawnRoute(ctx: RuntimeContext): void {
     broadcast("agent_status", updatedAgent);
     broadcast("task_update", db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId));
     notifyTaskStatus(taskId, task.title, "in_progress", taskLang);
+    notifyDiscordStep({ type: "agent_spawned", agentId: id, taskTitle: task.title, taskId }, db);
 
     res.json({ ok: true, pid: child.pid ?? null, logPath, cwd: agentCwd });
   });

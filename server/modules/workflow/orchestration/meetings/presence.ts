@@ -1,4 +1,5 @@
 import type { Lang } from "../../../../types/lang.ts";
+import { notifyDiscordStep } from "../../../services/discord-event-notifier.ts";
 
 interface AgentRow {
   id: string;
@@ -101,6 +102,7 @@ export function createMeetingPresenceTools(deps: PresenceDeps) {
         decision: phase === "review" ? (meetingReviewDecisionByAgent.get(leader.id) ?? "reviewing") : undefined,
       });
     });
+    notifyDiscordStep({ type: "meeting_kickoff", taskId, leaderIds: leaders.slice(0, 6).map((l) => l.id), phase }, db);
   }
 
   function dismissLeadersFromCeoOffice(taskId: string, leaders: AgentRow[]): void {
@@ -116,6 +118,7 @@ export function createMeetingPresenceTools(deps: PresenceDeps) {
         action: "dismiss",
       });
     });
+    notifyDiscordStep({ type: "meeting_dismissed", taskId }, db);
   }
 
   function emitMeetingSpeech(
@@ -142,6 +145,7 @@ export function createMeetingPresenceTools(deps: PresenceDeps) {
       line: preview,
       decision,
     });
+    notifyDiscordStep({ type: "meeting_speech", agentId, line: preview, phase }, db);
   }
 
   return {

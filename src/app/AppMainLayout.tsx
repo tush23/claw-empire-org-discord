@@ -7,6 +7,7 @@ import AgentManager from "../components/AgentManager";
 import SkillsLibrary from "../components/SkillsLibrary";
 import SettingsPanel from "../components/SettingsPanel";
 import ProjectManagerModal from "../components/ProjectManagerModal";
+import TerminalPanel from "../components/TerminalPanel";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -391,7 +392,7 @@ export default function AppMainLayout({
           />
         </div>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 flex flex-col">
           <AppHeaderBar
             currentView={view}
             connected={connected}
@@ -490,7 +491,7 @@ export default function AppMainLayout({
             </div>
           )}
 
-          <div className="p-3 sm:p-4 lg:p-6">
+          <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col min-h-0">
             {view === "office" && (
               <OfficeView
                 departments={officePresentation.departments}
@@ -559,6 +560,17 @@ export default function AppMainLayout({
                     },
                   });
                 }}
+              />
+            )}
+
+            {view === "system-console" && (
+              <TerminalPanel
+                isGlobal={true}
+                taskId="system"
+                agent={undefined}
+                agents={[]}
+                onClose={() => {}}
+                task={undefined}
               />
             )}
 

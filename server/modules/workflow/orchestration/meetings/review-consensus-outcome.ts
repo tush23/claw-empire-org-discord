@@ -1,5 +1,6 @@
 import type { Lang } from "../../../../types/lang.ts";
 import type { MeetingTranscriptEntry } from "./minutes.ts";
+import { notifyDiscordStep } from "../../../services/discord-event-notifier.ts";
 
 type OutcomeContext = any;
 
@@ -187,6 +188,7 @@ export async function processReviewConsensusOutcome(ctx: OutcomeContext): Promis
         taskId,
       );
       if (meetingId) finishMeetingMinutes(meetingId, "revision_requested");
+      notifyDiscordStep({ type: "review_rejected", taskId, taskTitle }, db);
       dismissLeadersFromCeoOffice(taskId, leaders);
       reviewRoundState.delete(taskId);
       reviewInFlight.delete(taskId);

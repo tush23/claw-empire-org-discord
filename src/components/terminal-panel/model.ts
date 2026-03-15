@@ -7,6 +7,7 @@ export interface TerminalPanelProps {
   agent: Agent | undefined;
   agents: Agent[];
   initialTab?: "terminal" | "minutes";
+  isGlobal?: boolean;
   onClose: () => void;
 }
 

@@ -301,6 +301,16 @@ export async function updateWorkflowPack(
   });
 }
 
+export async function createWorkflowPack(
+  input: Omit<WorkflowPackConfig, "created_at" | "updated_at">,
+): Promise<{ ok: boolean; pack: WorkflowPackConfig }> {
+  return post("/api/workflow-packs", input) as Promise<{ ok: boolean; pack: WorkflowPackConfig }>;
+}
+
+export async function deleteWorkflowPack(key: WorkflowPackKey): Promise<{ ok: boolean }> {
+  return del(`/api/workflow-packs/${encodeURIComponent(key)}`) as Promise<{ ok: boolean }>;
+}
+
 export async function previewWorkflowRoute(input: {
   text: string;
   workflow_pack_key?: WorkflowPackKey;
