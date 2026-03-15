@@ -32,7 +32,7 @@ type DirectReplyRuntimeDeps = Pick<
 >;
 
 function getMessengerChunkLimit(channel: MessengerChannel): number {
-  if (channel === "discord") return 1900;
+  if (channel === "discord") return 4000;
   if (channel === "telegram") return 3800;
   if (channel === "slack") return 3900;
   if (channel === "whatsapp") return 3900;
@@ -51,6 +51,18 @@ function splitMessageByLimit(text: string, limit: number): string[] {
   let remaining = source;
   while (remaining.length > limit) {
     let cut = remaining.lastIndexOf("\n", limit);
+
+    // Heuristic: avoid splitting in the middle of a code block if possible
+    const textBeforeCut = remaining.slice(0, cut);
+    const codeBlockCount = (textBeforeCut.match(/```/g) || []).length;
+    if (codeBlockCount % 2 !== 0) {
+      // We are inside a code block. Try to cut BEFORE the code block start.
+      const blockStart = remaining.lastIndexOf("```", cut - 1);
+      if (blockStart > Math.floor(limit * 0.2)) {
+        cut = blockStart;
+      }
+    }
+
     if (cut < Math.floor(limit * 0.4)) {
       cut = remaining.lastIndexOf(" ", limit);
     }
@@ -83,14 +95,20 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
     if (!cleaned) return;
 
     const chunks = splitMessageByLimit(cleaned, getMessengerChunkLimit(channel));
+    const meta = {
+      sender_name: agent.name,
+      sender_avatar: agent.avatar_emoji,
+      agent_status: agent.status,
+    };
     for (const chunk of chunks) {
       if (sessionKey) {
-        await sendMessengerSessionMessage(sessionKey, chunk);
+        await sendMessengerSessionMessage(sessionKey, chunk, meta);
       } else {
         await sendMessengerMessage({
           channel,
           targetId,
           text: chunk,
+          ...meta,
         });
       }
     }

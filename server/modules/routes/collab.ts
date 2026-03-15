@@ -195,7 +195,7 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
   }
 
   function getMessengerChunkLimit(channel: MessengerChannel): number {
-    if (channel === "discord") return 1900;
+    if (channel === "discord") return 4000;
     if (channel === "telegram") return 3800;
     if (channel === "slack") return 3900;
     if (channel === "whatsapp") return 3900;
@@ -214,6 +214,18 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     let remaining = source;
     while (remaining.length > limit) {
       let cut = remaining.lastIndexOf("\n", limit);
+
+      // Heuristic: avoid splitting in the middle of a code block if possible
+      const textBeforeCut = remaining.slice(0, cut);
+      const codeBlockCount = (textBeforeCut.match(/```/g) || []).length;
+      if (codeBlockCount % 2 !== 0) {
+        // We are inside a code block. Try to cut BEFORE the code block start.
+        const blockStart = remaining.lastIndexOf("```", cut - 1);
+        if (blockStart > Math.floor(limit * 0.2)) {
+          cut = blockStart;
+        }
+      }
+
       if (cut < Math.floor(limit * 0.4)) {
         cut = remaining.lastIndexOf(" ", limit);
       }
@@ -525,8 +537,9 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
   function detectMentions(message: string): { deptIds: string[]; agentIds: string[] } {
     const deptIds: string[] = [];
     const agentIds: string[] = [];
+    const normalized = message.replace(/\s+/g, " ");
 
-    // Match @부서이름 patterns (both with and without 팀 suffix)
+    // 1. Existing @mention logic
     const depts = db.prepare("SELECT id, name, name_ko FROM departments").all() as {
       id: string;
       name: string;
@@ -540,11 +553,10 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
         message.includes(`@${dept.name}`) ||
         message.includes(`@${dept.id}`)
       ) {
-        deptIds.push(dept.id);
+        if (!deptIds.includes(dept.id)) deptIds.push(dept.id);
       }
     }
 
-    // Match @에이전트이름 patterns
     const agents = db.prepare("SELECT id, name, name_ko FROM agents").all() as {
       id: string;
       name: string;
@@ -552,7 +564,27 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     }[];
     for (const agent of agents) {
       if ((agent.name_ko && message.includes(`@${agent.name_ko}`)) || message.includes(`@${agent.name}`)) {
-        agentIds.push(agent.id);
+        if (!agentIds.includes(agent.id)) agentIds.push(agent.id);
+      }
+    }
+
+    // 2. Advanced detection without @ in delegation contexts
+    // Look for names after TO:, Delegated to, Assign to, etc.
+    const delegationMatch = normalized.match(/(?:TO|Delegated to|Assign to|For):\s*([^,.\n]+)/i);
+    if (delegationMatch) {
+      const targetText = delegationMatch[1];
+      
+      // Check for agents in this text
+      for (const agent of agents) {
+        if (targetText.includes(agent.name) || (agent.name_ko && targetText.includes(agent.name_ko))) {
+          if (!agentIds.includes(agent.id)) agentIds.push(agent.id);
+        }
+      }
+      // Check for departments in this text
+      for (const dept of depts) {
+        if (targetText.includes(dept.name) || targetText.includes(dept.name_ko)) {
+          if (!deptIds.includes(dept.id)) deptIds.push(dept.id);
+        }
       }
     }
 

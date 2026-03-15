@@ -421,14 +421,118 @@ async function sendTelegramTyping(token: string, chatId: string): Promise<void> 
   }
 }
 
-async function sendDiscordMessage(token: string, channelId: string, text: string): Promise<void> {
+async function sendDiscordMessage(
+  token: string,
+  channelId: string,
+  text: string,
+  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+): Promise<void> {
+  let processedText = text;
+  const fields: Array<{ name: string; value: string; inline: boolean }> = [];
+  let priorityColor = 0x0ea5e9; // Default Empire Cyan
+
+  // 1. Handle thinking/reasoning blocks first
+  let thinkingText = "";
+  const thinkingMatch = processedText.match(/\[(?:reasoning|thinking)\]([\s\S]*?)(\n\n|$)/i);
+  if (thinkingMatch) {
+    thinkingText = thinkingMatch[1].trim();
+    processedText = processedText.replace(thinkingMatch[0], "").trim();
+  }
+
+  // 2. Define delegation keys to look for
+  const keys = [
+    "TASK DELEGATION",
+    "FROM",
+    "TO",
+    "PRIORITY",
+    "DEADLINE",
+    "OBJECTIVE",
+    "TASK",
+    "CRITERIA",
+    "REQUIREMENTS",
+  ];
+  
+  // 3. Extract structured keys globally
+  for (const key of keys) {
+    // Regex matches "KEY: value" and stops at the next KEY: or newline
+    const keyRegex = new RegExp(`\\b${key}:\\s*([^\\n]+?)(?=\\s+\\b(?:${keys.join("|")}):|\\n|$)`, "gi");
+    let match;
+    while ((match = keyRegex.exec(processedText)) !== null) {
+      const val = match[1].trim();
+      if (val) {
+        fields.push({
+          name: key.charAt(0).toUpperCase() + key.slice(1).toLowerCase(),
+          value: val,
+          inline: true,
+        });
+        if (key === "PRIORITY") {
+          if (val.includes("P0") || val.toLowerCase().includes("urgent") || val.toLowerCase().includes("critical")) {
+            priorityColor = 0xed4245; // Discord Red
+          } else if (val.includes("P1") || val.toLowerCase().includes("high")) {
+            priorityColor = 0xfaa61a; // Discord Orange
+          }
+        }
+        // Remove the matched block to clean up the description
+        processedText = processedText.replace(match[0], "");
+      }
+    }
+  }
+
+  // 4. Handle options like [1] Text
+  const optionRegex = /[\(\[](\d+)[\)\]]\.?\s+([^\n\[\(\)]+)/g;
+  let optMatch;
+  while ((optMatch = optionRegex.exec(processedText)) !== null) {
+    fields.push({
+      name: `Option ${optMatch[1]}`,
+      value: optMatch[2].trim(),
+      inline: true,
+    });
+  }
+  processedText = processedText.replace(optionRegex, "");
+
+  // 5. Final cleanup and tagging
+  // Bold anything that looks like an Agent name
+  processedText = processedText.replace(/([A-Z][a-z]+ Agent|Marketing Lead|Content Agent|Growth team|CEO Agent)/g, "**@$1**");
+
+  const description = processedText.trim();
+  const embeds: any[] = [];
+
+  if (thinkingText) {
+    embeds.push({
+      description: `*${thinkingText}*`,
+      color: 0x4f545c, // Muted grey for thinking
+      footer: { text: "Thinking Process" },
+    });
+  }
+
+  const mainEmbed: any = {
+    description: description || (fields.length > 0 ? null : "—"),
+    fields: fields.length > 0 ? fields : undefined,
+    color: priorityColor,
+    timestamp: new Date().toISOString(),
+  };
+
+  if (meta?.sender_name) {
+    mainEmbed.author = {
+      name: meta.sender_name,
+    };
+    let footerText = `Claw Empire • ${meta.sender_name}`;
+    if (meta.agent_status) footerText += ` (${meta.agent_status})`;
+    if (meta.task_title) footerText += ` • ${meta.task_title}`;
+    mainEmbed.footer = { text: footerText };
+  } else {
+    mainEmbed.footer = { text: "Claw Empire • AI Agent Response" };
+  }
+
+  embeds.push(mainEmbed);
+
   const r = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: `Bot ${token}`,
     },
-    body: JSON.stringify({ content: text }),
+    body: JSON.stringify({ embeds }),
   });
 
   if (!r.ok) {
@@ -597,7 +701,13 @@ async function sendIMessageMessage(targetId: string, text: string): Promise<void
   });
 }
 
-async function sendByChannel(channel: MessengerChannel, token: string, targetId: string, text: string): Promise<void> {
+async function sendByChannel(
+  channel: MessengerChannel,
+  token: string,
+  targetId: string,
+  text: string,
+  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+): Promise<void> {
   if (!isNativeMessengerChannel(channel)) {
     throw new Error(`channel transport not implemented: ${channel}`);
   }
@@ -615,7 +725,7 @@ async function sendByChannel(channel: MessengerChannel, token: string, targetId:
     return;
   }
   if (channel === "discord") {
-    await sendDiscordMessage(normalizedToken, normalizedTarget, text);
+    await sendDiscordMessage(normalizedToken, normalizedTarget, text, meta);
     return;
   }
   if (channel === "slack") {
@@ -809,6 +919,10 @@ export async function sendMessengerMessage(params: {
   channel: MessengerChannel;
   targetId: string;
   text: string;
+  sender_name?: string;
+  sender_avatar?: string;
+  agent_status?: string;
+  task_title?: string;
 }): Promise<void> {
   const text = normalizeText(params.text);
   if (!text) {
@@ -822,7 +936,12 @@ export async function sendMessengerMessage(params: {
   }
 
   const token = resolveSessionTokenForTarget(params.channel, channelConfig, params.targetId);
-  await sendByChannel(params.channel, token, params.targetId, text);
+  await sendByChannel(params.channel, token, params.targetId, text, {
+    sender_name: params.sender_name,
+    sender_avatar: params.sender_avatar,
+    agent_status: params.agent_status,
+    task_title: params.task_title,
+  });
 }
 
 export async function sendMessengerTyping(params: { channel: MessengerChannel; targetId: string }): Promise<void> {
@@ -872,7 +991,11 @@ export async function sendMessengerSessionTyping(sessionKey: string): Promise<vo
   await sendTypingByChannel(resolved.channel, token, resolved.session.targetId);
 }
 
-export async function sendMessengerSessionMessage(sessionKey: string, text: string): Promise<void> {
+export async function sendMessengerSessionMessage(
+  sessionKey: string,
+  text: string,
+  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+): Promise<void> {
   const normalizedKey = normalizeText(sessionKey);
   if (!normalizedKey) {
     throw new Error("sessionKey required");
@@ -889,10 +1012,10 @@ export async function sendMessengerSessionMessage(sessionKey: string, text: stri
   }
 
   const token = normalizeText(resolved.session.token) || config[resolved.channel].token;
-  await sendByChannel(resolved.channel, token, resolved.session.targetId, payload);
+  await sendByChannel(resolved.channel, token, resolved.session.targetId, payload, meta);
 }
 
-async function sendMessengerWake(text: string): Promise<void> {
+async function sendMessengerWake(text: string, meta?: { task_title?: string; agent_status?: string }): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) {
     return;
@@ -917,7 +1040,7 @@ async function sendMessengerWake(text: string): Promise<void> {
 
   const results = await Promise.allSettled(
     targets.map(async (target) => {
-      await sendByChannel(target.channel, target.token, target.targetId, trimmed);
+      await sendByChannel(target.channel, target.token, target.targetId, trimmed, meta);
     }),
   );
 
@@ -936,13 +1059,18 @@ async function sendMessengerWake(text: string): Promise<void> {
   }
 }
 
-function queueWake(params: { key: string; text: string; debounceMs?: number }) {
+function queueWake(params: {
+  key: string;
+  text: string;
+  debounceMs?: number;
+  meta?: { task_title?: string; agent_status?: string };
+}) {
   const debounceMs = params.debounceMs ?? WAKE_DEBOUNCE_DEFAULT_MS;
   if (!shouldSendWake(params.key, debounceMs)) {
     return;
   }
 
-  void sendMessengerWake(params.text).catch((err) => {
+  void sendMessengerWake(params.text, params.meta).catch((err) => {
     console.warn(`[Claw-Empire] messenger notification failed (${params.key}): ${String(err)}`);
   });
 }
@@ -1001,6 +1129,10 @@ export function notifyTaskStatus(taskId: string, title: string, status: string, 
     key: `task:${taskId}:${status}`,
     text: `${emoji} [${label}] ${title}`,
     debounceMs: 5_000,
+    meta: {
+      task_title: title,
+      agent_status: label,
+    },
   });
 }
 

@@ -500,6 +500,21 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           options,
         )
       ) {
+        // Fallback: try to load the most recent project automatically
+        const recentProjects = loadRecentExistingProjects({ db, normalizeTextField }, 1);
+        if (recentProjects.length > 0) {
+          const fallbackProject = recentProjects[0];
+          console.log(`[scheduleAgentReply] No project detected, falling back to most recent: ${fallbackProject.name} (${fallbackProject.id})`);
+          const mergedOptions: DelegationOptions = {
+            ...options,
+            projectId: fallbackProject.id,
+            projectPath: fallbackProject.projectPath,
+            projectContext: fallbackProject.projectContext,
+          };
+          taskFlow.runTaskFlowWithResolvedProject(agent, taskMessage, mergedOptions, resolveLang(ceoMessage));
+          return;
+        }
+
         pendingProjectBindingByAgent.set(agent.id, {
           taskMessage,
           options: {

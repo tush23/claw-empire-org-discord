@@ -487,31 +487,40 @@ export async function pollDiscordReceiverOnce(options: {
       for (const message of sorted) {
         const messageId = normalizeText(message.id);
         if (!messageId) continue;
-        if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
-          routeMaxMessageId = messageId;
-        }
 
-        // Fetch roles for the guild if not already fetched in this batch
-        if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
-          guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
-        } else if (message.guild_id) {
-          guildRoles = guildRolesCache.get(message.guild_id)?.roles;
-        }
+        try {
+          // Fetch roles for the guild if not already fetched in this batch
+          if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
+            guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
+          } else if (message.guild_id) {
+            guildRoles = guildRolesCache.get(message.guild_id)?.roles;
+          }
 
-        const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
-        if (result === "forwarded") {
-          forwardedAny = true;
-        }
-        highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
-      }
+          const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
+          if (result === "forwarded") {
+            forwardedAny = true;
+          }
 
-      if (routeMaxMessageId && compareSnowflake(routeMaxMessageId, cursor) > 0) {
-        persistedCursors[route.routeKey] = routeMaxMessageId;
-        inMemoryCursors.set(route.routeKey, routeMaxMessageId);
-        changed = true;
+          // Progress cursor immediately after successful processing or non-retryable skip
+          if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
+            routeMaxMessageId = messageId;
+            persistedCursors[route.routeKey] = messageId;
+            inMemoryCursors.set(route.routeKey, messageId);
+            changed = true;
+          }
+          highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
+        } catch (err) {
+          console.error(
+            `[Claw-Empire] discord receiver error on message ${messageId} (route ${route.channelId}):`,
+            err instanceof Error ? err.message : err,
+          );
+          // If a message fails, we stop processing this batch to avoid out-of-order issues,
+          // but routeMaxMessageId already points to the LAST SUCCESSFUL message.
+          break;
+        }
       }
     } catch (err) {
-      console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+      console.error(`[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
     }
   }
 

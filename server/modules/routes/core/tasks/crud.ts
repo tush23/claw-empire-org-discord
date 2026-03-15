@@ -7,6 +7,7 @@ import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { MeetingMinuteEntryRow, MeetingMinutesRow } from "../../shared/types.ts";
 import { isWorkflowPackKey } from "../../../workflow/packs/definitions.ts";
 import { resolveWorkflowPackKeyForTask } from "../../../workflow/packs/task-pack-resolver.ts";
+import { notifyDiscordStep } from "../../../services/discord-event-notifier.ts";
 
 export type TaskCrudRouteDeps = Pick<
   RuntimeContext,
@@ -295,6 +296,11 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       db.prepare("UPDATE projects SET last_used_at = ?, updated_at = ? WHERE id = ?").run(t, t, resolvedProjectId);
     }
 
+    const assignedAgentId = typeof (body as any).assigned_agent_id === "string" ? (body as any).assigned_agent_id : null;
+    if (assignedAgentId) {
+      notifyDiscordStep({ type: "agent_spawned", agentId: assignedAgentId, taskTitle: title, taskId: id }, db);
+    }
+
     appendTaskLog(id, "system", `Task created: ${title}`);
 
     const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
@@ -536,7 +542,13 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
 
     appendTaskLog(id, "system", `Task updated: ${Object.keys(body as object).join(", ")}`);
 
-    const updated = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id);
+    const updated = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id) as any;
+    
+    // Notify Discord if assignment changed
+    if ("assigned_agent_id" in body && body.assigned_agent_id !== (existing as any).assigned_agent_id && body.assigned_agent_id) {
+      notifyDiscordStep({ type: "agent_spawned", agentId: String(body.assigned_agent_id), taskTitle: updated.title, taskId: id }, db);
+    }
+
     broadcast("task_update", updated);
     res.json({ ok: true, task: updated });
   });

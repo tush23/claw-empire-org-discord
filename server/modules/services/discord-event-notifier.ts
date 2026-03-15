@@ -149,41 +149,54 @@ function resolveChannels(event: DiscordStepEvent, routes: ChannelRoutes): string
 
   const addAgent = (agentId: string) => {
     const ch = routes.byAgent.get(agentId);
-    if (ch) ids.add(ch);
+    if (ch) {
+      ids.add(ch);
+      return true;
+    }
+    return false;
   };
   const addNamed = (name: string) => {
     const ch = routes.byName.get(normaliseSessionName(name));
-    if (ch) ids.add(ch);
+    if (ch) {
+      ids.add(ch);
+      return true;
+    }
+    return false;
+  };
+
+  const addGeneral = () => {
+    if (addNamed("announcements")) return;
+    if (addNamed("tasks")) return;
+    if (addNamed("general")) return;
   };
 
   switch (event.type) {
     case "agent_spawned":
-      addAgent(event.agentId);
+      if (!addAgent(event.agentId)) addGeneral();
       break;
     case "meeting_kickoff":
     case "meeting_speech":
     case "meeting_dismissed":
     case "ceo_office_called":
-      addNamed("ceo-briefings");
+      if (!addNamed("ceo-briefings")) addGeneral();
       break;
     case "subtask_created":
-      addAgent(event.assignedAgentId);
+      if (!addAgent(event.assignedAgentId)) addGeneral();
       break;
     case "task_review":
-      addAgent(event.agentId);
-      addNamed("code-review");
+      if (!addAgent(event.agentId)) addNamed("code-review");
       break;
     case "review_approved":
-      addNamed("decisions-log");
+      if (!addNamed("decisions-log")) addGeneral();
       break;
     case "review_rejected":
       addNamed("code-review");
       break;
     case "task_done":
-      addNamed("announcements");
+      if (!addNamed("announcements")) addGeneral();
       break;
     case "task_failed":
-      addNamed("incidents");
+      if (!addNamed("incidents")) addGeneral();
       break;
   }
 
@@ -201,7 +214,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
       const agent = getAgent(db, event.agentId);
       return {
         title: "🚀 Agent Spawned",
-        description: `**${agent.emoji} ${agent.name}** has started working`,
+        description: `**@${agent.name}** (${agent.emoji}) has started working`,
         color,
         fields: [
           { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
@@ -214,7 +227,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
     case "meeting_kickoff": {
       const task = getTask(db, event.taskId);
       const agents = getManyAgents(db, event.leaderIds);
-      const attendees = agents.map((a) => `${a.emoji} ${a.name}`).join(", ");
+      const attendees = agents.map((a) => `**@${a.name}** ${a.emoji}`).join(", ");
       const phaseLabel = event.phase === "review" ? "Review" : "Kickoff";
       return {
         title: `🏛️ ${event.phase === "review" ? "Review" : "Planning"} Meeting Started`,
@@ -233,7 +246,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
     case "meeting_speech": {
       const agent = getAgent(db, event.agentId);
       return {
-        title: `💬 ${agent.emoji} ${agent.name}`,
+        title: `${agent.emoji} ${agent.name}`,
         description: event.line,
         color,
         fields: [
@@ -262,7 +275,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
       const agent = getAgent(db, event.assignedAgentId);
       return {
         title: "📋 Subtask Assigned",
-        description: `Delegated to **${agent.emoji} ${agent.name}**`,
+        description: `Delegated to **@${agent.name}** ${agent.emoji}`,
         color,
         fields: [
           { name: "Subtask", value: `\`${event.subtaskTitle}\``, inline: false },
@@ -277,7 +290,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
       const agent = getAgent(db, event.agentId);
       return {
         title: "🔍 Task Entering Review",
-        description: `**${agent.emoji} ${agent.name}** completed work — awaiting leader review`,
+        description: `**@${agent.name}** ${agent.emoji} completed work — awaiting leader review`,
         color,
         fields: [
           { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
@@ -315,7 +328,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
       const agent = getAgent(db, event.agentId);
       return {
         title: "✅ Task Completed",
-        description: `**${agent.emoji} ${agent.name}** finished the task`,
+        description: `**@${agent.name}** ${agent.emoji} finished the task`,
         color,
         fields: [
           { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
@@ -340,7 +353,7 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
     case "ceo_office_called": {
       const task = getTask(db, event.taskId);
       const agents = getManyAgents(db, event.leaderIds);
-      const names = agents.map((a) => `${a.emoji} ${a.name}`).join(", ");
+      const names = agents.map((a) => `**@${a.name}** ${a.emoji}`).join(", ");
       return {
         title: "👑 CEO Office Called",
         description: "Leaders summoned for strategic review",
