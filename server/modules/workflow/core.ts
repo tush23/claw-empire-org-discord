@@ -288,6 +288,7 @@ export function initializeWorkflowPartA(ctx: RuntimeContext): WorkflowCoreExport
   const { getEnrichedContext } = createPromptEnrichmentService({
     db,
     getRecentConversationContext,
+    persistenceService: __ctx.persistenceService,
   });
 
   const { buildMeetingPrompt, buildDirectReplyPrompt, buildCliFailureMessage } = createMeetingPromptTools({

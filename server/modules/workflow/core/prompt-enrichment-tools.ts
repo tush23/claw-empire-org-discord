@@ -6,10 +6,11 @@ import path from "node:path";
 type PromptEnrichmentDeps = {
   db: RuntimeContext["db"];
   getRecentConversationContext: (agentId: string, limit?: number) => string;
+  persistenceService: any;
 };
 
 export function createPromptEnrichmentService(deps: PromptEnrichmentDeps) {
-  const { db, getRecentConversationContext } = deps;
+  const { db, getRecentConversationContext, persistenceService } = deps;
   const memoryService = createMemoryService(db);
 
   function safeTruncate(text: string, maxLen: number): string {
@@ -42,11 +43,12 @@ export function createPromptEnrichmentService(deps: PromptEnrichmentDeps) {
 
   function getEnrichedContext(params: {
     agentId: string;
+    projectId?: string;
     query?: string;
     memoryLimit?: number;
     convLimit?: number;
   }): string {
-    const { agentId, query = "", memoryLimit = 10, convLimit = 20 } = params;
+    const { agentId, projectId, query = "", memoryLimit = 10, convLimit = 20 } = params;
 
     // 1. Fetch relevant memories (Keyword-based ranking)
     const memories = memoryService.findRelevantMemories(agentId, query, memoryLimit) as any[];
@@ -100,11 +102,38 @@ export function createPromptEnrichmentService(deps: PromptEnrichmentDeps) {
       console.warn("Failed to inject agent skills:", err);
     }
 
-    // 4. Fetch recent conversation context
+    // 4. Fetch Tier 2: Project Ledger (Summary & Entities)
+    let ledgerBlock = "";
+    if (projectId) {
+      const latestSummary = persistenceService.getLatestProjectSummary(projectId);
+      const entities = persistenceService.getEntityLedger(projectId);
+      
+      const parts: string[] = [];
+      if (latestSummary) {
+        parts.push(`[Tier 2: Project Ledger - Latest Summary]\n${latestSummary.summary}`);
+      }
+      if (entities && entities.length > 0) {
+        const ledgerItems = entities.map((e: any) => `- [${e.entity_type}] ${e.entity_name}: ${e.description}`).join("\n");
+        parts.push(`[Tier 2: Project Ledger - Entity Ledger]\n${ledgerItems}`);
+      }
+      
+      // Inject Tool Guidelines
+      parts.push(`[Tool: Project Ledger]
+You can query the project ledger and latest summaries using:
+node server/scripts/context-tool.mjs get-summary --project-id ${projectId}
+node server/scripts/context-tool.mjs get-ledger --project-id ${projectId} [--type component|api_endpoint|db_schema|tech_decision]
+Use these tools when you need more specific details not present in the proactive context above.`);
+
+      if (parts.length > 0) {
+        ledgerBlock = parts.join("\n\n");
+      }
+    }
+
+    // 5. Fetch recent conversation context
     const convCtx = getRecentConversationContext(agentId, convLimit);
 
-    // 5. Combine Context Blocks
-    return [skillBlock, patternsBlock, memoryBlock, convCtx].filter(Boolean).join("\n\n");
+    // 6. Combine Context Blocks
+    return [skillBlock, patternsBlock, memoryBlock, ledgerBlock, convCtx].filter(Boolean).join("\n\n");
   }
 
   return {

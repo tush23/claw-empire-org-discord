@@ -24,7 +24,13 @@ type CreateExecutionStartTaskToolsDeps = {
   getDeptRoleConstraint: RuntimeContext["getDeptRoleConstraint"];
   getRecentConversationContext: RuntimeContext["getRecentConversationContext"];
   getTaskContinuationContext: RuntimeContext["getTaskContinuationContext"];
-  getEnrichedContext: (params: { agentId: string; query?: string; memoryLimit?: number; convLimit?: number }) => string;
+  getEnrichedContext: (params: {
+    agentId: string;
+    projectId?: string;
+    query?: string;
+    memoryLimit?: number;
+    convLimit?: number;
+  }) => string;
   getRecentChanges: RuntimeContext["getRecentChanges"];
   ensureClaudeMd: RuntimeContext["ensureClaudeMd"];
   pickL: RuntimeContext["pickL"];
@@ -188,6 +194,7 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     // Unified context enrichment
     const enrichedCtx = getEnrichedContext({
       agentId: execAgent.id,
+      projectId: taskData.project_id || undefined,
       query: taskData.title,
       memoryLimit: 15,
       convLimit: 20,

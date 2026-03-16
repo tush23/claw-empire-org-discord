@@ -163,6 +163,9 @@ export interface BaseRuntimeContext {
 
   // Mutable — starts empty, populated by routes
   DEPT_KEYWORDS: Record<string, string[]>;
+
+  // Tier 2 Persistence
+  persistenceService: any;
 }
 
 // ---------------------------------------------------------------------------

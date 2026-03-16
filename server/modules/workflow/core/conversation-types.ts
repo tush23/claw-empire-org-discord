@@ -40,6 +40,7 @@ export interface OneShotRunResult {
 }
 
 export interface MeetingPromptOptions {
+  projectId?: string;
   meetingType: "planned" | "review";
   round: number;
   taskTitle: string;

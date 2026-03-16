@@ -37,6 +37,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     // Enrich with relevant memories and conversation
     const enrichedCtx = getEnrichedContext({
       agentId: agent.id,
+      projectId: opts.projectId,
       query: opts.taskTitle,
       memoryLimit: 10,
       convLimit: 15,
@@ -103,6 +104,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     agent: AgentRow,
     ceoMessage: string,
     messageType: string,
+    projectId?: string,
   ): { prompt: string; lang: string } {
     const lang = resolveLang(ceoMessage);
     const deptName = getDeptName(agent.department_id ?? "");
@@ -112,6 +114,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     // Enrich with relevant memories and conversation
     const enrichedCtx = getEnrichedContext({
       agentId: agent.id,
+      projectId,
       query: ceoMessage,
       memoryLimit: 12,
       convLimit: 20,

@@ -60,6 +60,7 @@ export function initializeWorkflow(
     getRecentChanges: runtime.getRecentChanges,
     getRecentConversationContext: runtime.getRecentConversationContext,
     getTaskContinuationContext: runtime.getTaskContinuationContext,
+    getEnrichedContext: runtime.getEnrichedContext,
     handleTaskRunComplete: runtime.handleTaskRunComplete,
     hasExplicitWarningFixRequest: runtime.hasExplicitWarningFixRequest,
     hasStructuredJsonLines: runtime.hasStructuredJsonLines,

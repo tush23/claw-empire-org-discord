@@ -60,6 +60,10 @@ describe("createPromptEnrichmentService", () => {
       const service = createPromptEnrichmentService({
         db,
         getRecentConversationContext: () => "",
+        persistenceService: {
+          getLatestProjectSummary: () => null,
+          getEntityLedger: () => [],
+        },
       });
 
       const context = service.getEnrichedContext({ agentId: "agent-1" });
@@ -71,5 +75,30 @@ describe("createPromptEnrichmentService", () => {
       db.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("injects Tier 2 Project Ledger when projectId is provided", () => {
+    const db = createDb();
+    const mockPersistence = {
+      getLatestProjectSummary: (id: string) => id === "p1" ? { summary: "Project summary text" } : null,
+      getEntityLedger: (id: string) => id === "p1" ? [
+        { entity_type: "api_endpoint", entity_name: "/api/test", description: "Test endpoint" }
+      ] : [],
+    };
+
+    const service = createPromptEnrichmentService({
+      db,
+      getRecentConversationContext: () => "Recent messages",
+      persistenceService: mockPersistence,
+    });
+
+    const context = service.getEnrichedContext({ agentId: "agent-1", projectId: "p1" });
+
+    expect(context).toContain("[Tier 2: Project Ledger - Latest Summary]");
+    expect(context).toContain("Project summary text");
+    expect(context).toContain("[Tier 2: Project Ledger - Entity Ledger]");
+    expect(context).toContain("- [api_endpoint] /api/test: Test endpoint");
+    expect(context).toContain("[Tool: Project Ledger]");
+    expect(context).toContain("node server/scripts/context-tool.mjs get-summary --project-id p1");
   });
 });
