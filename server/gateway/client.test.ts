@@ -42,6 +42,7 @@ async function flushAsyncWork() {
 describe("gateway client", () => {
   afterEach(() => {
     process.env = { ...ORIGINAL_ENV };
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -138,6 +139,55 @@ describe("gateway client", () => {
     expect(body.chat_id).toBe("-100222");
   });
 
+  it("notifyTaskStatus는 Discord wake 전송에서 429를 재시도하고 상태 색상을 포함한다", async () => {
+    const dbPath = createTestDb({
+      messengerChannels: {
+        discord: {
+          token: "discord-token",
+          sessions: [{ id: "dc-1", name: "Discord", targetId: "987654", enabled: true }],
+        },
+      },
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ retry_after: 0.01 }), {
+          status: 429,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+
+    const gateway = await importGatewayModule({
+      DB_PATH: dbPath,
+      OPENCLAW_CONFIG: undefined,
+    });
+
+    gateway.notifyTaskStatus("task-3", "review task", "review", "en");
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await flushAsyncWork();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [, secondInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    const body = JSON.parse(String(secondInit.body ?? "{}")) as {
+      embeds?: Array<{
+        color?: number;
+        description?: string;
+        fields?: Array<{ name?: string; value?: string }>;
+        footer?: { text?: string };
+      }>;
+    };
+    expect(body.embeds?.[0]?.color).toBe(0xfee75c);
+    expect(body.embeds?.[0]?.description).toContain("[In Review] review task");
+    expect(body.embeds?.[0]?.fields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "Status", value: "In Review" }),
+        expect.objectContaining({ name: "Task", value: "review task" }),
+      ]),
+    );
+  });
+
   it("settings.messengerChannels 값이 있으면 확장 채널 세션을 런타임 목록으로 구성한다", async () => {
     const dbPath = createTestDb({
       messengerChannels: {
@@ -223,6 +273,111 @@ describe("gateway client", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
+  });
+
+  it("sendMessengerMessage는 구조화된 progress 텍스트를 Discord embed fields로 전송한다", async () => {
+    const dbPath = createTestDb({
+      messengerChannels: {
+        discord: {
+          token: "discord-db-token",
+          sessions: [],
+        },
+      },
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+
+    const gateway = await importGatewayModule({
+      DB_PATH: dbPath,
+      OPENCLAW_CONFIG: undefined,
+    });
+
+    await gateway.sendMessengerMessage({
+      channel: "discord",
+      targetId: "123456",
+      text: "PROJECT: Testing Project\nTOTAL: 14\nCOMPLETION: 14%\nSTATUS: Inbox 3, Review 3\n\nRECENT UPDATES:\n1. [Review] QA follow-up",
+      sender_name: "ceo-agent",
+    });
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? "{}")) as {
+      embeds?: Array<{ fields?: Array<{ name?: string; value?: string }> }>;
+    };
+    expect(body.embeds?.[0]?.fields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "Project", value: "Testing Project" }),
+        expect.objectContaining({ name: "Total", value: "14" }),
+        expect.objectContaining({ name: "Completion", value: "14%" }),
+        expect.objectContaining({ name: "Status", value: "Inbox 3, Review 3" }),
+      ]),
+    );
+  });
+
+  it("sendMessengerMessage는 긴 Discord 보고를 스레드로 이어서 전송한다", async () => {
+    const dbPath = createTestDb({
+      messengerChannels: {
+        discord: {
+          token: "discord-db-token",
+          sessions: [],
+        },
+      },
+    });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "root-message-1" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "thread-1" }), { status: 200 }))
+      .mockResolvedValue(new Response(JSON.stringify({ id: "thread-message-1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+
+    const gateway = await importGatewayModule({
+      DB_PATH: dbPath,
+      OPENCLAW_CONFIG: undefined,
+    });
+
+    await gateway.sendMessengerMessage({
+      channel: "discord",
+      targetId: "channel:123456",
+      text: `STATUS: Report Update\nTASK: overflow\nRESULT:\n${"R ".repeat(5000)}`,
+      task_title: "overflow",
+      discord_thread_key: "task:overflow",
+      prefer_threaded_overflow: true,
+    });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      "https://discord.com/api/v10/channels/123456/messages/root-message-1/threads",
+    );
+    const threadMessageCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes("/channels/thread-1/messages"));
+    expect(threadMessageCalls.length).toBeGreaterThan(0);
+  });
+
+  it("sendMessengerMessage는 thread target으로 직접 전송한다", async () => {
+    const dbPath = createTestDb({
+      messengerChannels: {
+        discord: {
+          token: "discord-db-token",
+          sessions: [],
+        },
+      },
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "thread-message" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+
+    const gateway = await importGatewayModule({
+      DB_PATH: dbPath,
+      OPENCLAW_CONFIG: undefined,
+    });
+
+    await gateway.sendMessengerMessage({
+      channel: "discord",
+      targetId: "thread:998877",
+      text: "hello thread",
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/998877/messages");
   });
 
   it("listDiscordChannelsByToken은 Bot 토큰으로 길드 채널 목록을 자동 조회한다", async () => {

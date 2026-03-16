@@ -1,5 +1,10 @@
 import type { DelegationOptions } from "./project-resolution.ts";
 import {
+  loadActiveProjectContext,
+  mergeDelegationOptionsWithProject,
+  saveActiveProjectContext,
+} from "./direct-chat-active-project-context.ts";
+import {
   detectProjectKindChoice,
   isCancelReply,
   isProjectProgressInquiry,
@@ -24,6 +29,8 @@ import { createDirectTaskFlow } from "./direct-chat-task-flow.ts";
 import type { AgentRow, DirectChatDeps, PendingProjectBinding } from "./direct-chat-types.ts";
 import { hydrateOfficePackAgentFromSettings } from "./office-pack-agent-hydration.ts";
 
+type DirectChatIntentLabel = "progress_report" | "task_list" | "blocker_summary" | "task_delegation" | "casual_chat";
+
 export function createDirectChatHandlers(deps: DirectChatDeps) {
   const {
     db,
@@ -39,12 +46,51 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     runAgentOneShot,
   } = deps;
 
-  const pendingProjectBindingByAgent = new Map<string, PendingProjectBinding>();
   const replyRuntime = createDirectReplyRuntime(deps);
   const taskFlow = createDirectTaskFlow({
     ...deps,
     sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
   });
+
+  // DB-backed persistence for pending project bindings
+  function getPendingProjectBinding(agentId: string): PendingProjectBinding | null {
+    try {
+      const row = db.prepare("SELECT state, payload_json FROM pending_agent_actions WHERE agent_id = ?").get(agentId) as { state: string, payload_json: string } | undefined;
+      if (!row) return null;
+      const payload = JSON.parse(row.payload_json);
+      return {
+        ...payload,
+        state: row.state,
+      };
+    } catch (err) {
+      console.error(`[direct-chat] failed to get pending binding: ${String(err)}`);
+      return null;
+    }
+  }
+
+  function setPendingProjectBinding(agentId: string, binding: PendingProjectBinding) {
+    try {
+      const { state, ...payload } = binding;
+      db.prepare(`
+        INSERT INTO pending_agent_actions (agent_id, state, payload_json, requested_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(agent_id) DO UPDATE SET
+          state = excluded.state,
+          payload_json = excluded.payload_json,
+          requested_at = excluded.requested_at
+      `).run(agentId, state, JSON.stringify(payload), nowMs());
+    } catch (err) {
+      console.error(`[direct-chat] failed to set pending binding: ${String(err)}`);
+    }
+  }
+
+  function deletePendingProjectBinding(agentId: string) {
+    try {
+      db.prepare("DELETE FROM pending_agent_actions WHERE agent_id = ?").run(agentId);
+    } catch (err) {
+      console.error(`[direct-chat] failed to delete pending binding: ${String(err)}`);
+    }
+  }
 
   function mergePendingOptions(base: DelegationOptions, incoming: DelegationOptions): DelegationOptions {
     return {
@@ -55,12 +101,66 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     };
   }
 
-  function scheduleAgentReply(
+  async function classifyDirectChatIntentWithModel(
+    agent: AgentRow,
+    ceoMessage: string,
+    messageType: string,
+  ): Promise<DirectChatIntentLabel | null> {
+    if (messageType !== "chat") return null;
+    const prompt = [
+      "Classify the CEO message into exactly one label.",
+      "Allowed labels only:",
+      "- progress_report",
+      "- task_list",
+      "- blocker_summary",
+      "- task_delegation",
+      "- casual_chat",
+      "",
+      "Decision rules:",
+      "- progress_report: asking for project/task status, progress, update, completion state, or where things stand.",
+      "- task_list: asking what tasks exist, which tasks are open/available/pending/in review, or what remains.",
+      "- blocker_summary: asking about blockers, at-risk items, issues preventing progress.",
+      "- task_delegation: asking the agent to do work, review something, investigate, write, fix, implement, analyze, or execute a task.",
+      "- casual_chat: greetings, small talk, praise, jokes, opinions, or non-work chat.",
+      "- If the message is asking for existing information (status, tasks, blockers), never classify as task_delegation.",
+      "- If ambiguous, prefer casual_chat.",
+      "",
+      `message_type=${messageType}`,
+      `message=${JSON.stringify(ceoMessage)}`,
+      "",
+      "Return only one label and nothing else.",
+    ].join("\n");
+
+    try {
+      const run = await runAgentOneShot(agent, prompt, {
+        projectPath: ".",
+        rawOutput: true,
+        noTools: true,
+      });
+      const normalized = (run.text || "").trim().toLowerCase();
+      if (
+        normalized === "progress_report" ||
+        normalized === "task_list" ||
+        normalized === "blocker_summary" ||
+        normalized === "task_delegation" ||
+        normalized === "casual_chat"
+      ) {
+        return normalized;
+      }
+      const embedded = normalized.match(/\b(progress_report|task_list|blocker_summary|task_delegation|casual_chat)\b/);
+      return (embedded?.[1] as DirectChatIntentLabel | undefined) ?? null;
+    } catch (err) {
+      console.warn(`[direct-chat] LLM intent classification failed: ${String(err)}`);
+      return null;
+    }
+  }
+
+  async function scheduleAgentReply(
     agentId: string,
     ceoMessage: string,
     messageType: string,
     options: DelegationOptions = {},
-  ): void {
+  ): Promise<void> {
     const agent =
       (db.prepare("SELECT * FROM agents WHERE id = ?").get(agentId) as AgentRow | undefined) ??
       hydrateOfficePackAgentFromSettings(db, agentId, nowMs);
@@ -77,15 +177,15 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     }
 
     const now = nowMs();
-    const pendingBinding = pendingProjectBindingByAgent.get(agent.id);
+    const pendingBinding = getPendingProjectBinding(agent.id);
     if (pendingBinding) {
       if (now - pendingBinding.requestedAt > 60 * 60 * 1000) {
-        pendingProjectBindingByAgent.delete(agent.id);
+        deletePendingProjectBinding(agent.id);
       } else {
         const lang = resolveLang(ceoMessage);
         const relayOptions = mergePendingOptions(pendingBinding.options, options);
         if (isCancelReply(ceoMessage)) {
-          pendingProjectBindingByAgent.delete(agent.id);
+          deletePendingProjectBinding(agent.id);
           const cancelMsg = pickL(
             l(
               ["알겠습니다. 프로젝트 지정 대기는 취소했습니다."],
@@ -112,7 +212,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
               RECENT_EXISTING_PROJECT_LIMIT,
             );
             const recentLines = formatExistingProjectCandidateLines(normalizeTextField, recentCandidates, lang);
-            pendingProjectBindingByAgent.set(agent.id, {
+            setPendingProjectBinding(agent.id, {
               ...binding,
               state: "ask_existing",
               requestedAt: nowMs(),
@@ -155,7 +255,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           };
 
           const promptNewProjectName = (binding: PendingProjectBinding): void => {
-            pendingProjectBindingByAgent.set(agent.id, {
+            setPendingProjectBinding(agent.id, {
               ...binding,
               state: "ask_new_name",
               requestedAt: nowMs(),
@@ -212,7 +312,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           const snapshotRequestedAt = pendingBinding.requestedAt;
           void (async () => {
             const inferred = await inferProjectKindWithModel({ runAgentOneShot }, agent, lang, ceoMessage);
-            const current = pendingProjectBindingByAgent.get(agent.id);
+            const current = getPendingProjectBinding(agent.id);
             if (!current || current.state !== "ask_kind") return;
             if (current.requestedAt !== snapshotRequestedAt) return;
 
@@ -261,7 +361,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
                   },
                   RECENT_EXISTING_PROJECT_LIMIT,
                 );
-            pendingProjectBindingByAgent.set(agent.id, {
+            setPendingProjectBinding(agent.id, {
               ...pendingBinding,
               requestedAt: nowMs(),
               existingCandidates: refreshedCandidates,
@@ -304,11 +404,21 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
             return;
           }
 
-          pendingProjectBindingByAgent.delete(agent.id);
+          deletePendingProjectBinding(agent.id);
           const mergedOptions: DelegationOptions = {
             ...relayOptions,
             ...resolvedBinding,
           };
+          saveActiveProjectContext(
+            db as any,
+            mergedOptions,
+            {
+              projectId: mergedOptions.projectId ?? null,
+              projectPath: mergedOptions.projectPath ?? null,
+              projectContext: mergedOptions.projectContext ?? null,
+            },
+            nowMs,
+          );
           taskFlow.runTaskFlowWithResolvedProject(agent, pendingBinding.taskMessage, mergedOptions, lang);
           return;
         }
@@ -336,7 +446,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
             return;
           }
 
-          pendingProjectBindingByAgent.set(agent.id, {
+          setPendingProjectBinding(agent.id, {
             ...pendingBinding,
             state: "ask_new_path",
             requestedAt: now,
@@ -400,7 +510,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
               l(
                 ["프로젝트 생성에 실패했습니다. 신규 프로젝트 절대경로를 다시 보내주세요."],
                 ["Failed to create the project. Please send the new project's absolute path again."],
-                ["プロジェクト作成に失敗しました。新規プロジェクトの絶対パスを再送してください。"],
+                ["プロジェクト作成에 실패했습니다. 신규 프로젝트 절대경로를 다시 보내주세요."],
                 ["创建项目失败。请重新发送新项目绝对路径。"],
               ),
               lang,
@@ -416,13 +526,23 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
             return;
           }
 
-          pendingProjectBindingByAgent.delete(agent.id);
+          deletePendingProjectBinding(agent.id);
           const mergedOptions: DelegationOptions = {
             ...relayOptions,
             projectId: binding.projectId,
             projectPath: binding.projectPath,
             projectContext: binding.projectContext,
           };
+          saveActiveProjectContext(
+            db as any,
+            mergedOptions,
+            {
+              projectId: binding.projectId,
+              projectPath: binding.projectPath,
+              projectContext: binding.projectContext,
+            },
+            nowMs,
+          );
           taskFlow.runTaskFlowWithResolvedProject(agent, pendingBinding.taskMessage, mergedOptions, lang);
           return;
         }
@@ -430,7 +550,110 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     }
 
     let taskMessage = ceoMessage;
+    const explicitBinding = resolveProjectBindingFromText(
+      {
+        db,
+        detectProjectPath,
+        normalizeTextField,
+      },
+      ceoMessage,
+    );
+    let resolvedOptions = options;
+    const resolvedOptionProject = resolveProjectFromOptions(options);
+    const optionBinding = resolvedOptionProject.id || resolvedOptionProject.projectPath
+      ? {
+          projectId: normalizeTextField(options.projectId) ?? resolvedOptionProject.id,
+          projectPath: normalizeTextField(options.projectPath) ?? resolvedOptionProject.projectPath,
+          projectContext: normalizeTextField(options.projectContext) ?? resolvedOptionProject.coreGoal,
+        }
+      : null;
+    if (explicitBinding) {
+      resolvedOptions = {
+        ...options,
+        projectId: explicitBinding.projectId ?? options.projectId,
+        projectPath: explicitBinding.projectPath ?? options.projectPath,
+        projectContext: explicitBinding.projectContext ?? options.projectContext,
+      };
+      saveActiveProjectContext(
+        db as any,
+        resolvedOptions,
+        {
+          projectId: resolvedOptions.projectId ?? null,
+          projectPath: resolvedOptions.projectPath ?? null,
+          projectContext: resolvedOptions.projectContext ?? null,
+        },
+        nowMs,
+      );
+      deletePendingProjectBinding(agent.id);
+    } else if (optionBinding) {
+      resolvedOptions = mergeDelegationOptionsWithProject(options, optionBinding);
+      saveActiveProjectContext(
+        db as any,
+        resolvedOptions,
+        optionBinding,
+        nowMs,
+      );
+      deletePendingProjectBinding(agent.id);
+    } else {
+      resolvedOptions = mergeDelegationOptionsWithProject(options, loadActiveProjectContext(db as any, options));
+    }
+
+    if (isProjectProgressInquiry(ceoMessage, messageType)) {
+      sendProjectProgressReply(
+        {
+          db,
+          l,
+          pickL,
+          resolveLang,
+          resolveProjectFromOptions,
+          detectProjectPath,
+          normalizeTextField,
+          sendAgentMessage,
+          sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
+          composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
+          relayReplyToMessenger: replyRuntime.relayReplyToMessenger,
+        },
+        agent,
+        ceoMessage,
+        resolvedOptions,
+        "progress_summary",
+      );
+      return;
+    }
+
     let useTaskFlow = shouldTreatDirectChatAsTask(ceoMessage, messageType);
+    if (!useTaskFlow) {
+      const modelIntent = await classifyDirectChatIntentWithModel(agent, ceoMessage, messageType);
+      if (modelIntent === "progress_report" || modelIntent === "task_list" || modelIntent === "blocker_summary") {
+        sendProjectProgressReply(
+          {
+            db,
+            l,
+            pickL,
+            resolveLang,
+            resolveProjectFromOptions,
+            detectProjectPath,
+            normalizeTextField,
+            sendAgentMessage,
+            sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
+            composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
+            relayReplyToMessenger: replyRuntime.relayReplyToMessenger,
+          },
+          agent,
+          ceoMessage,
+          resolvedOptions,
+          modelIntent === "task_list"
+            ? "task_list"
+            : modelIntent === "blocker_summary"
+              ? "blocker_summary"
+              : "progress_summary",
+        );
+        return;
+      }
+      if (modelIntent === "task_delegation") {
+        useTaskFlow = true;
+      }
+    }
     if (!useTaskFlow) {
       const recentRows = db
         .prepare(
@@ -497,7 +720,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
             resolveProjectFromOptions,
           },
           taskMessage,
-          options,
+          resolvedOptions,
         )
       ) {
         // Fallback: try to load the most recent project automatically
@@ -506,7 +729,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           const fallbackProject = recentProjects[0];
           console.log(`[scheduleAgentReply] No project detected, falling back to most recent: ${fallbackProject.name} (${fallbackProject.id})`);
           const mergedOptions: DelegationOptions = {
-            ...options,
+            ...resolvedOptions,
             projectId: fallbackProject.id,
             projectPath: fallbackProject.projectPath,
             projectContext: fallbackProject.projectContext,
@@ -515,13 +738,13 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           return;
         }
 
-        pendingProjectBindingByAgent.set(agent.id, {
+        setPendingProjectBinding(agent.id, {
           taskMessage,
           options: {
-            ...options,
-            messengerChannel: options.messengerChannel,
-            messengerTargetId: options.messengerTargetId,
-            messengerSessionKey: options.messengerSessionKey,
+            ...resolvedOptions,
+            messengerChannel: resolvedOptions.messengerChannel,
+            messengerTargetId: resolvedOptions.messengerTargetId,
+            messengerSessionKey: resolvedOptions.messengerSessionKey,
           },
           state: "ask_kind",
           requestedAt: now,
@@ -544,38 +767,16 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           lang: resolveLang(ceoMessage),
           scenario: "Before task execution, ask project kind with two options: existing or new.",
           fallback: askProject,
-          options,
+          options: resolvedOptions,
           strictFallback: true,
         });
         return;
       }
-      taskFlow.runTaskFlowWithResolvedProject(agent, taskMessage, options, resolveLang(ceoMessage));
+      taskFlow.runTaskFlowWithResolvedProject(agent, taskMessage, resolvedOptions, resolveLang(ceoMessage));
       return;
     }
 
-    if (isProjectProgressInquiry(ceoMessage, messageType)) {
-      sendProjectProgressReply(
-        {
-          db,
-          l,
-          pickL,
-          resolveLang,
-          resolveProjectFromOptions,
-          detectProjectPath,
-          normalizeTextField,
-          sendAgentMessage,
-          sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
-          composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
-          relayReplyToMessenger: replyRuntime.relayReplyToMessenger,
-        },
-        agent,
-        ceoMessage,
-        options,
-      );
-      return;
-    }
-
-    replyRuntime.runDirectReplyExecution(agent, ceoMessage, messageType, options);
+    replyRuntime.runDirectReplyExecution(agent, ceoMessage, messageType, resolvedOptions);
   }
 
   function resetDirectChatState(agentId: string): { clearedPendingProjectBinding: boolean } {
@@ -583,8 +784,9 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     if (!normalized) {
       return { clearedPendingProjectBinding: false };
     }
-    const clearedPendingProjectBinding = pendingProjectBindingByAgent.delete(normalized);
-    return { clearedPendingProjectBinding };
+    const hasBinding = getPendingProjectBinding(normalized) !== null;
+    deletePendingProjectBinding(normalized);
+    return { clearedPendingProjectBinding: hasBinding };
   }
 
   return {

@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   result TEXT,
   started_at INTEGER,
   completed_at INTEGER,
+  labels TEXT,
   created_at INTEGER DEFAULT (unixepoch()*1000),
   updated_at INTEGER DEFAULT (unixepoch()*1000)
 );
@@ -369,6 +370,37 @@ CREATE TABLE IF NOT EXISTS agent_learning_patterns (
   context_json TEXT
 );
 
+CREATE TABLE IF NOT EXISTS pending_agent_actions (
+  agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
+  state TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  requested_at INTEGER DEFAULT (unixepoch()*1000)
+);
+
+CREATE TABLE IF NOT EXISTS discord_speech_throttle (
+  agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
+  last_sent_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS discord_reply_threads (
+  thread_key TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL,
+  root_message_id TEXT,
+  thread_id TEXT NOT NULL,
+  updated_at INTEGER DEFAULT (unixepoch()*1000)
+);
+
+CREATE TABLE IF NOT EXISTS messenger_active_project_context (
+  context_key TEXT PRIMARY KEY,
+  channel TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  session_key TEXT,
+  project_id TEXT,
+  project_path TEXT,
+  project_context TEXT,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_subtasks_task ON subtasks(task_id);
 CREATE INDEX IF NOT EXISTS idx_task_report_archives_root ON task_report_archives(root_task_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_project_review_decision_states_updated
@@ -401,6 +433,9 @@ CREATE INDEX IF NOT EXISTS idx_agent_skills_repo ON agent_skills(skill_repo, ski
 CREATE INDEX IF NOT EXISTS idx_agent_memories_agent ON agent_memories(agent_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_agent_memories_type ON agent_memories(memory_type, relevance_score DESC);
 CREATE INDEX IF NOT EXISTS idx_agent_learning_patterns ON agent_learning_patterns(agent_id, pattern_type);
+CREATE INDEX IF NOT EXISTS idx_discord_speech_throttle_last_sent ON discord_speech_throttle(last_sent_at DESC);
+CREATE INDEX IF NOT EXISTS idx_discord_reply_threads_updated ON discord_reply_threads(updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_messenger_active_project_context_updated ON messenger_active_project_context(updated_at DESC);
 
 CREATE TABLE IF NOT EXISTS api_providers (
   id TEXT PRIMARY KEY,

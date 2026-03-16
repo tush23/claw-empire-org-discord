@@ -11,6 +11,7 @@ import {
   isNativeMessengerChannel,
   type MessengerChannel,
 } from "../messenger/channels.ts";
+import { parseMessageForEmbed, buildRichEmbed, buildPaginatedRichEmbeds } from "../modules/services/discord-embed-utils.ts";
 
 const WAKE_DEBOUNCE_DEFAULT_MS = 12_000;
 const SETTINGS_CACHE_TTL_MS = 3_000;
@@ -52,6 +53,18 @@ type MessengerSession = {
   agentId?: string;
 };
 
+type DiscordTargetKind = "channel" | "thread";
+
+type DiscordTarget = {
+  id: string;
+  kind: DiscordTargetKind;
+};
+
+type PersistedDiscordReplyThreadRow = {
+  thread_id?: unknown;
+  root_message_id?: unknown;
+};
+
 type MessengerChannelConfig = {
   token: string;
   sessions: MessengerSession[];
@@ -88,6 +101,31 @@ function normalizeDiscordToken(value: unknown): string {
     return token.replace(/^bot\s+/i, "").trim();
   }
   return token;
+}
+
+function parseDiscordTarget(value: unknown): DiscordTarget {
+  const raw = normalizeText(value);
+  if (!raw) {
+    throw new Error("discord target missing");
+  }
+  const lower = raw.toLowerCase();
+  if (lower.startsWith("thread:")) {
+    const id = raw.slice("thread:".length).trim();
+    if (!id) throw new Error("discord thread target missing");
+    return { id, kind: "thread" };
+  }
+  let target = raw;
+  const prefixes = ["discord:", "channel:", "chat:"];
+  for (const prefix of prefixes) {
+    if (lower.startsWith(prefix)) {
+      target = raw.slice(prefix.length).trim();
+      break;
+    }
+  }
+  if (!target) {
+    throw new Error("discord channel target missing");
+  }
+  return { id: target, kind: "channel" };
 }
 
 function isDiscordTextChannelType(value: unknown): value is number {
@@ -213,6 +251,67 @@ function loadMessengerConfig(): MessengerRuntimeConfig {
 
   cachedMessengerConfig = { loadedAt: now, value: merged };
   return merged;
+}
+
+function withRuntimeDb<T>(action: (db: DatabaseSync) => T): T {
+  const dbPath = process.env.DB_PATH ?? DEFAULT_DB_PATH;
+  const db = new DatabaseSync(dbPath);
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS discord_reply_threads (
+        thread_key TEXT PRIMARY KEY,
+        channel_id TEXT NOT NULL,
+        root_message_id TEXT,
+        thread_id TEXT NOT NULL,
+        updated_at INTEGER DEFAULT (unixepoch()*1000)
+      );
+    `);
+    return action(db);
+  } finally {
+    db.close();
+  }
+}
+
+function loadDiscordReplyThread(threadKey: string): { threadId: string; rootMessageId?: string } | null {
+  const normalizedKey = normalizeText(threadKey);
+  if (!normalizedKey) return null;
+  return withRuntimeDb((db) => {
+    const row = db
+      .prepare("SELECT thread_id, root_message_id FROM discord_reply_threads WHERE thread_key = ? LIMIT 1")
+      .get(normalizedKey) as PersistedDiscordReplyThreadRow | undefined;
+    const threadId = normalizeText(row?.thread_id);
+    if (!threadId) return null;
+    return {
+      threadId,
+      rootMessageId: normalizeText(row?.root_message_id) || undefined,
+    };
+  });
+}
+
+function saveDiscordReplyThread(params: {
+  threadKey: string;
+  channelId: string;
+  rootMessageId?: string;
+  threadId: string;
+}): void {
+  const threadKey = normalizeText(params.threadKey);
+  const channelId = normalizeText(params.channelId);
+  const threadId = normalizeText(params.threadId);
+  if (!threadKey || !channelId || !threadId) return;
+  const rootMessageId = normalizeText(params.rootMessageId) || null;
+  withRuntimeDb((db) => {
+    db.prepare(
+      `
+        INSERT INTO discord_reply_threads (thread_key, channel_id, root_message_id, thread_id, updated_at)
+        VALUES (?, ?, ?, ?, unixepoch()*1000)
+        ON CONFLICT(thread_key) DO UPDATE SET
+          channel_id = excluded.channel_id,
+          root_message_id = COALESCE(excluded.root_message_id, discord_reply_threads.root_message_id),
+          thread_id = excluded.thread_id,
+          updated_at = excluded.updated_at
+      `,
+    ).run(threadKey, channelId, rootMessageId, threadId);
+  });
 }
 
 function shouldSendWake(key: string, debounceMs: number): boolean {
@@ -421,128 +520,144 @@ async function sendTelegramTyping(token: string, chatId: string): Promise<void> 
   }
 }
 
+export async function fetchWithDiscordRetry(url: string, init: RequestInit, maxRetries = 3): Promise<Response> {
+  let attempt = 0;
+  while (attempt < maxRetries) {
+    const r = await fetch(url, init);
+    if (r.status === 429) {
+      const payload = (await r.json().catch(() => null)) as { retry_after?: number } | null;
+      if (payload?.retry_after) {
+        const delayMs = Math.ceil(payload.retry_after * 1000) + 100;
+        console.warn(`[discord-send] Rate limited (429), retrying after ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        attempt++;
+        continue;
+      }
+    }
+    return r;
+  }
+  return fetch(url, init); // final attempt
+}
+
 async function sendDiscordMessage(
   token: string,
-  channelId: string,
+  targetRaw: string,
   text: string,
-  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+  meta?: {
+    sender_name?: string;
+    sender_avatar?: string;
+    agent_status?: string;
+    task_title?: string;
+    discord_thread_key?: string;
+    prefer_threaded_overflow?: boolean;
+  },
 ): Promise<void> {
-  let processedText = text;
-  const fields: Array<{ name: string; value: string; inline: boolean }> = [];
-  let priorityColor = 0x0ea5e9; // Default Empire Cyan
+  const target = parseDiscordTarget(targetRaw);
+  const { description, thinkingText, fields, priorityColor } = parseMessageForEmbed(text);
+  const embeds = buildPaginatedRichEmbeds({
+    description,
+    thinkingText,
+    fields,
+    color: priorityColor || 0x0ea5e9,
+    meta,
+  });
 
-  // 1. Handle thinking/reasoning blocks first
-  let thinkingText = "";
-  const thinkingMatch = processedText.match(/\[(?:reasoning|thinking)\]([\s\S]*?)(\n\n|$)/i);
-  if (thinkingMatch) {
-    thinkingText = thinkingMatch[1].trim();
-    processedText = processedText.replace(thinkingMatch[0], "").trim();
-  }
-
-  // 2. Define delegation keys to look for
-  const keys = [
-    "TASK DELEGATION",
-    "FROM",
-    "TO",
-    "PRIORITY",
-    "DEADLINE",
-    "OBJECTIVE",
-    "TASK",
-    "CRITERIA",
-    "REQUIREMENTS",
-  ];
-  
-  // 3. Extract structured keys globally
-  for (const key of keys) {
-    // Regex matches "KEY: value" and stops at the next KEY: or newline
-    const keyRegex = new RegExp(`\\b${key}:\\s*([^\\n]+?)(?=\\s+\\b(?:${keys.join("|")}):|\\n|$)`, "gi");
-    let match;
-    while ((match = keyRegex.exec(processedText)) !== null) {
-      const val = match[1].trim();
-      if (val) {
-        fields.push({
-          name: key.charAt(0).toUpperCase() + key.slice(1).toLowerCase(),
-          value: val,
-          inline: true,
-        });
-        if (key === "PRIORITY") {
-          if (val.includes("P0") || val.toLowerCase().includes("urgent") || val.toLowerCase().includes("critical")) {
-            priorityColor = 0xed4245; // Discord Red
-          } else if (val.includes("P1") || val.toLowerCase().includes("high")) {
-            priorityColor = 0xfaa61a; // Discord Orange
-          }
-        }
-        // Remove the matched block to clean up the description
-        processedText = processedText.replace(match[0], "");
-      }
+  async function postDiscordEmbeds(channelId: string, pageEmbeds: any[]): Promise<{ messageId?: string }> {
+    const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bot ${token}`,
+      },
+      body: JSON.stringify({ embeds: pageEmbeds }),
+    });
+    const detail = await r.text().catch(() => "");
+    if (!r.ok) {
+      throw new Error(`discord send failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    }
+    if (!detail.trim()) return {};
+    try {
+      const payload = JSON.parse(detail) as { id?: unknown };
+      return { messageId: normalizeText(payload.id) || undefined };
+    } catch {
+      return {};
     }
   }
 
-  // 4. Handle options like [1] Text
-  const optionRegex = /[\(\[](\d+)[\)\]]\.?\s+([^\n\[\(\)]+)/g;
-  let optMatch;
-  while ((optMatch = optionRegex.exec(processedText)) !== null) {
-    fields.push({
-      name: `Option ${optMatch[1]}`,
-      value: optMatch[2].trim(),
-      inline: true,
-    });
-  }
-  processedText = processedText.replace(optionRegex, "");
-
-  // 5. Final cleanup and tagging
-  // Bold anything that looks like an Agent name
-  processedText = processedText.replace(/([A-Z][a-z]+ Agent|Marketing Lead|Content Agent|Growth team|CEO Agent)/g, "**@$1**");
-
-  const description = processedText.trim();
-  const embeds: any[] = [];
-
-  if (thinkingText) {
-    embeds.push({
-      description: `*${thinkingText}*`,
-      color: 0x4f545c, // Muted grey for thinking
-      footer: { text: "Thinking Process" },
-    });
-  }
-
-  const mainEmbed: any = {
-    description: description || (fields.length > 0 ? null : "—"),
-    fields: fields.length > 0 ? fields : undefined,
-    color: priorityColor,
-    timestamp: new Date().toISOString(),
-  };
-
-  if (meta?.sender_name) {
-    mainEmbed.author = {
-      name: meta.sender_name,
-    };
-    let footerText = `Claw Empire • ${meta.sender_name}`;
-    if (meta.agent_status) footerText += ` (${meta.agent_status})`;
-    if (meta.task_title) footerText += ` • ${meta.task_title}`;
-    mainEmbed.footer = { text: footerText };
-  } else {
-    mainEmbed.footer = { text: "Claw Empire • AI Agent Response" };
-  }
-
-  embeds.push(mainEmbed);
-
-  const r = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bot ${token}`,
-    },
-    body: JSON.stringify({ embeds }),
-  });
-
-  if (!r.ok) {
+  async function createDiscordThread(channelId: string, messageId: string, nameSeed: string): Promise<string> {
+    const threadName = nameSeed.trim().slice(0, 90) || "Claw Empire Reply";
+    const r = await fetchWithDiscordRetry(
+      `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(messageId)}/threads`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bot ${token}`,
+        },
+        body: JSON.stringify({
+          name: threadName,
+          auto_archive_duration: 1440,
+        }),
+      },
+    );
     const detail = await r.text().catch(() => "");
-    throw new Error(`discord send failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    if (!r.ok) {
+      throw new Error(`discord thread create failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    }
+    try {
+      const payload = JSON.parse(detail) as { id?: unknown };
+      const threadId = normalizeText(payload.id);
+      if (!threadId) throw new Error("discord thread id missing");
+      return threadId;
+    } catch (err) {
+      throw new Error(`discord thread parse failed: ${String(err)}`);
+    }
+  }
+
+  const threadKey = normalizeText(meta?.discord_thread_key);
+  const preferThreadedOverflow = meta?.prefer_threaded_overflow !== false;
+  const existingThread = target.kind === "channel" && threadKey ? loadDiscordReplyThread(threadKey) : null;
+
+  if (target.kind === "thread" || existingThread?.threadId) {
+    const threadId = target.kind === "thread" ? target.id : existingThread!.threadId;
+    for (const embed of embeds) {
+      await postDiscordEmbeds(threadId, [embed]);
+    }
+    return;
+  }
+
+  if (embeds.length <= 1 || !preferThreadedOverflow || target.kind !== "channel") {
+    await postDiscordEmbeds(target.id, embeds);
+    return;
+  }
+
+  const first = embeds[0];
+  const firstPost = await postDiscordEmbeds(target.id, [first]);
+  const rootMessageId = normalizeText(firstPost.messageId);
+  if (!rootMessageId) {
+    for (const embed of embeds.slice(1)) {
+      await postDiscordEmbeds(target.id, [embed]);
+    }
+    return;
+  }
+
+  const threadId = await createDiscordThread(target.id, rootMessageId, meta?.task_title || meta?.sender_name || "Claw Empire Reply");
+  if (threadKey) {
+    saveDiscordReplyThread({
+      threadKey,
+      channelId: target.id,
+      rootMessageId,
+      threadId,
+    });
+  }
+  for (const embed of embeds.slice(1)) {
+    await postDiscordEmbeds(threadId, [embed]);
   }
 }
 
-async function sendDiscordTyping(token: string, channelId: string): Promise<void> {
-  const r = await fetch(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/typing`, {
+async function sendDiscordTyping(token: string, targetRaw: string): Promise<void> {
+  const target = parseDiscordTarget(targetRaw);
+  const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(target.id)}/typing`, {
     method: "POST",
     headers: {
       authorization: `Bot ${token}`,
@@ -706,7 +821,14 @@ async function sendByChannel(
   token: string,
   targetId: string,
   text: string,
-  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+  meta?: {
+    sender_name?: string;
+    sender_avatar?: string;
+    agent_status?: string;
+    task_title?: string;
+    discord_thread_key?: string;
+    prefer_threaded_overflow?: boolean;
+  },
 ): Promise<void> {
   if (!isNativeMessengerChannel(channel)) {
     throw new Error(`channel transport not implemented: ${channel}`);
@@ -779,6 +901,14 @@ async function sendTypingByChannel(channel: MessengerChannel, token: string, tar
 }
 
 function normalizeComparableTarget(channel: MessengerChannel, targetId: string): string {
+  if (channel === "discord") {
+    try {
+      const parsed = parseDiscordTarget(targetId);
+      return `${parsed.kind}:${parsed.id}`;
+    } catch {
+      return "";
+    }
+  }
   return removeChannelPrefix(channel, normalizeText(targetId));
 }
 
@@ -923,6 +1053,8 @@ export async function sendMessengerMessage(params: {
   sender_avatar?: string;
   agent_status?: string;
   task_title?: string;
+  discord_thread_key?: string;
+  prefer_threaded_overflow?: boolean;
 }): Promise<void> {
   const text = normalizeText(params.text);
   if (!text) {
@@ -941,6 +1073,8 @@ export async function sendMessengerMessage(params: {
     sender_avatar: params.sender_avatar,
     agent_status: params.agent_status,
     task_title: params.task_title,
+    discord_thread_key: params.discord_thread_key,
+    prefer_threaded_overflow: params.prefer_threaded_overflow,
   });
 }
 
@@ -994,7 +1128,14 @@ export async function sendMessengerSessionTyping(sessionKey: string): Promise<vo
 export async function sendMessengerSessionMessage(
   sessionKey: string,
   text: string,
-  meta?: { sender_name?: string; sender_avatar?: string; agent_status?: string; task_title?: string },
+  meta?: {
+    sender_name?: string;
+    sender_avatar?: string;
+    agent_status?: string;
+    task_title?: string;
+    discord_thread_key?: string;
+    prefer_threaded_overflow?: boolean;
+  },
 ): Promise<void> {
   const normalizedKey = normalizeText(sessionKey);
   if (!normalizedKey) {
@@ -1012,10 +1153,17 @@ export async function sendMessengerSessionMessage(
   }
 
   const token = normalizeText(resolved.session.token) || config[resolved.channel].token;
-  await sendByChannel(resolved.channel, token, resolved.session.targetId, payload, meta);
+  await sendByChannel(resolved.channel, token, resolved.session.targetId, payload, {
+    ...meta,
+    discord_thread_key:
+      meta?.discord_thread_key ?? (resolved.channel === "discord" ? `session:${normalizedKey}` : undefined),
+  });
 }
 
-async function sendMessengerWake(text: string, meta?: { task_title?: string; agent_status?: string }): Promise<void> {
+async function sendMessengerWake(
+  text: string,
+  meta?: { task_title?: string; agent_status?: string; color?: number },
+): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) {
     return;
@@ -1040,7 +1188,33 @@ async function sendMessengerWake(text: string, meta?: { task_title?: string; age
 
   const results = await Promise.allSettled(
     targets.map(async (target) => {
-      await sendByChannel(target.channel, target.token, target.targetId, trimmed, meta);
+      if (target.channel === "discord") {
+        const statusFields = [
+          meta?.agent_status ? { name: "Status", value: meta.agent_status, inline: true } : null,
+          meta?.task_title ? { name: "Task", value: meta.task_title, inline: true } : null,
+        ].filter((field): field is { name: string; value: string; inline: boolean } => Boolean(field));
+        const embeds = buildRichEmbed({
+          description: trimmed,
+          fields: statusFields,
+          color: meta?.color ?? 0x5865f2,
+          meta,
+          footerPrefix: statusFields.length > 0 ? "Task Update" : "System Notification",
+        });
+        const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(target.targetId)}/messages`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bot ${target.token}`,
+          },
+          body: JSON.stringify({ embeds }),
+        });
+        if (!r.ok) {
+          const detail = await r.text().catch(() => "");
+          throw new Error(`discord wake failed (${r.status})${detail ? `: ${detail}` : ""}`);
+        }
+      } else {
+        await sendByChannel(target.channel, target.token, target.targetId, trimmed, meta);
+      }
     }),
   );
 
@@ -1063,7 +1237,7 @@ function queueWake(params: {
   key: string;
   text: string;
   debounceMs?: number;
-  meta?: { task_title?: string; agent_status?: string };
+  meta?: { task_title?: string; agent_status?: string; color?: number };
 }) {
   const debounceMs = params.debounceMs ?? WAKE_DEBOUNCE_DEFAULT_MS;
   if (!shouldSendWake(params.key, debounceMs)) {
@@ -1116,6 +1290,14 @@ function resolveStatusLabel(status: string, lang: GatewayLang): string {
 
 export function notifyTaskStatus(taskId: string, title: string, status: string, lang?: string): void {
   const resolvedLang = normalizeGatewayLang(lang, title);
+  const statusColor =
+    status === "done"
+      ? 0x57f287
+      : status === "review"
+        ? 0xfee75c
+        : status === "in_progress"
+          ? 0x5865f2
+          : 0x99aab5;
   const emoji =
     status === "in_progress"
       ? "\u{1F680}"
@@ -1132,6 +1314,7 @@ export function notifyTaskStatus(taskId: string, title: string, status: string, 
     meta: {
       task_title: title,
       agent_status: label,
+      color: statusColor,
     },
   });
 }

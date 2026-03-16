@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Lang } from "../../../types/lang.ts";
 import { resolveWorkflowPackKeyForTask } from "../../workflow/packs/task-pack-resolver.ts";
 import { isWorkflowPackKey } from "../../workflow/packs/definitions.ts";
+import { saveActiveProjectContext } from "./direct-chat-active-project-context.ts";
+import { evaluateDirectChatMeetingPolicy } from "./direct-chat-meeting-policy.ts";
 import type { DelegationOptions } from "./project-resolution.ts";
 import type { AgentRow, DirectChatDeps } from "./direct-chat-types.ts";
 
@@ -122,6 +124,16 @@ export function createDirectTaskFlow(deps: TaskFlowDeps) {
         .prepare("UPDATE projects SET last_used_at = ?, updated_at = ? WHERE id = ?")
         .run(t, t, selectedProject.id);
     }
+    saveActiveProjectContext(
+      deps.db as any,
+      options,
+      {
+        projectId: selectedProject.id,
+        projectPath: selectedProject.projectPath,
+        projectContext: projectContextHint,
+      },
+      deps.nowMs,
+    );
 
     deps.db.prepare("UPDATE agents SET current_task_id = ? WHERE id = ?").run(taskId, agent.id);
     deps.appendTaskLog(taskId, "system", `Direct CEO assignment to ${agent.name}: ${ceoMessage}`);
@@ -170,6 +182,17 @@ export function createDirectTaskFlow(deps: TaskFlowDeps) {
     taskOptions: DelegationOptions,
     lang: Lang,
   ): void {
+    const selectedProject = deps.resolveProjectFromOptions(taskOptions);
+    saveActiveProjectContext(
+      deps.db as any,
+      taskOptions,
+      {
+        projectId: selectedProject.id,
+        projectPath: selectedProject.projectPath,
+        projectContext: taskOptions.projectContext ?? selectedProject.coreGoal,
+      },
+      deps.nowMs,
+    );
     if (agent.role === "team_leader" && agent.department_id) {
       const taskAck = deps.pickL(
         deps.l(
@@ -187,7 +210,8 @@ export function createDirectTaskFlow(deps: TaskFlowDeps) {
         fallback: taskAck,
         options: taskOptions,
       });
-      deps.handleTaskDelegation(agent, taskMessage, "", taskOptions);
+      const meetingPolicy = evaluateDirectChatMeetingPolicy();
+      deps.handleTaskDelegation(agent, taskMessage, "", { ...taskOptions, ...meetingPolicy });
       return;
     }
     createDirectAgentTaskAndRun(agent, taskMessage, taskOptions);

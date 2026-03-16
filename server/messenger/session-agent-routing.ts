@@ -91,6 +91,9 @@ function normalizeSource(value: unknown): ParsedSource | null {
 function stripKnownPrefix(channel: MessengerChannel, value: string): string {
   const lower = value.toLowerCase();
   const prefixes = new Set<string>([`${channel}:`, "channel:", "chat:"]);
+  if (channel === "discord") {
+    prefixes.add("thread:");
+  }
   if (channel === "googlechat") {
     prefixes.add("googlechat:");
     prefixes.add("google_chat:");
@@ -186,7 +189,16 @@ export function resolveSessionTargetRouteFromSettings(params: {
 
     const targetId = normalizeTargetId(channel, session.targetId);
     if (!targetId) continue;
-    if (!candidates.has(targetId)) continue;
+
+    const chatText = normalizeText(chat).toLowerCase();
+    const sessionNameLower = (normalizeText(session.name) || "").toLowerCase();
+    
+    // Exact targetId match OR fuzzy name match (author name matches session name)
+    const isTargetMatch = candidates.has(targetId);
+    const isNameMatch = sessionNameLower && (chatText.includes(sessionNameLower) || sessionNameLower.includes(chatText));
+
+    if (!isTargetMatch && !isNameMatch) continue;
+
     if (parsedSource.tokenKey) {
       const sessionToken = decryptMessengerTokenForRuntime(channel, session.token);
       const effectiveToken = sessionToken || channelToken;

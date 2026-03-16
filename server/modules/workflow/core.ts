@@ -19,6 +19,7 @@ import { createProjectContextTools } from "./core/project-context-tools.ts";
 import { createCliTools } from "./core/cli-tools.ts";
 import { createConversationContextTools } from "./core/conversation-context-tools.ts";
 import { createMeetingPromptTools } from "./core/meeting-prompt-tools.ts";
+import { createPromptEnrichmentService } from "./core/prompt-enrichment-tools.ts";
 import { createOneShotRunner } from "./core/one-shot-runner.ts";
 import { createReplyCoreTools } from "./core/reply-core-tools.ts";
 import { createWorktreeLifecycleTools, type WorktreeInfo } from "./core/worktree/lifecycle.ts";
@@ -284,17 +285,22 @@ export function initializeWorkflowPartA(ctx: RuntimeContext): WorkflowCoreExport
       summarizeForMeetingBubble,
     });
 
+  const { getEnrichedContext } = createPromptEnrichmentService({
+    db,
+    getRecentConversationContext,
+  });
+
   const { buildMeetingPrompt, buildDirectReplyPrompt, buildCliFailureMessage } = createMeetingPromptTools({
     getDeptName,
     getDeptRoleConstraint,
     getRoleLabel,
-    getRecentConversationContext,
     getAgentDisplayName,
     formatMeetingTranscript,
     compactTaskDescriptionForMeeting,
     normalizeMeetingLang,
     localeInstruction,
     resolveLang,
+    getEnrichedContext,
   });
 
   const { runAgentOneShot } = createOneShotRunner({
@@ -342,6 +348,7 @@ export function initializeWorkflowPartA(ctx: RuntimeContext): WorkflowCoreExport
     hasStructuredJsonLines,
     getRecentConversationContext,
     getTaskContinuationContext,
+    getEnrichedContext,
     sleepMs,
     randomDelay,
     getAgentDisplayName,

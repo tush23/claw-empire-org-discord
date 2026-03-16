@@ -244,7 +244,7 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       status, priority, task_type, workflow_pack_key, workflow_meta_json, output_format,
       project_path, base_branch, labels, estimated_hours, story_points, parent_task_id, deadline, created_at, updated_at
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
     ).run(
       id,

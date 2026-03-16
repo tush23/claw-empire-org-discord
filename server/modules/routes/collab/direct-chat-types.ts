@@ -66,6 +66,12 @@ export type DirectChatDeps = {
   chooseSafeReply: (run: DirectReplyPayload, lang: Lang, context: "direct", agent: AgentRow) => string;
   buildCliFailureMessage: (agent: AgentRow, lang: Lang, reason: string) => string;
   buildDirectReplyPrompt: (agent: AgentRow, ceoMessage: string, messageType: string) => DirectReplyBuild;
+  getEnrichedContext: (params: {
+    agentId: string;
+    query?: string;
+    memoryLimit?: number;
+    convLimit?: number;
+  }) => string;
   runAgentOneShot: (
     agent: AgentRow,
     prompt: string,

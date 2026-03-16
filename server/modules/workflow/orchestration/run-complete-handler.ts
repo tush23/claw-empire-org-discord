@@ -56,6 +56,96 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
     hasVisibleDiffSummary,
   } = deps;
 
+  function buildStructuredCompletionReport(params: {
+    title: string;
+    lang: string;
+    resultBody: string;
+    diffSummary: string;
+    branchName?: string | null;
+    subtaskProgress: string;
+  }): string {
+    const statusLabel = pickL(
+      l(["STATUS: 완료 보고"], ["STATUS: Report Update"], ["STATUS: 完了報告"], ["STATUS: 完成汇报"]),
+      params.lang,
+    );
+    const taskLabel = pickL(
+      l([`TASK: ${params.title}`], [`TASK: ${params.title}`], [`TASK: ${params.title}`], [`TASK: ${params.title}`]),
+      params.lang,
+    );
+    const resultLabel = pickL(
+      l(["RESULT:"], ["RESULT:"], ["RESULT:"], ["RESULT:"]),
+      params.lang,
+    );
+    const nextStepLine = pickL(
+      l(
+        ["NEXT STEP: 최신 결과를 검토하고 다음 지시를 확정해주세요."],
+        ["NEXT STEP: Review the latest result and confirm the next direction."],
+        ["NEXT STEP: 最新結果を確認し、次の方向を確定してください。"],
+        ["NEXT STEP: 请查看最新结果并确认下一步方向。"],
+      ),
+      params.lang,
+    );
+    const parts = [statusLabel, taskLabel, "", resultLabel, params.resultBody.trim() || "—"];
+    if (params.subtaskProgress.trim()) {
+      parts.push("", "RECENT UPDATES:", params.subtaskProgress.trim());
+    }
+    if (hasVisibleDiffSummary(params.diffSummary)) {
+      const branchLine =
+        params.branchName && params.branchName.trim()
+          ? pickL(
+              l(
+                [`CHANGES (${params.branchName.trim()}):`],
+                [`CHANGES (${params.branchName.trim()}):`],
+                [`CHANGES (${params.branchName.trim()}):`],
+                [`CHANGES (${params.branchName.trim()}):`],
+              ),
+              params.lang,
+            )
+          : "CHANGES:";
+      parts.push("", branchLine, params.diffSummary.trim());
+    }
+    parts.push("", nextStepLine);
+    return parts.join("\n");
+  }
+
+  function buildStructuredFailureReport(params: {
+    title: string;
+    lang: string;
+    exitCode: number;
+    errorBody: string;
+  }): string {
+    const statusLine = pickL(
+      l(["STATUS: 실패 보고"], ["STATUS: Failure Report"], ["STATUS: 失敗報告"], ["STATUS: 失败汇报"]),
+      params.lang,
+    );
+    const taskLine = `TASK: ${params.title}`;
+    const resultLine = pickL(
+      l(
+        [`RESULT: Exit code ${params.exitCode}`],
+        [`RESULT: Exit code ${params.exitCode}`],
+        [`RESULT: Exit code ${params.exitCode}`],
+        [`RESULT: Exit code ${params.exitCode}`],
+      ),
+      params.lang,
+    );
+    const blockersLabel = pickL(
+      l(["BLOCKERS:"], ["BLOCKERS:"], ["BLOCKERS:"], ["BLOCKERS:"]),
+      params.lang,
+    );
+    const nextStepLine = pickL(
+      l(
+        ["NEXT STEP: 담당 재배정 또는 작업 수정 후 다시 실행해주세요."],
+        ["NEXT STEP: Reassign the agent or revise the task, then retry."],
+        ["NEXT STEP: 担当再割り当てまたはタスク修正後に再実行してください。"],
+        ["NEXT STEP: 请重新分配代理或修改任务后重试。"],
+      ),
+      params.lang,
+    );
+    return [statusLine, taskLine, resultLine, "", blockersLabel, params.errorBody.trim() || "—", "", nextStepLine].join(
+      "\n",
+    );
+  }
+
   function handleTaskRunComplete(taskId: string, exitCode: number): void {
     activeProcesses.delete(taskId);
     stopProgressTimer(taskId);
@@ -593,8 +683,7 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
           if (fs.existsSync(logFile)) {
             const raw = fs.readFileSync(logFile, "utf8");
             const pretty = prettyStreamJson(raw);
-            // Take the last ~500 chars of the pretty output as summary
-            reportBody = pretty.length > 500 ? "..." + pretty.slice(-500) : pretty;
+            reportBody = pretty.trim();
           }
         } catch {
           /* ignore */
@@ -612,51 +701,24 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
 
         // Team leader sends completion report with actual result content + diff
         const reportLang = resolveLang(task.description ?? task.title);
-        let reportContent = reportBody
-          ? pickL(
-              l(
-                [`대표님, '${task.title}' 업무 완료 보고드립니다.\n\n📋 결과:\n${reportBody}`],
-                [`CEO, reporting completion for '${task.title}'.\n\n📋 Result:\n${reportBody}`],
-                [`CEO、'${task.title}' の完了をご報告します。\n\n📋 結果:\n${reportBody}`],
-                [`CEO，汇报 '${task.title}' 已完成。\n\n📋 结果:\n${reportBody}`],
-              ),
-              reportLang,
-            )
-          : pickL(
-              l(
-                [`대표님, '${task.title}' 업무 완료 보고드립니다. 작업이 성공적으로 마무리되었습니다.`],
-                [`CEO, reporting completion for '${task.title}'. The work has been finished successfully.`],
-                [`CEO、'${task.title}' の完了をご報告します。作業は正常に完了しました。`],
-                [`CEO，汇报 '${task.title}' 已完成。任务已成功结束。`],
-              ),
-              reportLang,
-            );
-
-        const subtaskProgressLabel = pickL(
+        const subtaskProgress = formatTaskSubtaskProgressSummary(taskId, reportLang);
+        const defaultResult = pickL(
           l(
-            ["📌 보완/협업 진행 요약"],
-            ["📌 Remediation/Collaboration Progress"],
-            ["📌 補完/協業 進捗サマリー"],
-            ["📌 整改/协作进度摘要"],
+            ["작업이 성공적으로 마무리되었습니다."],
+            ["The work has been finished successfully."],
+            ["作業は正常に完了しました。"],
+            ["任务已成功结束。"],
           ),
           reportLang,
         );
-        const subtaskProgress = formatTaskSubtaskProgressSummary(taskId, reportLang);
-        if (subtaskProgress) {
-          reportContent += `\n\n${subtaskProgressLabel}\n${subtaskProgress}`;
-        }
-
-        if (hasVisibleDiffSummary(diffSummary)) {
-          reportContent += pickL(
-            l(
-              [`\n\n📝 변경사항 (branch: ${wtInfo?.branchName}):\n${diffSummary}`],
-              [`\n\n📝 Changes (branch: ${wtInfo?.branchName}):\n${diffSummary}`],
-              [`\n\n📝 変更点 (branch: ${wtInfo?.branchName}):\n${diffSummary}`],
-              [`\n\n📝 变更内容 (branch: ${wtInfo?.branchName}):\n${diffSummary}`],
-            ),
-            reportLang,
-          );
-        }
+        const reportContent = buildStructuredCompletionReport({
+          title: task.title,
+          lang: reportLang,
+          resultBody: reportBody || defaultResult,
+          diffSummary,
+          branchName: wtInfo?.branchName,
+          subtaskProgress,
+        });
 
         sendAgentMessage(leader, reportContent, "report", "all", null, taskId);
 
@@ -694,48 +756,28 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
               if (fs.existsSync(logFile)) {
                 const raw = fs.readFileSync(logFile, "utf8");
                 const pretty = prettyStreamJson(raw);
-                errorBody = pretty.length > 300 ? "..." + pretty.slice(-300) : pretty;
+                errorBody = pretty.trim();
               }
             } catch {
               /* ignore */
             }
 
             const failLang = resolveLang(task.description ?? task.title);
-            const failContent = errorBody
-              ? pickL(
-                  l(
-                    [
-                      `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}).\n\n❌ 오류 내용:\n${errorBody}\n\n재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
-                    ],
-                    [
-                      `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}).\n\n❌ Error:\n${errorBody}\n\nPlease reassign the agent or revise the task, then try again.`,
-                    ],
-                    [
-                      `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。\n\n❌ エラー内容:\n${errorBody}\n\n担当再割り当てまたはタスク内容を修正して再試行してください。`,
-                    ],
-                    [
-                      `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。\n\n❌ 错误内容:\n${errorBody}\n\n请重新分配代理或修改任务后重试。`,
-                    ],
-                  ),
-                  failLang,
-                )
-              : pickL(
-                  l(
-                    [
-                      `대표님, '${task.title}' 작업에 문제가 발생했습니다 (종료코드: ${finalExitCode}). 에이전트를 재배정하거나 업무 내용을 수정한 후 다시 시도해주세요.`,
-                    ],
-                    [
-                      `CEO, '${task.title}' failed with an issue (exit code: ${finalExitCode}). Please reassign the agent or revise the task, then try again.`,
-                    ],
-                    [
-                      `CEO、'${task.title}' の処理中に問題が発生しました (終了コード: ${finalExitCode})。担当再割り当てまたはタスク内容を修正して再試行してください。`,
-                    ],
-                    [
-                      `CEO，'${task.title}' 执行时发生问题（退出码：${finalExitCode}）。请重新分配代理或修改任务后重试。`,
-                    ],
-                  ),
-                  failLang,
-                );
+            const fallbackError = pickL(
+              l(
+                ["오류 로그를 확인해주세요."],
+                ["Please inspect the error log."],
+                ["エラーログを確認してください。"],
+                ["请检查错误日志。"],
+              ),
+              failLang,
+            );
+            const failContent = buildStructuredFailureReport({
+              title: task.title,
+              lang: failLang,
+              exitCode: finalExitCode,
+              errorBody: errorBody || fallbackError,
+            });
 
             sendAgentMessage(leader, failContent, "report", "all", null, taskId);
           }, 1500);

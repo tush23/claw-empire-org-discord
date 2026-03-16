@@ -153,11 +153,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
             ),
             lang,
           ),
-          description: pickL(
+          description: `[Parent Context: ${task.title}]\n` + pickL(
             l(
               [`Planned 회의 기준으로 상세 작업 순서/산출물 기준을 확정합니다. (${task.title})`],
               [`Finalize detailed task sequence and deliverable criteria from the planned meeting. (${task.title})`],
-              [`Planned会議を基準に、詳細な作業順序と成果物基準を確定します。(${task.title})`],
+              [`Planned会議を基準に、詳細な作業順序와 成果물基準を確定합니다.(${task.title})`],
               [`基于 Planned 会议，确定详细任务顺序与交付物标准。（${task.title}）`],
             ),
             lang,
@@ -193,11 +193,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
           ),
           lang,
         ),
-        description: pickL(
+        description: `[Parent Context: ${task.title}]\n` + pickL(
           l(
             [`Planned 회의 보완점을 실행 계획으로 반영합니다: ${detail}`],
             [`Convert this planned-meeting improvement note into an executable task: ${detail}`],
-            [`Planned会議の補完項目を実行計画へ反映します: ${detail}`],
+            [`Planned会議の補完項目を実行計画へ反映합니다: ${detail}`],
             [`将 Planned 会议补充项转为可执行任务：${detail}`],
           ),
           lang,
@@ -233,11 +233,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
           ),
           lang,
         ),
-        description: pickL(
+        description: `[Parent Context: ${task.title}]\n` + pickL(
           l(
             [`Planned 회의 기준 ${deptName} 담당 결과물을 작성/공유합니다.`],
             [`Create and share the ${deptName}-owned deliverable based on the planned meeting.`],
-            [`Planned会議を基準に、${deptName}担当の成果物を作成・共有します。`],
+            [`Planned会議を基準に、${deptName}担当の成果物を作成・共有합니다.`],
             [`基于 Planned 会议，完成并共享${deptName}负责的交付物。`],
           ),
           lang,
@@ -267,11 +267,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
         ),
         lang,
       ),
-      description: pickL(
+      description: `[Parent Context: ${task.title}]\n` + pickL(
         l(
           ["유관부서 산출물을 취합해 단일 결과물로 통합하고 Review 제출본을 준비합니다."],
           ["Collect related-department outputs, merge into one package, and prepare the review submission."],
-          ["関連部門の成果物を集約して単一成果物へ統合し、レビュー提出版を準備します。"],
+          ["関連部門의 成果物을 集約하여 단일 成果物로 統合하고 Review 제출본을 準備합니다."],
           ["汇总相关部门产出，整合为单一成果，并准备 Review 提交版本。"],
         ),
         lang,
@@ -437,11 +437,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
           ),
           lang,
         ),
-        description: pickL(
+        description: `[Parent Context: ${task.title}]\n` + pickL(
           l(
             [`Review 회의 보완 요청을 반영합니다: ${detail}`],
             [`Apply the review-meeting revision request: ${detail}`],
-            [`Review会議で要請された補完項目を反映します: ${detail}`],
+            [`Review회의에서 요망된 보완항목을 반영합니다: ${detail}`],
             [`落实 Review 会议提出的整改项：${detail}`],
           ),
           lang,
@@ -473,11 +473,11 @@ export function createSubtaskSeedingTools(deps: SubtaskSeedingDeps) {
         ),
         lang,
       ),
-      description: pickL(
+      description: `[Parent Context: ${task.title}]\n` + pickL(
         l(
           ["보완 반영 결과를 취합해 재검토 제출본을 정리합니다."],
           ["Collect revision outputs and prepare the re-review submission package."],
-          ["補完反映の成果を集約し、再レビュー提出版を整えます。"],
+          ["補完反映의 成果를 集約하여 再檢討 提出本을 整理합니다."],
           ["汇总整改结果并整理重新评审提交包。"],
         ),
         lang,

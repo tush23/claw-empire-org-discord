@@ -73,6 +73,12 @@ describe("task intent upgrade", () => {
     expect(shouldTreatDirectChatAsTask("우리 소스코드에서 고쳐야할점 3가지 찾아와", "chat")).toBe(true);
     expect(shouldTreatDirectChatAsTask("프로젝트 취약점 3개 조사해줘", "chat")).toBe(true);
     expect(shouldTreatDirectChatAsTask("오늘 날씨 어때?", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("project report?", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("current progress report", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("can you check?", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("review?", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("analyze the situation", "chat")).toBe(false);
+    expect(shouldTreatDirectChatAsTask("please analyze security issues in the codebase", "chat")).toBe(true);
   });
 
   it("의사결정 회신 마커는 task 의도로 승격하지 않는다", () => {
@@ -129,8 +135,16 @@ describe("task intent upgrade", () => {
   it("프로젝트 진행현황 질의를 인식한다", () => {
     expect(isProjectProgressInquiry("지금 프로젝트 진행상황 어디까지 왔어?")).toBe(true);
     expect(isProjectProgressInquiry("Can you share the current project task progress?")).toBe(true);
+    expect(isProjectProgressInquiry("current progress report @👑 CEO Agent")).toBe(true);
+    expect(isProjectProgressInquiry("latest status report for this project")).toBe(true);
     expect(isProjectProgressInquiry("プロジェクト進捗どこまで？")).toBe(true);
     expect(isProjectProgressInquiry("当前项目任务进度怎么样？")).toBe(true);
+    expect(isProjectProgressInquiry("what tasks are open?")).toBe(true);
+    expect(isProjectProgressInquiry("any task available?")).toBe(true);
+    expect(isProjectProgressInquiry("pending tasks?")).toBe(true);
+    expect(isProjectProgressInquiry("what blockers do we have?")).toBe(true);
+    expect(isProjectProgressInquiry("current blockers?")).toBe(true);
+    expect(isProjectProgressInquiry("project report?")).toBe(true);
     expect(isProjectProgressInquiry("프로젝트 디자인 검토 보고서 작성해줘")).toBe(false);
   });
 

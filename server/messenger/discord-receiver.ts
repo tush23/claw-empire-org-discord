@@ -38,6 +38,15 @@ type DiscordUser = {
   bot?: boolean;
 };
 
+type DiscordAttachment = {
+  id: string;
+  filename: string;
+  url: string;
+  proxy_url: string;
+  size: number;
+  content_type?: string;
+};
+
 type DiscordMessage = {
   id: string;
   content: string;
@@ -45,6 +54,7 @@ type DiscordMessage = {
   guild_id?: string;
   mentions: DiscordUser[];
   mention_roles: string[];
+  attachments: DiscordAttachment[];
 };
 
 type DiscordRoute = {
@@ -72,6 +82,8 @@ export type DiscordReceiverStatus = {
   lastForwardAt: number | null;
   lastMessageId: string | null;
   lastError: string | null;
+  backoffMultiplier: number;
+  nextPollDelayMs: number;
 };
 
 export type StartDiscordReceiverOptions = {
@@ -95,6 +107,8 @@ const initialStatus = (): DiscordReceiverStatus => ({
   lastForwardAt: null,
   lastMessageId: null,
   lastError: null,
+  backoffMultiplier: 1,
+  nextPollDelayMs: DISCORD_IDLE_DELAY_MS,
 });
 
 let receiverHandle: ReceiverHandle | null = null;
@@ -123,7 +137,7 @@ function normalizeDiscordChannelId(value: unknown): string {
   let target = normalizeText(value);
   if (!target) return "";
   const lower = target.toLowerCase();
-  const prefixes = ["discord:", "channel:", "chat:"];
+  const prefixes = ["discord:", "channel:", "chat:", "thread:"];
   for (const prefix of prefixes) {
     if (lower.startsWith(prefix)) {
       target = target.slice(prefix.length).trim();
@@ -278,6 +292,13 @@ function buildAuthorName(author: DiscordUser | undefined): string {
   return displayName || "discord";
 }
 
+class DiscordRateLimitError extends Error {
+  constructor(public retryAfterMs: number) {
+    super(`discord rate limited: retry after ${retryAfterMs}ms`);
+    this.name = "DiscordRateLimitError";
+  }
+}
+
 async function fetchDiscordMessages(params: {
   token: string;
   channelId: string;
@@ -300,9 +321,14 @@ async function fetchDiscordMessages(params: {
     },
   );
   const payload = (await response.json().catch(() => null)) as
-    | { message?: string; code?: number }
+    | { message?: string; code?: number; retry_after?: number }
     | DiscordMessage[]
     | null;
+
+  if (response.status === 429 && !Array.isArray(payload) && payload?.retry_after) {
+    throw new DiscordRateLimitError(Math.ceil(payload.retry_after * 1000));
+  }
+
   if (!response.ok) {
     const detail = !Array.isArray(payload) ? normalizeText(payload?.message) : "";
     throw new Error(`discord read failed (${response.status})${detail ? `: ${detail}` : ""}`);
@@ -350,7 +376,14 @@ async function forwardDiscordMessage(params: {
   }
 
   let text = normalizeText(message.content);
-  if (!text) {
+  
+  // Handle attachments
+  if (Array.isArray(message.attachments) && message.attachments.length > 0) {
+    const attachmentLinks = message.attachments.map(a => `\n[Attachment: ${a.filename}](${a.proxy_url})`).join("");
+    text += attachmentLinks;
+  }
+
+  if (!text.trim()) {
     return "skipped";
   }
 
@@ -438,102 +471,129 @@ export async function pollDiscordReceiverOnce(options: {
   let changed = false;
   let highestMessageId = status.lastMessageId;
   let forwardedAny = false;
+  let hasError = false;
 
-  for (const route of config.routes) {
-    const persistedCursor = normalizeText(persistedCursors[route.routeKey]);
-    const memoryCursor = normalizeText(inMemoryCursors.get(route.routeKey));
-    let cursor = persistedCursor || memoryCursor;
+  try {
+    for (const route of config.routes) {
+      const persistedCursor = normalizeText(persistedCursors[route.routeKey]);
+      const memoryCursor = normalizeText(inMemoryCursors.get(route.routeKey));
+      let cursor = persistedCursor || memoryCursor;
 
-    if (!cursor) {
-      try {
-        const latest = await fetchDiscordMessages({
-          token: route.token,
-          channelId: route.channelId,
-          limit: 1,
-          fetchImpl,
-        });
-        const latestId = normalizeText(latest[0]?.id);
-        if (latestId) {
-          cursor = latestId;
-          persistedCursors[route.routeKey] = latestId;
-          inMemoryCursors.set(route.routeKey, latestId);
-          highestMessageId = pickMaxSnowflake(highestMessageId, latestId);
-          changed = true;
+      if (!cursor) {
+        try {
+          const latest = await fetchDiscordMessages({
+            token: route.token,
+            channelId: route.channelId,
+            limit: 1,
+            fetchImpl,
+          });
+          const latestId = normalizeText(latest[0]?.id);
+          if (latestId) {
+            cursor = latestId;
+            persistedCursors[route.routeKey] = latestId;
+            inMemoryCursors.set(route.routeKey, latestId);
+            highestMessageId = pickMaxSnowflake(highestMessageId, latestId);
+            changed = true;
+          }
+        } catch (err) {
+          if (err instanceof DiscordRateLimitError) throw err;
+          console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+          hasError = true;
         }
-      } catch (err) {
-        console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
-      }
-      continue;
-    }
-
-    try {
-      const messages = await fetchDiscordMessages({
-        token: route.token,
-        channelId: route.channelId,
-        after: cursor,
-        limit: DISCORD_FETCH_LIMIT,
-        fetchImpl,
-      });
-
-      if (messages.length === 0) {
-        inMemoryCursors.set(route.routeKey, cursor);
         continue;
       }
 
-      const sorted = [...messages].sort((a, b) => compareSnowflake(normalizeText(a.id), normalizeText(b.id)));
-      let routeMaxMessageId = cursor;
-      let guildRoles: Map<string, string> | undefined;
+      try {
+        const messages = await fetchDiscordMessages({
+          token: route.token,
+          channelId: route.channelId,
+          after: cursor,
+          limit: DISCORD_FETCH_LIMIT,
+          fetchImpl,
+        });
 
-      for (const message of sorted) {
-        const messageId = normalizeText(message.id);
-        if (!messageId) continue;
-
-        try {
-          // Fetch roles for the guild if not already fetched in this batch
-          if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
-            guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
-          } else if (message.guild_id) {
-            guildRoles = guildRolesCache.get(message.guild_id)?.roles;
-          }
-
-          const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
-          if (result === "forwarded") {
-            forwardedAny = true;
-          }
-
-          // Progress cursor immediately after successful processing or non-retryable skip
-          if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
-            routeMaxMessageId = messageId;
-            persistedCursors[route.routeKey] = messageId;
-            inMemoryCursors.set(route.routeKey, messageId);
-            changed = true;
-          }
-          highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
-        } catch (err) {
-          console.error(
-            `[Claw-Empire] discord receiver error on message ${messageId} (route ${route.channelId}):`,
-            err instanceof Error ? err.message : err,
-          );
-          // If a message fails, we stop processing this batch to avoid out-of-order issues,
-          // but routeMaxMessageId already points to the LAST SUCCESSFUL message.
-          break;
+        if (messages.length === 0) {
+          inMemoryCursors.set(route.routeKey, cursor);
+          continue;
         }
+
+        const sorted = [...messages].sort((a, b) => compareSnowflake(normalizeText(a.id), normalizeText(b.id)));
+        let routeMaxMessageId = cursor;
+        let guildRoles: Map<string, string> | undefined;
+
+        for (const message of sorted) {
+          const messageId = normalizeText(message.id);
+          if (!messageId) continue;
+
+          try {
+            // Fetch roles for the guild if not already fetched in this batch
+            if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
+              guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
+            } else if (message.guild_id) {
+              guildRoles = guildRolesCache.get(message.guild_id)?.roles;
+            }
+
+            const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
+            if (result === "forwarded") {
+              forwardedAny = true;
+            }
+
+            // Progress cursor immediately after successful processing or non-retryable skip
+            if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
+              routeMaxMessageId = messageId;
+              persistedCursors[route.routeKey] = messageId;
+              inMemoryCursors.set(route.routeKey, messageId);
+              changed = true;
+            }
+            highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
+          } catch (err) {
+            console.error(
+              `[Claw-Empire] discord receiver error on message ${messageId} (route ${route.channelId}):`,
+              err instanceof Error ? err.message : err,
+            );
+            break;
+          }
+        }
+      } catch (err) {
+        if (err instanceof DiscordRateLimitError) throw err;
+        console.error(`[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+        hasError = true;
       }
-    } catch (err) {
-      console.error(`[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+    }
+
+    if (changed) {
+      writeCursorMap(db, persistedCursors);
+    }
+
+    status.nextCursorCount = Object.keys(persistedCursors).length;
+    status.lastMessageId = highestMessageId;
+    if (forwardedAny) {
+      status.lastForwardAt = Date.now();
+    }
+
+    if (hasError) {
+      status.backoffMultiplier = Math.min(status.backoffMultiplier * 1.5, 10);
+    } else {
+      status.backoffMultiplier = 1;
+    }
+    status.nextPollDelayMs = hasError 
+      ? DISCORD_IDLE_DELAY_MS * status.backoffMultiplier 
+      : (forwardedAny ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS);
+    status.lastError = hasError ? "partial_error" : null;
+
+  } catch (err) {
+    if (err instanceof DiscordRateLimitError) {
+      status.lastError = "rate_limited";
+      status.nextPollDelayMs = err.retryAfterMs + 1000;
+      status.backoffMultiplier = Math.min(status.backoffMultiplier * 2, 10);
+      console.warn(`[Claw-Empire] discord rate limited, backing off for ${status.nextPollDelayMs}ms`);
+    } else {
+      status.lastError = err instanceof Error ? err.message : String(err);
+      status.backoffMultiplier = Math.min(status.backoffMultiplier * 2, 10);
+      status.nextPollDelayMs = DISCORD_IDLE_DELAY_MS * status.backoffMultiplier;
+      throw err;
     }
   }
-
-  if (changed) {
-    writeCursorMap(db, persistedCursors);
-  }
-
-  status.nextCursorCount = Object.keys(persistedCursors).length;
-  status.lastMessageId = highestMessageId;
-  if (forwardedAny) {
-    status.lastForwardAt = Date.now();
-  }
-  status.lastError = null;
 }
 
 export function startDiscordReceiver(options: StartDiscordReceiverOptions): ReceiverHandle {
@@ -572,7 +632,7 @@ export function startDiscordReceiver(options: StartDiscordReceiverOptions): Rece
       console.warn(`[Claw-Empire] discord receiver error: ${status.lastError}`);
     } finally {
       busy = false;
-      schedule(status.enabled ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS);
+      schedule(status.nextPollDelayMs);
     }
   };
 

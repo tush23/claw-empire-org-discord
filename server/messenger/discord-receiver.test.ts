@@ -79,6 +79,8 @@ describe("discord receiver", () => {
         lastMessageId: null,
         lastError: null,
         receiveEnabled: false,
+        backoffMultiplier: 1,
+        nextPollDelayMs: 6000,
       };
 
       const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
@@ -162,6 +164,8 @@ describe("discord receiver", () => {
         lastMessageId: null,
         lastError: null,
         receiveEnabled: false,
+        backoffMultiplier: 1,
+        nextPollDelayMs: 6000,
       };
 
       const fetchMock = vi.fn(async (input: string | URL) => {
@@ -236,6 +240,8 @@ describe("discord receiver", () => {
         lastMessageId: null,
         lastError: null,
         receiveEnabled: false,
+        backoffMultiplier: 1,
+        nextPollDelayMs: 6000,
       };
 
       const inboxSources: string[] = [];

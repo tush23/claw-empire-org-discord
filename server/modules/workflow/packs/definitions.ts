@@ -3,7 +3,7 @@ export type WorkflowPackKey = string;
 export const DEFAULT_WORKFLOW_PACK_KEY: WorkflowPackKey = "development";
 
 export function isWorkflowPackKey(value: unknown): value is WorkflowPackKey {
-  return typeof value === "string" && value.length > 0;
+  return typeof value === "string" && DEFAULT_WORKFLOW_PACK_SEEDS.some((seed) => seed.key === value);
 }
 
 export type WorkflowPackSeed = {

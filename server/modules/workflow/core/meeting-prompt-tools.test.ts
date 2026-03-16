@@ -28,13 +28,13 @@ function createTools() {
     getDeptName: () => "Design",
     getDeptRoleConstraint: () => "",
     getRoleLabel: () => "Junior",
-    getRecentConversationContext: () => "",
     getAgentDisplayName: (agent) => agent.name,
     formatMeetingTranscript: () => "",
     compactTaskDescriptionForMeeting: () => "",
     normalizeMeetingLang: () => "en",
     localeInstruction: () => "Respond in English.",
     resolveLang: () => "en",
+    getEnrichedContext: () => "Enriched context",
   });
 }
 
@@ -67,13 +67,13 @@ describe("buildMeetingPrompt", () => {
       getDeptName,
       getDeptRoleConstraint: () => "",
       getRoleLabel: () => "팀장",
-      getRecentConversationContext: () => "",
       getAgentDisplayName: (agent) => agent.name_ko,
       formatMeetingTranscript: () => "",
       compactTaskDescriptionForMeeting: () => "",
       normalizeMeetingLang: () => "ko",
       localeInstruction: () => "한국어로 응답하세요.",
       resolveLang: () => "ko",
+      getEnrichedContext: () => "Enriched context",
     });
     const prompt = tools.buildMeetingPrompt(createAgent({ department_id: "dev", role: "team_leader" }), {
       meetingType: "planned",

@@ -9,11 +9,58 @@
  * All sends are fire-and-forget (errors are logged, never thrown).
  */
 
+import { fetchWithDiscordRetry } from "../../gateway/client.ts";
+import { buildRichEmbed, parseMessageForEmbed } from "./discord-embed-utils.ts";
+import { decryptMessengerTokenForRuntime } from "../../messenger/token-crypto.ts";
+
 const SETTINGS_KEY = "messengerChannels";
 const SPEECH_THROTTLE_MS = 30_000;
 
 // In-memory per-agent throttle for meeting speech events
 const speechThrottleMap = new Map<string, number>();
+let speechThrottleTableReady = false;
+
+function ensureSpeechThrottleTable(db: any): void {
+  if (speechThrottleTableReady) return;
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS discord_speech_throttle (
+        agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
+        last_sent_at INTEGER NOT NULL
+      )
+    `);
+    speechThrottleTableReady = true;
+  } catch {
+    // ignore and fall back to in-memory throttle only
+  }
+}
+
+function getLastSpeechThrottleAt(db: any, agentId: string): number {
+  const memoryTs = speechThrottleMap.get(agentId) ?? 0;
+  try {
+    ensureSpeechThrottleTable(db);
+    const row = db
+      .prepare("SELECT last_sent_at FROM discord_speech_throttle WHERE agent_id = ?")
+      .get(agentId) as { last_sent_at?: number } | undefined;
+    return Math.max(memoryTs, Number(row?.last_sent_at ?? 0));
+  } catch {
+    return memoryTs;
+  }
+}
+
+function setLastSpeechThrottleAt(db: any, agentId: string, ts: number): void {
+  speechThrottleMap.set(agentId, ts);
+  try {
+    ensureSpeechThrottleTable(db);
+    db.prepare(`
+      INSERT INTO discord_speech_throttle (agent_id, last_sent_at)
+      VALUES (?, ?)
+      ON CONFLICT(agent_id) DO UPDATE SET last_sent_at = excluded.last_sent_at
+    `).run(agentId, ts);
+  } catch {
+    // ignore and rely on in-memory fallback
+  }
+}
 
 // ─── Event union ────────────────────────────────────────────────────────────
 
@@ -32,29 +79,30 @@ export type DiscordStepEvent =
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-type AgentInfo = { name: string; emoji: string };
-type TaskInfo = { title: string };
+export type AgentInfo = { name: string; emoji: string };
+export type TaskInfo = { title: string };
 
-type DiscordSession = {
+export type DiscordSession = {
   name: string;
   targetId: string;
   enabled: boolean;
   agentId?: string;
+  token?: string;
 };
 
-type DiscordConfig = {
+export type DiscordConfig = {
   token: string;
   sessions: DiscordSession[];
 };
 
-type ChannelRoutes = {
-  byAgent: Map<string, string>; // agentId → channelId
-  byName: Map<string, string>;  // normalised session name → channelId
+export type ChannelRoutes = {
+  byAgent: Map<string, { channelId: string; token: string }>; // agentId → { channelId, token }
+  byName: Map<string, { channelId: string; token: string }>;  // normalised session name → { channelId, token }
 };
 
 // ─── Embed colors ───────────────────────────────────────────────────────────
 
-const EVENT_COLORS: Record<DiscordStepEvent["type"], number> = {
+export const EVENT_COLORS: Record<DiscordStepEvent["type"], number> = {
   agent_spawned:     0x5865F2,
   meeting_kickoff:   0x5792F2,
   meeting_speech:    0x72767D,
@@ -81,19 +129,26 @@ function loadDiscordConfig(db: any): DiscordConfig | null {
     const discord = parsed["discord"] as
       | { token?: string; sessions?: unknown[] }
       | undefined;
-    if (!discord?.token) return null;
 
-    const sessions: DiscordSession[] = (discord.sessions ?? [])
+    const globalToken = discord?.token ? decryptMessengerTokenForRuntime("discord", discord.token) : "";
+
+    const sessions: DiscordSession[] = (discord?.sessions ?? [])
       .filter((s): s is Record<string, unknown> => typeof s === "object" && s !== null)
-      .map((s) => ({
-        name: String(s["name"] ?? ""),
-        targetId: String(s["targetId"] ?? ""),
-        enabled: s["enabled"] !== false,
-        agentId: s["agentId"] ? String(s["agentId"]) : undefined,
-      }))
+      .map((s) => {
+         const sessionToken = s["token"] ? decryptMessengerTokenForRuntime("discord", String(s["token"])) : "";
+         return {
+           name: String(s["name"] ?? ""),
+           targetId: String(s["targetId"] ?? ""),
+           enabled: s["enabled"] !== false,
+           agentId: s["agentId"] ? String(s["agentId"]) : undefined,
+           token: sessionToken || globalToken,
+         };
+      })
       .filter((s) => Boolean(s.targetId) && s.enabled);
 
-    return { token: discord.token, sessions };
+    if (!globalToken && sessions.length === 0) return null;
+
+    return { token: globalToken, sessions };
   } catch {
     return null;
   }
@@ -135,22 +190,23 @@ function normaliseSessionName(name: string): string {
 }
 
 function buildRoutes(sessions: DiscordSession[]): ChannelRoutes {
-  const byAgent = new Map<string, string>();
-  const byName = new Map<string, string>();
+  const byAgent = new Map<string, { channelId: string; token: string }>();
+  const byName = new Map<string, { channelId: string; token: string }>();
   for (const s of sessions) {
-    if (s.agentId) byAgent.set(s.agentId, s.targetId);
-    if (s.name) byName.set(normaliseSessionName(s.name), s.targetId);
+    const route = { channelId: s.targetId, token: s.token || "" };
+    if (s.agentId) byAgent.set(s.agentId, route);
+    if (s.name) byName.set(normaliseSessionName(s.name), route);
   }
   return { byAgent, byName };
 }
 
-function resolveChannels(event: DiscordStepEvent, routes: ChannelRoutes): string[] {
-  const ids = new Set<string>();
+function resolveChannels(event: DiscordStepEvent, routes: ChannelRoutes): Array<{ channelId: string; token: string }> {
+  const map = new Map<string, string>(); // channelId -> token
 
   const addAgent = (agentId: string) => {
     const ch = routes.byAgent.get(agentId);
     if (ch) {
-      ids.add(ch);
+      map.set(ch.channelId, ch.token);
       return true;
     }
     return false;
@@ -158,7 +214,7 @@ function resolveChannels(event: DiscordStepEvent, routes: ChannelRoutes): string
   const addNamed = (name: string) => {
     const ch = routes.byName.get(normaliseSessionName(name));
     if (ch) {
-      ids.add(ch);
+      map.set(ch.channelId, ch.token);
       return true;
     }
     return false;
@@ -175,53 +231,62 @@ function resolveChannels(event: DiscordStepEvent, routes: ChannelRoutes): string
       if (!addAgent(event.agentId)) addGeneral();
       break;
     case "meeting_kickoff":
-    case "meeting_speech":
-    case "meeting_dismissed":
     case "ceo_office_called":
+      for (const id of event.leaderIds) addAgent(id);
+      if (!addNamed("ceo-briefings")) addGeneral();
+      break;
+    case "meeting_speech":
+      addAgent(event.agentId);
+      if (map.size === 0 && !addNamed("ceo-briefings")) addGeneral();
+      break;
+    case "meeting_dismissed":
       if (!addNamed("ceo-briefings")) addGeneral();
       break;
     case "subtask_created":
-      if (!addAgent(event.assignedAgentId)) addGeneral();
+      addAgent(event.assignedAgentId);
+      addNamed("tasks"); // Notify tasks channel as well
+      if (map.size === 0) addGeneral();
       break;
     case "task_review":
       if (!addAgent(event.agentId)) addNamed("code-review");
+      addGeneral();
       break;
     case "review_approved":
-      if (!addNamed("decisions-log")) addGeneral();
+      addNamed("decisions-log");
+      addGeneral();
       break;
     case "review_rejected":
       addNamed("code-review");
+      addGeneral();
       break;
     case "task_done":
-      if (!addNamed("announcements")) addGeneral();
+      addNamed("announcements");
+      addGeneral();
       break;
     case "task_failed":
-      if (!addNamed("incidents")) addGeneral();
+      addNamed("incidents");
+      addGeneral();
       break;
   }
 
-  return [...ids];
+  return Array.from(map.entries()).map(([channelId, token]) => ({ channelId, token }));
 }
 
 // ─── Embed builder ──────────────────────────────────────────────────────────
 
-function buildEmbed(event: DiscordStepEvent, db: any): object {
-  const ts = new Date().toISOString();
+function buildEmbed(event: DiscordStepEvent, db: any): any[] {
   const color = EVENT_COLORS[event.type];
 
   switch (event.type) {
     case "agent_spawned": {
       const agent = getAgent(db, event.agentId);
-      return {
-        title: "🚀 Agent Spawned",
+      return buildRichEmbed({
         description: `**@${agent.name}** (${agent.emoji}) has started working`,
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: `Claw Empire • ${agent.name}` },
-      };
+        fields: [{ name: "Task", value: `\`${event.taskTitle}\``, inline: false }],
+        meta: { sender_name: agent.name },
+        footerPrefix: "🚀 Agent Spawned",
+      });
     }
 
     case "meeting_kickoff": {
@@ -229,160 +294,122 @@ function buildEmbed(event: DiscordStepEvent, db: any): object {
       const agents = getManyAgents(db, event.leaderIds);
       const attendees = agents.map((a) => `**@${a.name}** ${a.emoji}`).join(", ");
       const phaseLabel = event.phase === "review" ? "Review" : "Kickoff";
-      return {
-        title: `🏛️ ${event.phase === "review" ? "Review" : "Planning"} Meeting Started`,
-        description: `**${agents.length}** leader${agents.length !== 1 ? "s" : ""} convened`,
+      return buildRichEmbed({
+        description: `**${agents.length}** leader${agents.length !== 1 ? "s" : ""} convened for **${phaseLabel}**`,
         color,
         fields: [
           { name: "Task", value: `\`${task.title}\``, inline: false },
           { name: "Attendees", value: attendees || "—", inline: false },
-          { name: "Phase", value: phaseLabel, inline: true },
         ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • CEO Office" },
-      };
+        footerPrefix: "🏛️ Meeting Started",
+      });
     }
 
     case "meeting_speech": {
       const agent = getAgent(db, event.agentId);
-      return {
-        title: `${agent.emoji} ${agent.name}`,
-        description: event.line,
+      const { description, thinkingText, fields } = parseMessageForEmbed(event.line);
+      return buildRichEmbed({
+        description,
+        thinkingText,
+        fields,
         color,
-        fields: [
-          { name: "Phase", value: event.phase === "review" ? "Review" : "Kickoff", inline: true },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • CEO Office" },
-      };
+        meta: { sender_name: agent.name, agent_status: event.phase === "review" ? "Reviewing" : "Planning" },
+        footerPrefix: `${agent.emoji} ${agent.name}`,
+      });
     }
 
     case "meeting_dismissed": {
       const task = getTask(db, event.taskId);
-      return {
-        title: "👋 Meeting Concluded",
-        description: "Leaders dismissed from CEO Office",
+      return buildRichEmbed({
+        description: `Leaders dismissed from CEO Office for task: \`${task.title}\``,
         color,
-        fields: [
-          { name: "Task", value: `\`${task.title}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • CEO Office" },
-      };
+        footerPrefix: "👋 Meeting Concluded",
+      });
     }
 
     case "subtask_created": {
       const agent = getAgent(db, event.assignedAgentId);
-      return {
-        title: "📋 Subtask Assigned",
+      return buildRichEmbed({
         description: `Delegated to **@${agent.name}** ${agent.emoji}`,
         color,
         fields: [
           { name: "Subtask", value: `\`${event.subtaskTitle}\``, inline: false },
           { name: "Parent Task", value: `\`${event.parentTaskTitle}\``, inline: false },
         ],
-        timestamp: ts,
-        footer: { text: `Claw Empire • ${agent.name}` },
-      };
+        meta: { sender_name: agent.name },
+        footerPrefix: "📋 Subtask Assigned",
+      });
     }
 
     case "task_review": {
       const agent = getAgent(db, event.agentId);
-      return {
-        title: "🔍 Task Entering Review",
+      return buildRichEmbed({
         description: `**@${agent.name}** ${agent.emoji} completed work — awaiting leader review`,
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: `Claw Empire • ${agent.name}` },
-      };
+        fields: [{ name: "Task", value: `\`${event.taskTitle}\``, inline: false }],
+        meta: { sender_name: agent.name },
+        footerPrefix: "🔍 Task Entering Review",
+      });
     }
 
     case "review_approved":
-      return {
-        title: "✅ Task Approved",
-        description: "All leaders approved — task is complete",
+      return buildRichEmbed({
+        description: `All leaders approved — task is complete: \`${event.taskTitle}\``,
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • Review" },
-      };
+        footerPrefix: "✅ Task Approved",
+      });
 
     case "review_rejected":
-      return {
-        title: "❌ Task Rejected",
+      return buildRichEmbed({
         description: event.reason ? `Reason: ${event.reason}` : "Task sent back for revision",
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • Review" },
-      };
+        fields: [{ name: "Task", value: `\`${event.taskTitle}\``, inline: false }],
+        footerPrefix: "❌ Task Rejected",
+      });
 
     case "task_done": {
       const agent = getAgent(db, event.agentId);
-      return {
-        title: "✅ Task Completed",
-        description: `**@${agent.name}** ${agent.emoji} finished the task`,
+      return buildRichEmbed({
+        description: `**@${agent.name}** ${agent.emoji} finished the task: \`${event.taskTitle}\``,
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: `Claw Empire • ${agent.name}` },
-      };
+        meta: { sender_name: agent.name },
+        footerPrefix: "✅ Task Completed",
+      });
     }
 
     case "task_failed":
-      return {
-        title: "🚨 Task Failed",
+      return buildRichEmbed({
         description: event.error ? `Error: \`${event.error}\`` : "Task exited with an error",
         color,
-        fields: [
-          { name: "Task", value: `\`${event.taskTitle}\``, inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • Incidents" },
-      };
+        fields: [{ name: "Task", value: `\`${event.taskTitle}\``, inline: false }],
+        footerPrefix: "🚨 Task Failed",
+      });
 
     case "ceo_office_called": {
       const task = getTask(db, event.taskId);
       const agents = getManyAgents(db, event.leaderIds);
       const names = agents.map((a) => `**@${a.name}** ${a.emoji}`).join(", ");
-      return {
-        title: "👑 CEO Office Called",
-        description: "Leaders summoned for strategic review",
+      return buildRichEmbed({
+        description: `Leaders summoned for strategic review of task: \`${task.title}\``,
         color,
-        fields: [
-          { name: "Task", value: `\`${task.title}\``, inline: false },
-          { name: "Leaders", value: names || "—", inline: false },
-        ],
-        timestamp: ts,
-        footer: { text: "Claw Empire • CEO Office" },
-      };
+        fields: [{ name: "Leaders", value: names || "—", inline: false }],
+        footerPrefix: "👑 CEO Office Called",
+      });
     }
   }
 }
 
 // ─── Discord HTTP send ───────────────────────────────────────────────────────
 
-async function postEmbed(token: string, channelId: string, embed: object): Promise<void> {
-  const r = await fetch(
-    `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`,
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bot ${token}`,
-      },
-      body: JSON.stringify({ embeds: [embed] }),
+async function postEmbeds(token: string, channelId: string, embeds: any[]): Promise<void> {
+  const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bot ${token}`,
     },
-  );
+    body: JSON.stringify({ embeds }),
+  });
   if (!r.ok) {
     const detail = await r.text().catch(() => "");
     throw new Error(`discord embed failed (${r.status})${detail ? `: ${detail}` : ""}`);
@@ -398,22 +425,24 @@ async function postEmbed(token: string, channelId: string, embed: object): Promi
 export function notifyDiscordStep(event: DiscordStepEvent, db: any): void {
   // Throttle meeting speeches: max 1 post per agent per 30 seconds
   if (event.type === "meeting_speech") {
-    const lastSent = speechThrottleMap.get(event.agentId) ?? 0;
-    if (Date.now() - lastSent < SPEECH_THROTTLE_MS) return;
-    speechThrottleMap.set(event.agentId, Date.now());
+    const now = Date.now();
+    const lastSent = getLastSpeechThrottleAt(db, event.agentId);
+    if (now - lastSent < SPEECH_THROTTLE_MS) return;
+    setLastSpeechThrottleAt(db, event.agentId, now);
   }
 
   const config = loadDiscordConfig(db);
   if (!config) return;
 
   const routes = buildRoutes(config.sessions);
-  const channelIds = resolveChannels(event, routes);
-  if (channelIds.length === 0) return;
+  const channels = resolveChannels(event, routes);
+  if (channels.length === 0) return;
 
-  const embed = buildEmbed(event, db);
+  const embeds = buildEmbed(event, db);
 
-  for (const channelId of channelIds) {
-    postEmbed(config.token, channelId, embed).catch((err: unknown) => {
+  for (const { channelId, token } of channels) {
+    if (!token) continue;
+    postEmbeds(token, channelId, embeds).catch((err: unknown) => {
       console.error(
         `[discord-event-notifier] failed to post ${event.type}:`,
         err instanceof Error ? err.message : err,

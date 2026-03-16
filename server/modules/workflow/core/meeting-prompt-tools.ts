@@ -5,13 +5,13 @@ type CreateMeetingPromptToolsDeps = {
   getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
   getDeptRoleConstraint: (departmentId: string, departmentName?: string) => string;
   getRoleLabel: (role: string, lang: string) => string;
-  getRecentConversationContext: (agentId: string, limit?: number) => string;
   getAgentDisplayName: (agent: AgentRow, lang: string) => string;
   formatMeetingTranscript: (transcript: MeetingPromptOptions["transcript"], lang?: Lang) => string;
   compactTaskDescriptionForMeeting: (taskDescription: string | null) => string;
   normalizeMeetingLang: (value: unknown) => Lang;
   localeInstruction: (lang: string) => string;
   resolveLang: (text: string) => string;
+  getEnrichedContext: (params: { agentId: string; query?: string; memoryLimit?: number; convLimit?: number }) => string;
 };
 
 export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
@@ -19,13 +19,13 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     getDeptName,
     getDeptRoleConstraint,
     getRoleLabel,
-    getRecentConversationContext,
     getAgentDisplayName,
     formatMeetingTranscript,
     compactTaskDescriptionForMeeting,
     normalizeMeetingLang,
     localeInstruction,
     resolveLang,
+    getEnrichedContext,
   } = deps;
 
   function buildMeetingPrompt(agent: AgentRow, opts: MeetingPromptOptions): string {
@@ -33,7 +33,15 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     const deptName = getDeptName(agent.department_id ?? "", opts.workflowPackKey);
     const role = getRoleLabel(agent.role, lang);
     const deptConstraint = agent.department_id ? getDeptRoleConstraint(agent.department_id, deptName) : "";
-    const recentCtx = getRecentConversationContext(agent.id, 8);
+    
+    // Enrich with relevant memories and conversation
+    const enrichedCtx = getEnrichedContext({
+      agentId: agent.id,
+      query: opts.taskTitle,
+      memoryLimit: 10,
+      convLimit: 15,
+    });
+
     const meetingLabel = opts.meetingType === "planned" ? "Planned Approval" : "Review Consensus";
     const compactTaskContext = compactTaskDescriptionForMeeting(opts.taskDescription);
     const videoPlanningInvariant =
@@ -85,7 +93,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
       "",
       "[Meeting transcript so far]",
       formatMeetingTranscript(opts.transcript, lang),
-      recentCtx,
+      enrichedCtx,
     ]
       .filter(Boolean)
       .join("\n");
@@ -100,7 +108,15 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     const deptName = getDeptName(agent.department_id ?? "");
     const role = getRoleLabel(agent.role, lang);
     const deptConstraint = agent.department_id ? getDeptRoleConstraint(agent.department_id, deptName) : "";
-    const recentCtx = getRecentConversationContext(agent.id, 12);
+    
+    // Enrich with relevant memories and conversation
+    const enrichedCtx = getEnrichedContext({
+      agentId: agent.id,
+      query: ceoMessage,
+      memoryLimit: 12,
+      convLimit: 20,
+    });
+
     const typeHint =
       messageType === "report"
         ? "CEO requested a report update."
@@ -131,7 +147,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
       `Conversation intent: ${typeHint}`,
       "",
       `CEO message: ${ceoMessage}`,
-      recentCtx,
+      enrichedCtx,
     ]
       .filter(Boolean)
       .join("\n");
@@ -141,7 +157,7 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
   function buildCliFailureMessage(agent: AgentRow, lang: string, error?: string): string {
     const name = getAgentDisplayName(agent, lang);
     if (lang === "en") return `${name}: CLI response failed (${error || "unknown error"}).`;
-    if (lang === "ja") return `${name}: CLI応答の生成に失敗しました（${error || "不明なエラー"}）。`;
+    if (lang === "ja") return `${name}: CLI応答の生成에 失敗했습니다（${error || "不明なエラー"}）。`;
     if (lang === "zh") return `${name}: CLI回复生成失败（${error || "未知错误"}）。`;
     return `${name}: CLI 응답 생성에 실패했습니다 (${error || "알 수 없는 오류"}).`;
   }

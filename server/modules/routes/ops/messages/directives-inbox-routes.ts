@@ -10,6 +10,7 @@ import {
 import { safeSecretEquals } from "../../../../security/auth.ts";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { AgentRow, DelegationOptions, StoredMessage } from "../../shared/types.ts";
+import { clearActiveProjectContext, saveActiveProjectContext } from "../../collab/direct-chat-active-project-context.ts";
 import type { DecisionReplyBridgeInput, DecisionReplyBridgeResult } from "./decision-inbox-routes.ts";
 import { resolveDirectiveLeaderCandidateScope } from "./directive-leader-scope.ts";
 
@@ -59,6 +60,23 @@ function buildSessionResetAck(text: string): string {
   if (lang === "ja") return "🧹 現在の会話セッションを初期化しました。新しい会話を開始します。";
   if (lang === "zh") return "🧹 已重置当前会话。现在开始新的对话。";
   return "🧹 Current conversation session was reset. Starting a new chat.";
+}
+
+function persistActiveProjectContextIfPresent(
+  db: RuntimeContext["db"],
+  options: DelegationOptions,
+): void {
+  if (!options.projectId && !options.projectPath) return;
+  saveActiveProjectContext(
+    db as any,
+    options,
+    {
+      projectId: options.projectId ?? null,
+      projectPath: options.projectPath ?? null,
+      projectContext: options.projectContext ?? null,
+    },
+    () => Date.now(),
+  );
 }
 
 const buildAgentUpgradeRequiredPayload = () => {
@@ -338,6 +356,7 @@ export function registerDirectiveAndInboxRoutes(
         ? `${directiveSessionRoute.channel}:${directiveSessionRoute.sessionId}`
         : null,
     };
+    persistActiveProjectContextIfPresent(db, delegationOptions);
     const directiveLeaderScopeByDept = new Map<string, string[] | null>();
     const getDirectiveLeaderScope = (deptId: string): string[] | null => {
       const normalizedDeptId = normalizeTextField(deptId) ?? "planning";
@@ -551,6 +570,11 @@ export function registerDirectiveAndInboxRoutes(
         `,
         )
         .run(sessionRoute.agentId, sessionRoute.agentId);
+      clearActiveProjectContext(db as any, {
+        messengerChannel: sessionRoute.channel,
+        messengerTargetId: sessionRoute.targetId,
+        messengerSessionKey: `${sessionRoute.channel}:${sessionRoute.sessionId}`,
+      });
       const resetState = resetDirectChatState(sessionRoute.agentId) as
         | { clearedPendingProjectBinding?: boolean }
         | undefined;
@@ -723,6 +747,7 @@ export function registerDirectiveAndInboxRoutes(
         messengerTargetId: sessionRoute.targetId,
         messengerSessionKey: `${sessionRoute.channel}:${sessionRoute.sessionId}`,
       };
+      persistActiveProjectContextIfPresent(db, directReplyOptions);
       scheduleAgentReply(sessionRoute.agentId, content, "chat", directReplyOptions);
       return res.json({
         ok: true,
@@ -760,6 +785,7 @@ export function registerDirectiveAndInboxRoutes(
         ? `${directiveSessionRoute.channel}:${directiveSessionRoute.sessionId}`
         : null,
     };
+    persistActiveProjectContextIfPresent(db, directiveDelegationOptions);
     const directiveLeaderScopeByDept = new Map<string, string[] | null>();
     const getDirectiveLeaderScope = (deptId: string): string[] | null => {
       if (!(shouldDelegateDirective || isDirective)) return null;

@@ -49,6 +49,11 @@ function createTaskCrudHarness(): { db: DatabaseSync; routes: Map<string, RouteH
       completed_at INTEGER,
       source_task_id TEXT,
       hidden INTEGER NOT NULL DEFAULT 0,
+      labels TEXT,
+      estimated_hours INTEGER,
+      story_points INTEGER,
+      parent_task_id TEXT,
+      deadline INTEGER,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );

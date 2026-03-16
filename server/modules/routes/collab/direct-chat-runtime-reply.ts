@@ -31,6 +31,19 @@ type DirectReplyRuntimeDeps = Pick<
   | "executeAntigravityAgent"
 >;
 
+export type DiscordRelayFormatHint =
+  | "structured_status"
+  | "structured_progress"
+  | "structured_report"
+  | "structured_task_ack"
+  | "compact_chat";
+
+type DiscordRelayContext = {
+  messageType?: string;
+  scenario?: string;
+  formatHint?: DiscordRelayFormatHint;
+};
+
 function getMessengerChunkLimit(channel: MessengerChannel): number {
   if (channel === "discord") return 4000;
   if (channel === "telegram") return 3800;
@@ -84,8 +97,158 @@ function localeInstructionForDirect(lang: Lang): string {
   return "Respond in Korean.";
 }
 
+function hasStructuredDiscordLabels(text: string): boolean {
+  return /(^|\n)[A-Z][A-Z0-9 /_-]{1,38}:\s*\S/m.test(text);
+}
+
+function splitLeadAndBody(text: string): { lead: string; body: string } {
+  const trimmed = text.trim();
+  if (!trimmed) return { lead: "", body: "" };
+  const doubleNewline = trimmed.indexOf("\n\n");
+  if (doubleNewline >= 0) {
+    return {
+      lead: trimmed.slice(0, doubleNewline).trim(),
+      body: trimmed.slice(doubleNewline + 2).trim(),
+    };
+  }
+  const lines = trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (lines.length <= 1) return { lead: trimmed, body: "" };
+  return {
+    lead: lines[0] ?? "",
+    body: lines.slice(1).join("\n"),
+  };
+}
+
+function classifyDiscordRelayMode(rawContent: string, context: DiscordRelayContext = {}): DiscordRelayFormatHint {
+  if (context.formatHint) return context.formatHint;
+  if (context.messageType === "report") return "structured_report";
+  if (context.messageType === "task_assign" || context.messageType === "status_update") return "structured_task_ack";
+  if (shouldPreserveStructuredFallback(rawContent)) return "structured_status";
+  if (hasStructuredDiscordLabels(rawContent)) return "structured_status";
+  return "compact_chat";
+}
+
+function formatStructuredStatusContent(rawContent: string): string {
+  if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
+  const { lead, body } = splitLeadAndBody(rawContent);
+  const description = lead || rawContent.trim();
+  if (!body) return `STATUS: Update\n\n${description}`;
+  return `STATUS: Update\n\n${description}\n${body}`;
+}
+
+function formatStructuredTaskAckContent(rawContent: string): string {
+  if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
+  const { lead, body } = splitLeadAndBody(rawContent);
+  const description = lead || rawContent.trim();
+  const nextStep = body || "Immediate execution in progress.";
+  return `STATUS: Task Acknowledged\nNEXT STEP: ${nextStep.replace(/\r?\n+/g, " ").trim()}\n\n${description}`;
+}
+
+function formatStructuredReportContent(rawContent: string): string {
+  if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
+  const { lead, body } = splitLeadAndBody(rawContent);
+  const description = lead || rawContent.trim();
+  const inferredTask =
+    description.match(/'([^']{3,120})'/)?.[1] ??
+    description.match(/"([^"]{3,120})"/)?.[1] ??
+    "";
+  const reportLines = ["STATUS: Report Update"];
+  if (inferredTask) reportLines.push(`TASK: ${inferredTask}`);
+  if (body) reportLines.push(`NEXT STEP: Review the latest update details below.`);
+  const header = reportLines.join("\n");
+  if (!body) return `${header}\n\n${description}`;
+  return `${header}\n\n${description}\n${body}`;
+}
+
+function formatStructuredProgressContent(rawContent: string): string {
+  if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
+  const lines = rawContent.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  let lead = "";
+  const labeled: string[] = [];
+  const recentUpdates: string[] = [];
+  let inRecent = false;
+  for (const line of lines) {
+    const normalized = line.replace(/^-\s*/, "");
+    if (!lead && !/^(PROJECT|TOTAL|COMPLETION|STATUS|RECENT UPDATES)\s*:/i.test(normalized) && !/^Recent updates:?$/i.test(normalized)) {
+      lead = line;
+      continue;
+    }
+    const projectMatch = normalized.match(/^Project:\s*(.+)$/i);
+    if (projectMatch) {
+      labeled.push(`PROJECT: ${projectMatch[1]}`);
+      continue;
+    }
+    const totalMatch = normalized.match(/^Total:\s*([^/]+?)(?:\s*\/\s*Completion:\s*(.+))?$/i);
+    if (totalMatch) {
+      labeled.push(`TOTAL: ${totalMatch[1].trim()}`);
+      if (totalMatch[2]) labeled.push(`COMPLETION: ${totalMatch[2].trim()}`);
+      continue;
+    }
+    const completionMatch = normalized.match(/^Completion:\s*(.+)$/i);
+    if (completionMatch) {
+      labeled.push(`COMPLETION: ${completionMatch[1]}`);
+      continue;
+    }
+    const statusMatch = normalized.match(/^Status:\s*(.+)$/i);
+    if (statusMatch) {
+      labeled.push(`STATUS: ${statusMatch[1]}`);
+      continue;
+    }
+    if (/^Recent updates:?$/i.test(normalized)) {
+      inRecent = true;
+      continue;
+    }
+    if (inRecent || /^\d+\.\s/.test(line)) {
+      inRecent = true;
+      recentUpdates.push(line);
+    }
+  }
+  const parts: string[] = [];
+  if (labeled.length > 0) parts.push(labeled.join("\n"));
+  if (recentUpdates.length > 0) parts.push(`RECENT UPDATES:\n${recentUpdates.join("\n")}`);
+  const structuredBody = parts.join("\n\n").trim();
+  if (!structuredBody) return rawContent.trim();
+  return lead ? `${lead}\n\n${structuredBody}` : structuredBody;
+}
+
+function sanitizeRelayContent(rawContent: string): string {
+  const guard = rawContent || "";
+  const marker = "[Auto Reply - In Character]";
+  const autoIdx = guard.indexOf(marker);
+  const trimmed = autoIdx >= 0 ? guard.slice(autoIdx + marker.length).trim() : guard.trim();
+  const lines = trimmed.split(/\r?\n/).map((line) => line.trim());
+  while (lines.length > 0) {
+    const head = lines[0];
+    if (!head) {
+      lines.shift();
+      continue;
+    }
+    if (/^you are /i.test(head) || /^scenario:/i.test(head) || /^output rules?/i.test(head)) {
+      lines.shift();
+      continue;
+    }
+    break;
+  }
+  return lines.join("\n").trim() || trimmed;
+}
+
+export function formatDiscordRelayContent(rawContent: string, context: DiscordRelayContext = {}): string {
+  const sanitized = sanitizeRelayContent(rawContent);
+  const mode = classifyDiscordRelayMode(sanitized, context);
+  if (mode === "structured_progress") return formatStructuredProgressContent(sanitized);
+  if (mode === "structured_report") return formatStructuredReportContent(sanitized);
+  if (mode === "structured_task_ack") return formatStructuredTaskAckContent(sanitized);
+  if (mode === "structured_status") return formatStructuredStatusContent(sanitized);
+  return sanitized.trim();
+}
+
 export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
-  async function relayReplyToMessenger(options: DelegationOptions, agent: AgentRow, rawContent: string): Promise<void> {
+  async function relayReplyToMessenger(
+    options: DelegationOptions,
+    agent: AgentRow,
+    rawContent: string,
+    context: DiscordRelayContext = {},
+  ): Promise<void> {
     const channel = options.messengerChannel;
     const targetId = (options.messengerTargetId || "").trim();
     const sessionKey = (options.messengerSessionKey || "").trim();
@@ -93,13 +256,33 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
 
     const cleaned = normalizeAgentReply(rawContent);
     if (!cleaned) return;
-
-    const chunks = splitMessageByLimit(cleaned, getMessengerChunkLimit(channel));
+    const relayContent = channel === "discord" ? formatDiscordRelayContent(cleaned, context) : sanitizeRelayContent(cleaned);
     const meta = {
       sender_name: agent.name,
       sender_avatar: agent.avatar_emoji,
       agent_status: agent.status,
+      discord_thread_key:
+        channel === "discord"
+          ? sessionKey || `${channel}:${targetId}:${context.messageType || "chat"}`
+          : undefined,
+      prefer_threaded_overflow: channel === "discord",
     };
+    if (channel === "discord") {
+      if (sessionKey) {
+        await sendMessengerSessionMessage(sessionKey, relayContent, meta);
+      } else {
+        await sendMessengerMessage({
+          channel,
+          targetId,
+          text: relayContent,
+          ...meta,
+        });
+      }
+      console.log(`[messenger-reply] relayed 1 discord payload to ${channel}:${targetId} via ${agent.name}`);
+      return;
+    }
+
+    const chunks = splitMessageByLimit(relayContent, getMessengerChunkLimit(channel));
     for (const chunk of chunks) {
       if (sessionKey) {
         await sendMessengerSessionMessage(sessionKey, chunk, meta);
@@ -244,7 +427,7 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
     void (async () => {
       const content = strictFallback ? fallback : await composeInCharacterAutoMessage(agent, lang, scenario, fallback);
       deps.sendAgentMessage(agent, content, messageType, "agent", null, taskId);
-      await relayReplyToMessenger(options, agent, content);
+      await relayReplyToMessenger(options, agent, content, { messageType, scenario });
     })().catch((err) => {
       console.warn(`[persona-auto-reply] send failed for ${agent.name}: ${String(err)}`);
     });
@@ -355,7 +538,12 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
 
             let finalReply: string;
             if (contentOnly) {
-              finalReply = contentOnly.length > 12000 ? contentOnly.slice(0, 12000) : contentOnly;
+              finalReply = deps.chooseSafeReply(
+                { text: contentOnly.length > 12000 ? contentOnly.slice(0, 12000) : contentOnly },
+                built.lang,
+                "direct",
+                agent,
+              );
             } else if (apiError) {
               finalReply = `[API Error] ${apiError}`;
             } else {
@@ -364,7 +552,7 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
             finalReply = normalizeAgentReply(finalReply);
 
             insertStreamingMessage(msgId, agent, finalReply);
-            void relayReplyToMessenger(options, agent, finalReply).catch((err) => {
+            void relayReplyToMessenger(options, agent, finalReply, { messageType }).catch((err) => {
               console.warn(`[messenger-reply] failed to relay API reply from ${agent.name}: ${String(err)}`);
             });
             return;
@@ -437,7 +625,12 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
 
             let finalReply: string;
             if (contentOnly) {
-              finalReply = contentOnly.length > 12000 ? contentOnly.slice(0, 12000) : contentOnly;
+              finalReply = deps.chooseSafeReply(
+                { text: contentOnly.length > 12000 ? contentOnly.slice(0, 12000) : contentOnly },
+                built.lang,
+                "direct",
+                agent,
+              );
             } else if (oauthError) {
               finalReply = `[OAuth Error] ${oauthError}`;
             } else {
@@ -446,7 +639,7 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
             finalReply = normalizeAgentReply(finalReply);
 
             insertStreamingMessage(msgId, agent, finalReply);
-            void relayReplyToMessenger(options, agent, finalReply).catch((err) => {
+            void relayReplyToMessenger(options, agent, finalReply, { messageType }).catch((err) => {
               console.warn(`[messenger-reply] failed to relay OAuth reply from ${agent.name}: ${String(err)}`);
             });
             return;
@@ -455,7 +648,7 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
           const run = await deps.runAgentOneShot(agent, built.prompt, { projectPath, rawOutput: true });
           const reply = normalizeAgentReply(deps.chooseSafeReply(run, built.lang, "direct", agent));
           deps.sendAgentMessage(agent, reply);
-          void relayReplyToMessenger(options, agent, reply).catch((err) => {
+          void relayReplyToMessenger(options, agent, reply, { messageType }).catch((err) => {
             console.warn(`[messenger-reply] failed to relay direct reply from ${agent.name}: ${String(err)}`);
           });
         } finally {

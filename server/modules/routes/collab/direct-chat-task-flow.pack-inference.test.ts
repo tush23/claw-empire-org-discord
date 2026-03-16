@@ -36,6 +36,16 @@ function setupDb(): DatabaseSync {
       last_used_at INTEGER,
       updated_at INTEGER
     );
+    CREATE TABLE messenger_active_project_context (
+      context_key TEXT PRIMARY KEY,
+      channel TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      session_key TEXT,
+      project_id TEXT,
+      project_path TEXT,
+      project_context TEXT,
+      updated_at INTEGER NOT NULL
+    );
   `);
   db.prepare("INSERT INTO projects (id, name, core_goal, project_path, default_pack_key) VALUES (?, ?, ?, ?, ?)").run(
     "project-1",
@@ -109,6 +119,74 @@ describe("direct-chat task flow pack inference", () => {
         workflow_pack_key: string;
       };
       expect(row.workflow_pack_key).toBe("video_preprod");
+    } finally {
+      db.close();
+    }
+  });
+
+  it("resolved project is persisted as active conversation context", () => {
+    const db = setupDb();
+    try {
+      const flow = createDirectTaskFlow({
+        db: db as any,
+        nowMs: () => 1000,
+        randomDelay: () => 0,
+        broadcast: () => {},
+        appendTaskLog: () => {},
+        recordTaskCreationAudit: () => {},
+        resolveLang: () => "ko",
+        detectProjectPath: () => null,
+        normalizeTextField: (value: unknown) => (typeof value === "string" ? value.trim() || null : null),
+        resolveProjectFromOptions: () => ({
+          id: "project-1",
+          name: "Demo",
+          projectPath: "/tmp/demo",
+          coreGoal: "goal",
+        }),
+        buildRoundGoal: () => "round",
+        getDeptName: () => "기획팀",
+        l: (ko: string[], en: string[], ja?: string[], zh?: string[]) => ({
+          ko,
+          en,
+          ja: ja ?? en,
+          zh: zh ?? en,
+        }),
+        pickL: (pool: any) => pool.ko[0],
+        registerTaskMessengerRoute: () => {},
+        isTaskWorkflowInterrupted: () => false,
+        startTaskExecutionForAgent: () => {},
+        handleTaskDelegation: () => {},
+        sendInCharacterAutoMessage: () => {},
+      });
+
+      flow.runTaskFlowWithResolvedProject(
+        {
+          id: "planning-lead",
+          name: "Rian",
+          name_ko: "리안",
+          role: "team_leader",
+          personality: null,
+          status: "idle",
+          department_id: "planning",
+          current_task_id: null,
+          avatar_emoji: "🎬",
+          cli_provider: "claude",
+          oauth_account_id: null,
+          api_provider_id: null,
+          api_model: null,
+          cli_model: null,
+          cli_reasoning_level: null,
+        },
+        "현재 프로젝트 진행해줘",
+        { projectId: "project-1", messengerChannel: "discord", messengerTargetId: "channel:123", messengerSessionKey: "discord:ops" },
+        "ko",
+      );
+
+      const row = db.prepare("SELECT project_id, project_path FROM messenger_active_project_context WHERE context_key = ?").get(
+        "discord:ops",
+      ) as { project_id: string; project_path: string };
+      expect(row.project_id).toBe("project-1");
+      expect(row.project_path).toBe("/tmp/demo");
     } finally {
       db.close();
     }

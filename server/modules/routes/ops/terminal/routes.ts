@@ -4,9 +4,10 @@ import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import { buildTaskInterruptControlToken } from "../../../../security/auth.ts";
 import { buildTerminalProgressHints } from "./progress-hints.ts";
 import { prettyStreamJson } from "./pretty-stream-json.ts";
+import { buildRichEmbed } from "../../../services/discord-embed-utils.ts";
 
 export function registerTaskTerminalRoutes(ctx: RuntimeContext): void {
-  const { app, logsDir, hasStructuredJsonLines, db, taskExecutionSessions, ensureTaskExecutionSession } = ctx;
+  const { app, logsDir, hasStructuredJsonLines, db, taskExecutionSessions, ensureTaskExecutionSession, notifyTaskStatus } = ctx;
 
   app.get("/api/tasks/:id/terminal", (req, res) => {
     const id = String(req.params.id);

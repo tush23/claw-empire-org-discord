@@ -112,6 +112,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
   const getRecentChanges = __ctx.getRecentChanges;
   const getRecentConversationContext = __ctx.getRecentConversationContext;
   const getTaskContinuationContext = __ctx.getTaskContinuationContext;
+  const getEnrichedContext = __ctx.getEnrichedContext;
   const hasExplicitWarningFixRequest = __ctx.hasExplicitWarningFixRequest;
   const hasStructuredJsonLines = __ctx.hasStructuredJsonLines;
   const getNextHttpAgentPid = __ctx.getNextHttpAgentPid;
@@ -456,6 +457,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     getDeptRoleConstraint,
     getRecentConversationContext,
     getTaskContinuationContext,
+    getEnrichedContext,
     getRecentChanges,
     ensureClaudeMd,
     pickL,

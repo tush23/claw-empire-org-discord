@@ -154,6 +154,7 @@ export interface BaseRuntimeContext {
   ): Promise<boolean>;
   recordTaskCreationAudit(input: TaskCreationAuditInput): void;
   setTaskCreationAuditCompletion(taskId: string, completed: boolean): void;
+  notifyTaskStatus(taskId: string, title: string, status: string, lang?: string): void;
 
   // Re-exported library constructors
   WebSocket: typeof import("ws").WebSocket;
@@ -200,6 +201,7 @@ export interface WorkflowCoreExports {
   hasStructuredJsonLines: (...args: any[]) => any;
   getRecentConversationContext: (...args: any[]) => any;
   getTaskContinuationContext: (...args: any[]) => any;
+  getEnrichedContext: (...args: any[]) => any;
   sleepMs(ms: number): Promise<void>;
   randomDelay: (...args: any[]) => any;
   getAgentDisplayName: (...args: any[]) => any;

@@ -16,7 +16,7 @@ type CreateConversationContextToolsDeps = {
 export function createConversationContextTools(deps: CreateConversationContextToolsDeps) {
   const { db, normalizeStreamChunk, summarizeForMeetingBubble } = deps;
 
-  function getRecentConversationContext(agentId: string, limit = 10): string {
+  function getRecentConversationContext(agentId: string, limit = 20): string {
     const msgs = db
       .prepare(
         `
@@ -44,7 +44,7 @@ export function createConversationContextTools(deps: CreateConversationContextTo
     const lines = msgs.reverse().map((m) => {
       const role = m.sender_type === "ceo" ? "CEO" : "Agent";
       const type = m.message_type !== "chat" ? ` [${m.message_type}]` : "";
-      const content = m.content.length > 500 ? m.content.slice(0, 500) + "...[truncated]" : m.content;
+      const content = m.content.length > 1000 ? m.content.slice(0, 1000) + "...[truncated]" : m.content;
       return `${role}${type}: ${content}`;
     });
 

@@ -9,7 +9,6 @@ import {
   consumeInterruptPrompts,
   loadPendingInterruptPrompts,
 } from "../core/interrupt-injection-tools.ts";
-import { createMemoryService } from "../../services/memory.ts";
 
 type CreateExecutionStartTaskToolsDeps = {
   nowMs: RuntimeContext["nowMs"];
@@ -25,6 +24,7 @@ type CreateExecutionStartTaskToolsDeps = {
   getDeptRoleConstraint: RuntimeContext["getDeptRoleConstraint"];
   getRecentConversationContext: RuntimeContext["getRecentConversationContext"];
   getTaskContinuationContext: RuntimeContext["getTaskContinuationContext"];
+  getEnrichedContext: (params: { agentId: string; query?: string; memoryLimit?: number; convLimit?: number }) => string;
   getRecentChanges: RuntimeContext["getRecentChanges"];
   ensureClaudeMd: RuntimeContext["ensureClaudeMd"];
   pickL: RuntimeContext["pickL"];
@@ -55,13 +55,12 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     resolveProjectPath,
     createWorktree,
     getDeptRoleConstraint,
-    getRecentConversationContext,
     getTaskContinuationContext,
+    getEnrichedContext,
     getRecentChanges,
     ensureClaudeMd,
     pickL,
     l,
-    buildAvailableSkillsPromptBlock,
     buildTaskExecutionPrompt,
     hasExplicitWarningFixRequest,
     getNextHttpAgentPid,
@@ -182,24 +181,18 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     const deptPromptRaw = deptId ? getDepartmentPromptForPack(db as any, taskData.workflow_pack_key, deptId) : null;
     const deptPrompt = typeof deptPromptRaw === "string" ? deptPromptRaw.trim() : "";
     const deptPromptBlock = deptPrompt ? `[Department Shared Prompt]\n${deptPrompt}` : "";
-    const conversationCtx = getRecentConversationContext(execAgent.id);
+    
     const continuationCtx = getTaskContinuationContext(taskId);
     const recentChanges = getRecentChanges(projPath, taskId);
 
-    // Inject memories
-    let memoryPromptBlock = "";
-    try {
-      const memoryService = createMemoryService(db);
-      const memories = memoryService.getAgentMemories(execAgent.id, 5) as Array<{ memory_type: string; content: string }>;
-      if (memories && memories.length > 0) {
-        memoryPromptBlock = "[Core Memories]\n" + memories.map(m => {
-          const content = m.content.length > 300 ? m.content.slice(0, 300) + "...[truncated]" : m.content;
-          return `- [${m.memory_type}] ${content}`;
-        }).join("\n");
-      }
-    } catch (err) {
-      console.warn("Failed to load agent memories:", err);
-    }
+    // Unified context enrichment
+    const enrichedCtx = getEnrichedContext({
+      agentId: execAgent.id,
+      query: taskData.title,
+      memoryLimit: 15,
+      convLimit: 20,
+    });
+
     if (provider === "claude") {
       ensureClaudeMd(projPath, worktreePath);
     }
@@ -228,48 +221,27 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
       l(
         ["위 작업을 충분히 완수하세요. 필요 시 연속 실행 요약과 대화 맥락을 참고하세요."],
         [
-          "Please complete the task above thoroughly. Use the continuation brief and conversation context above if relevant.",
+          "Please complete the task above thoroughly. Use the continuation brief and enriched context above if relevant.",
         ],
-        ["上記タスクを丁寧に完了してください。必要に応じて継続要約と会話コンテキストを参照してください。"],
+        ["上記タ스크를丁寧に完了してください。必要に応じて継続要約と会話コンテキストを参照してください。"],
         ["请完整地完成上述任务。可按需参考连续执行摘要与会话上下文。"],
       ),
       taskLang,
     );
-    let injectedSkillBlock = "";
-    try {
-      const skills = db.prepare("SELECT skill_repo FROM agent_skills WHERE agent_id = ?").all(execAgent.id) as Array<{ skill_repo: string }>;
-      if (skills && skills.length > 0) {
-        const primarySkill = skills[0].skill_repo;
-        if (primarySkill.startsWith("local/")) {
-          const fs = require("node:fs");
-          const fsPath = require("node:path");
-          const relativePath = primarySkill.replace(/^local\//, "");
-          const absoluteSkillPath = fsPath.join(process.cwd(), relativePath);
-          if (fs.existsSync(absoluteSkillPath)) {
-            const skillContent = fs.readFileSync(absoluteSkillPath, "utf-8");
-            injectedSkillBlock = `[Assigned Skill Directive]\nYou must strictly adhere to the following assigned skill template and execute your task according to its guidelines:\n\n${skillContent}\n\n`;
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to inject agent primary skill:", err);
-    }
 
     const spawnPrompt = buildTaskExecutionPrompt(
       [
         `[Task Session] id=${executionSession.sessionId} owner=${executionSession.agentId} provider=${executionSession.provider}`,
         "This session is scoped to this task only. Keep context continuity inside this task session and do not mix with other projects.",
-        injectedSkillBlock,
         recentChanges ? `[Recent Changes]\n${recentChanges}` : "",
         `[Task] ${taskData.title}`,
         taskData.description ? `\n${taskData.description}` : "",
         workflowPackGuidance ? `\n[Workflow Pack Execution Rules]\n${workflowPackGuidance}` : "",
         continuationCtx,
-        conversationCtx,
+        enrichedCtx,
         `\n---`,
         `Agent: ${execAgent.name} (${roleLabel}, ${deptName})`,
         execAgent.personality ? `Personality: ${execAgent.personality}` : "",
-        memoryPromptBlock,
         deptConstraint,
         deptPromptBlock,
         `NOTE: You are working in an isolated Git worktree branch (climpire/${taskId.slice(0, 8)}). Commit your changes normally.`,

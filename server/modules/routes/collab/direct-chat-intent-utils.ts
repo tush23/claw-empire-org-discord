@@ -8,12 +8,14 @@ export function shouldTreatDirectChatAsTask(ceoMessage: string, messageType: str
   if (/^\s*(task|todo|업무|지시|작업|할일)\s*[:-]/i.test(text)) return true;
 
   const taskKeywords =
-    /(테스트|검증|확인해|진행해|수정해|구현해|반영해|처리해|해줘|부탁|검토|검수|리뷰|평가|분석|보고서|작성해|파악|업무|작업|요청|fix|implement|refactor|test|verify|check|review|audit|analyze|analysis|report|run|apply|update|debug|investigate|対応|確認|修正|実装|レビュー|監査|分析|报告|评估|测试|检查|修复|处理|审查|审核)/i;
+    /(테스트|검증|확인해|진행해|수정해|구현해|반영해|처리해|해줘|부탁|검토|검수|평가|분석|작성해|파악|업무|작업|요청|fix|implement|refactor|test|verify|run|apply|update|debug|investigate|対応|確認|修正|実装|監査|分析|报告|评估|测试|检查|修复|处理|审查|审核)/i;
   if (taskKeywords.test(text)) return true;
 
   const requestTone =
     /(해주세요|해 주세요|부탁해|부탁합니다|해줄래|해줘요|please|can you|could you|would you|お願いします|してください|请|麻烦)/i;
-  if (requestTone.test(text) && text.length >= 12) return true;
+  const requestWorkHint =
+    /(work|task|fix|implement|review|report|analy|investigat|issue|bug|오류|수정|검토|리뷰|작업|업무|해줘)/i;
+  if (requestTone.test(text) && text.length >= 12 && requestWorkHint.test(text)) return true;
 
   const requestIntent =
     /(필요해|필요합니다|원해|원합니다|받고싶|받고 싶|해보고 싶|want|need|i need|i want|してほしい|必要|想要|需要)/i;
@@ -41,15 +43,30 @@ export function isProjectProgressInquiry(text: string, messageType: string = "ch
     /(진행\s*상황|진행상황|진척|현황|어디까지|상태\s*(어때|어떄|어떤|좀|확인)|업데이트|task\s*현황|tasks?\s*상황)/i,
     /(project|task).*(status|progress|update|where are we|how far)/i,
     /(status|progress|update).*(project|task)/i,
+    /(current|latest|now).*(progress\s*report|status\s*report|project\s*report)/i,
+    /(progress\s*report|status\s*report).*(current|latest|now)?/i,
     /(進捗|状況|ステータス|どこまで|更新)/i,
     /(进度|状态|进展|到哪了|更新)/i,
+    /(what|any|open|pending)\s+tasks?(\s+are\s+(open|available|pending|there))?/i,
+    /(tasks?\s+(open|available|pending|left|remaining))/i,
+    /(pending\s+tasks?|open\s+tasks?|available\s+tasks?)/i,
+    /(what|any|current)\s+blockers?.*/i,
+    /blockers?/i,
+    /(blockers?\s*(있어|있나요|알려줘))/i,
+    /(블로커|미해결)/i,
+    /(project\s+report\s*\?*)/i,
   ];
   if (!progressPatterns.some((pattern) => pattern.test(normalized))) return false;
 
-  const projectScopeHints = [/(프로젝트|project|task|tasks|업무|작업)/i, /(このプロジェクト|项目|任务|進捗)/i];
+  const blockerMatched = /(blockers?|블로커|미해결)/i.test(normalized);
+  const projectScopeHints = [
+    /(프로젝트|project|task|tasks|업무|작업|report)/i,
+    /(このプロジェクト|项目|任务|進捗|報告|报告)/i,
+  ];
   return (
     projectScopeHints.some((pattern) => pattern.test(normalized)) ||
-    /어디까지|how far|どこまで|到哪了/i.test(normalized)
+    blockerMatched ||
+    /어디까지|how far|どこまで|到哪了|progress\s*report|status\s*report/i.test(normalized)
   );
 }
 
