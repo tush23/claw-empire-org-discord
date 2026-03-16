@@ -3,7 +3,7 @@
 ## Phase 1: State Persistence (Tier 2 - Warm Memory)
 Goal: Create a structured database schema to store project summaries, task lists, and the "Entity Ledger" for the AI agents.
 
-- [ ] Task: Create SQLite schema for `ProjectSummaries` and `EntityLedger` tables.
+- [x] Task: Create SQLite schema for `ProjectSummaries` and `EntityLedger` tables. 316bc7b
 - [ ] Task: Implement `PersistenceService` in Express to CRUD Tier 2 data.
 - [ ] Task: Create a TDD test for the `PersistenceService` to ensure correct state storage and retrieval.
 - [ ] Task: Implement `get_project_summary` and `get_entity_ledger` tools for AI agents.
