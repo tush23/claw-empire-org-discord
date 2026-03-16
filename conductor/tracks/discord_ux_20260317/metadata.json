@@ -1,0 +1,8 @@
+{
+  "track_id": "discord_ux_20260317",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-03-17T10:00:00Z",
+  "updated_at": "2026-03-17T10:00:00Z",
+  "description": "Discord UX Optimization: Threading, Burst handling, Reaction visual feedback, and Edge cases."
+}
