@@ -401,6 +401,27 @@ CREATE TABLE IF NOT EXISTS messenger_active_project_context (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS project_summaries (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  summary TEXT NOT NULL,
+  context_window_snapshot TEXT,
+  token_count INTEGER,
+  created_at INTEGER DEFAULT (unixepoch()*1000)
+);
+
+CREATE TABLE IF NOT EXISTS entity_ledger (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  entity_type TEXT NOT NULL CHECK(entity_type IN ('component','api_endpoint','db_schema','tech_decision')),
+  entity_name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  metadata_json TEXT,
+  created_at INTEGER DEFAULT (unixepoch()*1000),
+  updated_at INTEGER DEFAULT (unixepoch()*1000),
+  UNIQUE(project_id, entity_type, entity_name)
+);
+
 CREATE INDEX IF NOT EXISTS idx_subtasks_task ON subtasks(task_id);
 CREATE INDEX IF NOT EXISTS idx_task_report_archives_root ON task_report_archives(root_task_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_project_review_decision_states_updated
@@ -436,6 +457,9 @@ CREATE INDEX IF NOT EXISTS idx_agent_learning_patterns ON agent_learning_pattern
 CREATE INDEX IF NOT EXISTS idx_discord_speech_throttle_last_sent ON discord_speech_throttle(last_sent_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discord_reply_threads_updated ON discord_reply_threads(updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_messenger_active_project_context_updated ON messenger_active_project_context(updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_project_summaries_project ON project_summaries(project_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_entity_ledger_project ON entity_ledger(project_id, entity_type);
+
 
 CREATE TABLE IF NOT EXISTS api_providers (
   id TEXT PRIMARY KEY,
