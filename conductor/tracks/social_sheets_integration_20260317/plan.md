@@ -1,0 +1,42 @@
+# Implementation Plan: Social Media and Google Sheets Integrations (2026-03-17)
+
+## Phase 1: OAuth Foundation & Storage
+Establish the core authentication infrastructure to securely handle external connections.
+
+- [ ] Task: Research and define OAuth 2.0 scopes and endpoints for X, Instagram, Reddit, Threads, and Google.
+- [ ] Task: Write Tests for OAuth token encryption, storage, and retrieval logic in the database (Red Phase)
+- [ ] Task: Implement SQLite schema updates and token management logic (Green Phase)
+- [ ] Task: Write Tests for UI connection management (connect/disconnect flows) (Red Phase)
+- [ ] Task: Implement connection management UI components in the dashboard (Green Phase)
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: OAuth Foundation & Storage' (Protocol in workflow.md)
+
+## Phase 2: Social Media API Integration
+Implement the core API clients for the social platforms.
+
+- [ ] Task: Write Tests for X (Twitter) API client (post and read endpoints) (Red Phase)
+- [ ] Task: Implement X API client with rate limit handling (Green Phase)
+- [ ] Task: Write Tests for Instagram API client (post and read endpoints) (Red Phase)
+- [ ] Task: Implement Instagram API client with rate limit handling (Green Phase)
+- [ ] Task: Write Tests for Reddit API client (post and read endpoints) (Red Phase)
+- [ ] Task: Implement Reddit API client with rate limit handling (Green Phase)
+- [ ] Task: Write Tests for Threads API client (post and read endpoints) (Red Phase)
+- [ ] Task: Implement Threads API client with rate limit handling (Green Phase)
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Social Media API Integration' (Protocol in workflow.md)
+
+## Phase 3: Google Sheets API Integration
+Implement the bidirectional data access for Google Sheets.
+
+- [ ] Task: Write Tests for Google Sheets API client (read cell/range data) (Red Phase)
+- [ ] Task: Implement Google Sheets read functionality (Green Phase)
+- [ ] Task: Write Tests for Google Sheets API client (update/append data) (Red Phase)
+- [ ] Task: Implement Google Sheets write functionality (Green Phase)
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Google Sheets API Integration' (Protocol in workflow.md)
+
+## Phase 4: Agent Tool Exposure
+Wire the new API clients into the agent execution environment as actionable tools.
+
+- [ ] Task: Write Tests for social media agent tools (`post_to_social`, `read_social_feed`) (Red Phase)
+- [ ] Task: Implement and register social media tools in the agent runtime (Green Phase)
+- [ ] Task: Write Tests for Google Sheets agent tools (`read_google_sheet`, `update_google_sheet`) (Red Phase)
+- [ ] Task: Implement and register Google Sheets tools in the agent runtime (Green Phase)
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Agent Tool Exposure' (Protocol in workflow.md)
