@@ -12,6 +12,10 @@ export type DelegationOptions = {
   messengerChannel?: MessengerChannel;
   messengerTargetId?: string | null;
   messengerSessionKey?: string | null;
+  messengerMessageId?: string | null;
+  task_title?: string;
+  discord_thread_key?: string;
+  prefer_threaded_overflow?: boolean;
 };
 
 type ProjectLookupRow = {

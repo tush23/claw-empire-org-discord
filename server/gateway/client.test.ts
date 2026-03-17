@@ -139,6 +139,42 @@ describe("gateway client", () => {
     expect(body.chat_id).toBe("-100222");
   });
 
+  it("sendMessengerMessage supports Discord reply message reference", async () => {
+    const dbPath = createTestDb({
+      messengerChannels: {
+        discord: {
+          token: "discord-token",
+          sessions: [{ id: "dc-1", name: "Discord", targetId: "987654", enabled: true }],
+        },
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, id: "reply-123" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+
+    const gateway = await importGatewayModule({
+      DB_PATH: dbPath,
+      OPENCLAW_CONFIG: undefined,
+    });
+
+    await gateway.sendMessengerMessage({
+      channel: "discord",
+      targetId: "987654",
+      text: "Hello with reply",
+      reply_to_message_id: "orig-456",
+    });
+
+    const calls = fetchMock.mock.calls as Array<[string, RequestInit | undefined]>;
+    const discordCall = calls.find(([url]) => url.includes("discord.com/api/v10/channels"));
+    expect(discordCall).toBeDefined();
+    const body = JSON.parse(String(discordCall?.[1]?.body ?? "{}"));
+    expect(body.message_reference).toEqual({ message_id: "orig-456" });
+  });
+
   it("notifyTaskStatus는 Discord wake 전송에서 429를 재시도하고 상태 색상을 포함한다", async () => {
     const dbPath = createTestDb({
       messengerChannels: {

@@ -51,6 +51,8 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
   const randomDelay = __ctx.randomDelay;
   const recordTaskCreationAudit = __ctx.recordTaskCreationAudit;
   const runAgentOneShot = __ctx.runAgentOneShot;
+  const sendMessengerReaction = __ctx.sendMessengerReaction;
+  const sendMessengerSessionReaction = __ctx.sendMessengerSessionReaction;
   const seedApprovedPlanSubtasks = __ctx.seedApprovedPlanSubtasks;
   const spawnCliAgent = __ctx.spawnCliAgent;
   const startPlannedApprovalMeeting = __ctx.startPlannedApprovalMeeting;
@@ -324,6 +326,9 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     receiverType: string = "agent",
     receiverId: string | null = null,
     taskId: string | null = null,
+    messengerChannel: string | null = null,
+    messengerTargetId: string | null = null,
+    messengerMessageId: string | null = null,
   ): void {
     const id = randomUUID();
     const t = nowMs();
@@ -344,10 +349,26 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     try {
       db.prepare(
         `
-      INSERT INTO messages (id, sender_type, sender_id, receiver_type, receiver_id, content, message_type, task_id, created_at)
-      VALUES (?, 'agent', ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO messages (
+        id, sender_type, sender_id, receiver_type, receiver_id,
+        content, message_type, task_id, messenger_channel, messenger_target_id, messenger_message_id,
+        created_at
+      )
+      VALUES (?, 'agent', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
-      ).run(id, agent.id, receiverType, receiverId, content, messageType, persistedTaskId, t);
+      ).run(
+        id,
+        agent.id,
+        receiverType,
+        receiverId,
+        content,
+        messageType,
+        persistedTaskId,
+        messengerChannel,
+        messengerTargetId,
+        messengerMessageId,
+        t,
+      );
     } catch (err) {
       if (persistedTaskId && isForeignKeyError(err)) {
         // Task row can disappear between async timers and insert time; fall back to task-less message.
@@ -355,10 +376,26 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
           persistedTaskId = null;
           db.prepare(
             `
-          INSERT INTO messages (id, sender_type, sender_id, receiver_type, receiver_id, content, message_type, task_id, created_at)
-          VALUES (?, 'agent', ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO messages (
+            id, sender_type, sender_id, receiver_type, receiver_id,
+            content, message_type, task_id, messenger_channel, messenger_target_id, messenger_message_id,
+            created_at
+          )
+          VALUES (?, 'agent', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
-          ).run(id, agent.id, receiverType, receiverId, content, messageType, null, t);
+          ).run(
+            id,
+            agent.id,
+            receiverType,
+            receiverId,
+            content,
+            messageType,
+            null,
+            messengerChannel,
+            messengerTargetId,
+            messengerMessageId,
+            t,
+          );
         } catch (fallbackErr) {
           console.warn(`[sendAgentMessage] drop message after FK fallback failure: ${String(fallbackErr)}`);
           return;
@@ -823,6 +860,8 @@ export function registerRoutesPartB(ctx: RuntimeContext): RouteCollabExports {
     l,
     pickL,
     sendAgentMessage,
+    sendMessengerReaction,
+    sendMessengerSessionReaction,
     registerTaskMessengerRoute,
     chooseSafeReply,
     buildCliFailureMessage,

@@ -61,16 +61,33 @@ export type DirectChatDeps = {
     receiverType?: string,
     receiverId?: string | null,
     taskId?: string | null,
+    messengerChannel?: string | null,
+    messengerTargetId?: string | null,
   ) => void;
+  sendMessengerReaction: (params: {
+    channel: import("../../../gateway/client").MessengerChannel;
+    targetId: string;
+    messageId: string;
+    emoji: string;
+  }) => Promise<void>;
+  sendMessengerSessionReaction: (sessionKey: string, messageId: string, emoji: string) => Promise<void>;
   registerTaskMessengerRoute: (taskId: string, options?: DelegationOptions) => void;
   chooseSafeReply: (run: DirectReplyPayload, lang: Lang, context: "direct", agent: AgentRow) => string;
   buildCliFailureMessage: (agent: AgentRow, lang: Lang, reason: string) => string;
-  buildDirectReplyPrompt: (agent: AgentRow, ceoMessage: string, messageType: string) => DirectReplyBuild;
+  buildDirectReplyPrompt: (
+    agent: AgentRow,
+    ceoMessage: string,
+    messageType: string,
+    projectId?: string,
+    options?: DelegationOptions,
+  ) => DirectReplyBuild;
   getEnrichedContext: (params: {
     agentId: string;
     query?: string;
     memoryLimit?: number;
     convLimit?: number;
+    messengerChannel?: string | null;
+    messengerTargetId?: string | null;
   }) => string;
   runAgentOneShot: (
     agent: AgentRow,

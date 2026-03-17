@@ -16,10 +16,13 @@ type CreateConversationContextToolsDeps = {
 export function createConversationContextTools(deps: CreateConversationContextToolsDeps) {
   const { db, normalizeStreamChunk, summarizeForMeetingBubble } = deps;
 
-  function getRecentConversationContext(agentId: string, limit = 20): string {
-    const msgs = db
-      .prepare(
-        `
+  function getRecentConversationContext(
+    agentId: string,
+    limit = 20,
+    messengerChannel?: string | null,
+    messengerTargetId?: string | null,
+  ): string {
+    let query = `
     SELECT sender_type, sender_id, content, message_type, created_at
     FROM messages
     WHERE (
@@ -27,17 +30,27 @@ export function createConversationContextTools(deps: CreateConversationContextTo
       OR (sender_type = 'agent' AND sender_id = ?)
       OR (receiver_type = 'all')
     )
+    `;
+    const params: any[] = [agentId, agentId];
+
+    if (messengerChannel && messengerTargetId) {
+      query += ` AND messenger_channel = ? AND messenger_target_id = ? `;
+      params.push(messengerChannel, messengerTargetId);
+    }
+
+    query += `
     ORDER BY created_at DESC
     LIMIT ?
-  `,
-      )
-      .all(agentId, agentId, limit) as Array<{
-        sender_type: string;
-        sender_id: string | null;
-        content: string;
-        message_type: string;
-        created_at: number;
-      }>;
+    `;
+    params.push(limit);
+
+    const msgs = db.prepare(query).all(...params) as Array<{
+      sender_type: string;
+      sender_id: string | null;
+      content: string;
+      message_type: string;
+      created_at: number;
+    }>;
 
     if (msgs.length === 0) return "";
 

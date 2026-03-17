@@ -811,4 +811,34 @@ function ensureNotificationsSchema(db: DbLike): void {
   } catch {
     /* already exists */
   }
+
+  // Messenger context for individual messages
+  try {
+    db.exec("ALTER TABLE messages ADD COLUMN messenger_channel TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE messages ADD COLUMN messenger_target_id TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec("ALTER TABLE messages ADD COLUMN messenger_message_id TEXT");
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS discord_processed_reactions (
+        message_id TEXT NOT NULL,
+        emoji TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        processed_at INTEGER DEFAULT (unixepoch()*1000),
+        PRIMARY KEY (message_id, emoji, user_id)
+      )
+    `);
+  } catch {
+    /* already exists */
+  }
 }

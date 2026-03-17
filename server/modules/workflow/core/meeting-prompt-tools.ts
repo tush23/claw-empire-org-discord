@@ -105,12 +105,13 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
     ceoMessage: string,
     messageType: string,
     projectId?: string,
+    options: DelegationOptions = {},
   ): { prompt: string; lang: string } {
     const lang = resolveLang(ceoMessage);
     const deptName = getDeptName(agent.department_id ?? "");
     const role = getRoleLabel(agent.role, lang);
     const deptConstraint = agent.department_id ? getDeptRoleConstraint(agent.department_id, deptName) : "";
-    
+
     // Enrich with relevant memories and conversation
     const enrichedCtx = getEnrichedContext({
       agentId: agent.id,
@@ -118,8 +119,9 @@ export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {
       query: ceoMessage,
       memoryLimit: 12,
       convLimit: 20,
+      messengerChannel: options.messengerChannel,
+      messengerTargetId: options.messengerTargetId,
     });
-
     const typeHint =
       messageType === "report"
         ? "CEO requested a report update."

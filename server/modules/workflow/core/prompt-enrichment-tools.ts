@@ -47,8 +47,18 @@ export function createPromptEnrichmentService(deps: PromptEnrichmentDeps) {
     query?: string;
     memoryLimit?: number;
     convLimit?: number;
+    messengerChannel?: string | null;
+    messengerTargetId?: string | null;
   }): string {
-    const { agentId, projectId, query = "", memoryLimit = 10, convLimit = 20 } = params;
+    const {
+      agentId,
+      projectId,
+      query = "",
+      memoryLimit = 10,
+      convLimit = 20,
+      messengerChannel,
+      messengerTargetId,
+    } = params;
 
     // 1. Fetch relevant memories (Keyword-based ranking)
     const memories = memoryService.findRelevantMemories(agentId, query, memoryLimit) as any[];
@@ -130,7 +140,7 @@ Use these tools when you need more specific details not present in the proactive
     }
 
     // 5. Fetch recent conversation context
-    const convCtx = getRecentConversationContext(agentId, convLimit);
+    const convCtx = getRecentConversationContext(agentId, convLimit, messengerChannel, messengerTargetId);
 
     // 6. Combine Context Blocks
     return [skillBlock, patternsBlock, memoryBlock, ledgerBlock, convCtx].filter(Boolean).join("\n\n");

@@ -1,13 +1,13 @@
 # Implementation Plan: Managed AI Agent Context (3-Tier Architecture)
 
-## Phase 1: State Persistence (Tier 2 - Warm Memory)
+## Phase 1: State Persistence (Tier 2 - Warm Memory) [checkpoint: 56f2ead]
 Goal: Create a structured database schema to store project summaries, task lists, and the "Entity Ledger" for the AI agents.
 
 - [x] Task: Create SQLite schema for `ProjectSummaries` and `EntityLedger` tables. 316bc7b
 - [x] Task: Implement `PersistenceService` in Express to CRUD Tier 2 data. 1eaa38e
 - [x] Task: Create a TDD test for the `PersistenceService` to ensure correct state storage and retrieval. 1eaa38e
 - [x] Task: Implement `get_project_summary` and `get_entity_ledger` tools for AI agents. 452a318
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: State Persistence' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: State Persistence' (Protocol in workflow.md) 56f2ead
 
 ## Phase 2: Hot Memory & Summarization Loop (Tier 1 - Hot Memory)
 Goal: Implement the "Immediate Window" with a sliding window, rule anchoring, and automated summarization.

@@ -6,6 +6,8 @@ import {
   sendMessengerSessionMessage,
   sendMessengerSessionTyping,
   sendMessengerTyping,
+  sendMessengerReaction,
+  sendMessengerSessionReaction,
   type MessengerChannel,
 } from "../../../gateway/client.ts";
 import { isMessengerChannel } from "../../../messenger/channels.ts";
@@ -21,6 +23,8 @@ type DirectReplyRuntimeDeps = Pick<
   | "nowMs"
   | "broadcast"
   | "sendAgentMessage"
+  | "sendMessengerReaction"
+  | "sendMessengerSessionReaction"
   | "resolveProjectPath"
   | "detectProjectPath"
   | "buildDirectReplyPrompt"
@@ -111,7 +115,10 @@ function splitLeadAndBody(text: string): { lead: string; body: string } {
       body: trimmed.slice(doubleNewline + 2).trim(),
     };
   }
-  const lines = trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   if (lines.length <= 1) return { lead: trimmed, body: "" };
   return {
     lead: lines[0] ?? "",
@@ -148,10 +155,7 @@ function formatStructuredReportContent(rawContent: string): string {
   if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
   const { lead, body } = splitLeadAndBody(rawContent);
   const description = lead || rawContent.trim();
-  const inferredTask =
-    description.match(/'([^']{3,120})'/)?.[1] ??
-    description.match(/"([^"]{3,120})"/)?.[1] ??
-    "";
+  const inferredTask = description.match(/'([^']{3,120})'/)?.[1] ?? description.match(/"([^"]{3,120})"/)?.[1] ?? "";
   const reportLines = ["STATUS: Report Update"];
   if (inferredTask) reportLines.push(`TASK: ${inferredTask}`);
   if (body) reportLines.push(`NEXT STEP: Review the latest update details below.`);
@@ -162,14 +166,21 @@ function formatStructuredReportContent(rawContent: string): string {
 
 function formatStructuredProgressContent(rawContent: string): string {
   if (hasStructuredDiscordLabels(rawContent)) return rawContent.trim();
-  const lines = rawContent.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = rawContent
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   let lead = "";
   const labeled: string[] = [];
   const recentUpdates: string[] = [];
   let inRecent = false;
   for (const line of lines) {
     const normalized = line.replace(/^-\s*/, "");
-    if (!lead && !/^(PROJECT|TOTAL|COMPLETION|STATUS|RECENT UPDATES)\s*:/i.test(normalized) && !/^Recent updates:?$/i.test(normalized)) {
+    if (
+      !lead &&
+      !/^(PROJECT|TOTAL|COMPLETION|STATUS|RECENT UPDATES)\s*:/i.test(normalized) &&
+      !/^Recent updates:?$/i.test(normalized)
+    ) {
       lead = line;
       continue;
     }
@@ -243,59 +254,85 @@ export function formatDiscordRelayContent(rawContent: string, context: DiscordRe
 }
 
 export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
+  async function addMessengerReaction(options: DelegationOptions, emoji: string) {
+    const channel = options.messengerChannel;
+    const targetId = options.messengerTargetId;
+    const messageId = options.messengerMessageId;
+    if (!channel || !targetId || !messageId || channel !== "discord") return;
+
+    try {
+      await deps.sendMessengerReaction({
+        channel,
+        targetId,
+        messageId,
+        emoji,
+      });
+    } catch (err) {
+      console.warn(`[messenger-reaction] failed to add ${emoji}: ${String(err)}`);
+    }
+  }
+
   async function relayReplyToMessenger(
     options: DelegationOptions,
     agent: AgentRow,
     rawContent: string,
     context: DiscordRelayContext = {},
-  ): Promise<void> {
+  ): Promise<{ messageId?: string }> {
     const channel = options.messengerChannel;
     const targetId = (options.messengerTargetId || "").trim();
     const sessionKey = (options.messengerSessionKey || "").trim();
-    if (!isMessengerChannel(channel) || !targetId) return;
+    if (!isMessengerChannel(channel) || !targetId) return {};
 
     const cleaned = normalizeAgentReply(rawContent);
-    if (!cleaned) return;
-    const relayContent = channel === "discord" ? formatDiscordRelayContent(cleaned, context) : sanitizeRelayContent(cleaned);
+    if (!cleaned) return {};
+    const relayContent =
+      channel === "discord" ? formatDiscordRelayContent(cleaned, context) : sanitizeRelayContent(cleaned);
     const meta = {
       sender_name: agent.name,
       sender_avatar: agent.avatar_emoji,
       agent_status: agent.status,
+      task_title: options.task_title,
+      reply_to_message_id: options.messengerMessageId || undefined,
       discord_thread_key:
-        channel === "discord"
-          ? sessionKey || `${channel}:${targetId}:${context.messageType || "chat"}`
-          : undefined,
-      prefer_threaded_overflow: channel === "discord",
+        options.discord_thread_key ||
+        (channel === "discord" ? sessionKey || `${channel}:${targetId}:${context.messageType || "chat"}` : undefined),
+      prefer_threaded_overflow: options.prefer_threaded_overflow ?? channel === "discord",
     };
+    let lastId: string | undefined;
     if (channel === "discord") {
       if (sessionKey) {
-        await sendMessengerSessionMessage(sessionKey, relayContent, meta);
+        const res = await sendMessengerSessionMessage(sessionKey, relayContent, meta);
+        lastId = res.messageId;
       } else {
-        await sendMessengerMessage({
+        const res = await sendMessengerMessage({
           channel,
           targetId,
           text: relayContent,
           ...meta,
         });
+        lastId = res.messageId;
       }
       console.log(`[messenger-reply] relayed 1 discord payload to ${channel}:${targetId} via ${agent.name}`);
-      return;
+      return { messageId: lastId };
     }
 
     const chunks = splitMessageByLimit(relayContent, getMessengerChunkLimit(channel));
     for (const chunk of chunks) {
       if (sessionKey) {
-        await sendMessengerSessionMessage(sessionKey, chunk, meta);
+        const res = await sendMessengerSessionMessage(sessionKey, chunk, meta);
+        lastId = res.messageId;
       } else {
-        await sendMessengerMessage({
+        const res = await sendMessengerMessage({
           channel,
           targetId,
           text: chunk,
           ...meta,
         });
+        lastId = res.messageId;
       }
     }
     console.log(`[messenger-reply] relayed ${chunks.length} chunk(s) to ${channel}:${targetId} via ${agent.name}`);
+    return { messageId: lastId };
   }
 
   function startMessengerTypingHeartbeat(options: DelegationOptions, agent: AgentRow): () => void {
@@ -424,25 +461,64 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
       taskId = null,
       strictFallback = false,
     } = params;
+
     void (async () => {
+      void addMessengerReaction(options, "👀");
       const content = strictFallback ? fallback : await composeInCharacterAutoMessage(agent, lang, scenario, fallback);
-      deps.sendAgentMessage(agent, content, messageType, "agent", null, taskId);
-      await relayReplyToMessenger(options, agent, content, { messageType, scenario });
+      void addMessengerReaction(options, "📖");
+      deps.sendAgentMessage(
+        agent,
+        content,
+        messageType,
+        "agent",
+        null,
+        taskId,
+        options.messengerChannel ?? null,
+        options.messengerTargetId ?? null,
+      );
+      await relayReplyToMessenger(options, agent, content, { messageType, scenario })
+        .then(() => {
+          void addMessengerReaction(options, "✅");
+        })
+        .catch((err) => {
+          console.warn(`[persona-auto-reply] send failed for ${agent.name}: ${String(err)}`);
+          void addMessengerReaction(options, "❌");
+        });
     })().catch((err) => {
-      console.warn(`[persona-auto-reply] send failed for ${agent.name}: ${String(err)}`);
+      console.warn(`[persona-auto-reply] async failure for ${agent.name}: ${String(err)}`);
+      void addMessengerReaction(options, "❌");
     });
   }
 
-  function insertStreamingMessage(msgId: string, agent: AgentRow, content: string): void {
+
+  function insertStreamingMessage(
+    msgId: string,
+    agent: AgentRow,
+    content: string,
+    options: DelegationOptions = {},
+    messengerMessageId?: string,
+  ): void {
     const endedAt = deps.nowMs();
     deps.db
       .prepare(
         `
-          INSERT INTO messages (id, sender_type, sender_id, receiver_type, receiver_id, content, message_type, task_id, created_at)
-          VALUES (?, 'agent', ?, 'agent', NULL, ?, 'chat', NULL, ?)
+          INSERT INTO messages (
+            id, sender_type, sender_id, receiver_type, receiver_id,
+            content, message_type, task_id, messenger_channel, messenger_target_id, messenger_message_id,
+            created_at
+          )
+          VALUES (?, 'agent', ?, 'agent', NULL, ?, 'chat', NULL, ?, ?, ?, ?)
         `,
       )
-      .run(msgId, agent.id, content, endedAt);
+      .run(
+        msgId,
+        agent.id,
+        content,
+        options.messengerChannel ?? null,
+        options.messengerTargetId ?? null,
+        messengerMessageId ?? null,
+        endedAt,
+      );
     deps.broadcast("chat_stream", {
       phase: "end",
       message_id: msgId,
@@ -461,6 +537,7 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
     const delay = 1000 + Math.random() * 2000;
     setTimeout(() => {
       void (async () => {
+        void addMessengerReaction(options, "👀");
         const stopTyping = startMessengerTypingHeartbeat(options, agent);
         try {
           const activeTask = agent.current_task_id
@@ -477,7 +554,14 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
           const detectedPath = deps.detectProjectPath(ceoMessage);
           const projectPath = detectedPath || (activeTask ? deps.resolveProjectPath(activeTask) : process.cwd());
 
-          const built = deps.buildDirectReplyPrompt(agent, ceoMessage, messageType);
+          const built = deps.buildDirectReplyPrompt(
+            agent,
+            ceoMessage,
+            messageType,
+            options.projectId || undefined,
+            options,
+          );
+          void addMessengerReaction(options, "📖");
 
           console.log(
             `[scheduleAgentReply] agent=${agent.name}, cli_provider=${agent.cli_provider}, api_provider_id=${agent.api_provider_id}, api_model=${agent.api_model}`,
@@ -551,10 +635,16 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
             }
             finalReply = normalizeAgentReply(finalReply);
 
-            insertStreamingMessage(msgId, agent, finalReply);
-            void relayReplyToMessenger(options, agent, finalReply, { messageType }).catch((err) => {
-              console.warn(`[messenger-reply] failed to relay API reply from ${agent.name}: ${String(err)}`);
-            });
+            void relayReplyToMessenger(options, agent, finalReply, { messageType })
+              .then((res) => {
+                insertStreamingMessage(msgId, agent, finalReply, options, res?.messageId);
+                void addMessengerReaction(options, "✅");
+              })
+              .catch((err) => {
+                console.warn(`[messenger-reply] failed to relay API reply from ${agent.name}: ${String(err)}`);
+                insertStreamingMessage(msgId, agent, finalReply, options);
+                void addMessengerReaction(options, "❌");
+              });
             return;
           }
 
@@ -638,25 +728,57 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
             }
             finalReply = normalizeAgentReply(finalReply);
 
-            insertStreamingMessage(msgId, agent, finalReply);
-            void relayReplyToMessenger(options, agent, finalReply, { messageType }).catch((err) => {
-              console.warn(`[messenger-reply] failed to relay OAuth reply from ${agent.name}: ${String(err)}`);
-            });
+            void relayReplyToMessenger(options, agent, finalReply, { messageType })
+              .then((res) => {
+                insertStreamingMessage(msgId, agent, finalReply, options, res?.messageId);
+                void addMessengerReaction(options, "✅");
+              })
+              .catch((err) => {
+                console.warn(`[messenger-reply] failed to relay OAuth reply from ${agent.name}: ${String(err)}`);
+                insertStreamingMessage(msgId, agent, finalReply, options);
+                void addMessengerReaction(options, "❌");
+              });
             return;
           }
 
           const run = await deps.runAgentOneShot(agent, built.prompt, { projectPath, rawOutput: true });
           const reply = normalizeAgentReply(deps.chooseSafeReply(run, built.lang, "direct", agent));
-          deps.sendAgentMessage(agent, reply);
-          void relayReplyToMessenger(options, agent, reply, { messageType }).catch((err) => {
-            console.warn(`[messenger-reply] failed to relay direct reply from ${agent.name}: ${String(err)}`);
-          });
+          void relayReplyToMessenger(options, agent, reply, { messageType })
+            .then((res) => {
+              deps.sendAgentMessage(
+                agent,
+                reply,
+                messageType,
+                "agent",
+                null,
+                null,
+                options.messengerChannel ?? null,
+                options.messengerTargetId ?? null,
+                res.messageId,
+              );
+              void addMessengerReaction(options, "✅");
+            })
+            .catch((err) => {
+              console.warn(`[messenger-reply] failed to relay direct reply from ${agent.name}: ${String(err)}`);
+              deps.sendAgentMessage(
+                agent,
+                reply,
+                messageType,
+                "agent",
+                null,
+                null,
+                options.messengerChannel ?? null,
+                options.messengerTargetId ?? null,
+              );
+              void addMessengerReaction(options, "❌");
+            });
+        } catch (err) {
+          console.warn(`[scheduleAgentReply] async generation failed for ${agent.name}: ${String(err)}`);
+          void addMessengerReaction(options, "❌");
         } finally {
           stopTyping();
         }
-      })().catch((err) => {
-        console.warn(`[scheduleAgentReply] async generation failed for ${agent.name}: ${String(err)}`);
-      });
+      })();
     }, delay);
   }
 

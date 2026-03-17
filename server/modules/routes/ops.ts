@@ -41,6 +41,8 @@ export function registerRoutesPartC(ctx: RuntimeContext): RouteOpsExports {
   const db = __ctx.db;
   const dbPath = __ctx.dbPath;
   const delegatedTaskToSubtask = __ctx.delegatedTaskToSubtask;
+  const deleteMessengerMessage = __ctx.deleteMessengerMessage;
+  const sendMessengerReaction = __ctx.sendMessengerReaction;
   const deptCount = __ctx.deptCount;
   const detectAllCli = __ctx.detectAllCli;
   const endTaskExecutionSession = __ctx.endTaskExecutionSession;

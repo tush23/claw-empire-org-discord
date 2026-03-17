@@ -25,7 +25,11 @@ import { ROUTE_RUNTIME_HELPER_KEYS } from "./modules/runtime-helper-keys.ts";
 import { startLifecycle } from "./modules/lifecycle.ts";
 import { registerApiRoutes } from "./modules/routes.ts";
 import { initializeWorkflow } from "./modules/workflow.ts";
-import { notifyTaskStatus } from "./gateway/client.ts";
+import {
+  notifyTaskStatus,
+  sendMessengerReaction,
+  sendMessengerSessionReaction,
+} from "./gateway/client.ts";
 import {
   createReadSettingString,
   createRunInTransaction,
@@ -144,6 +148,8 @@ const runtimeContext: Record<string, any> & BaseRuntimeContext = {
   recordTaskCreationAudit: securityAudit.recordTaskCreationAudit,
   setTaskCreationAuditCompletion: securityAudit.setTaskCreationAuditCompletion,
   notifyTaskStatus,
+  sendMessengerReaction,
+  sendMessengerSessionReaction,
 
   WebSocketServer,
   express,

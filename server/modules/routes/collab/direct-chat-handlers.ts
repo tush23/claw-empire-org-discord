@@ -155,6 +155,30 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
     }
   }
 
+  async function runLLMSummary(agent: AgentRow, message: string): Promise<string | null> {
+    const prompt = [
+      "Summarize the user's initial query into a very short, professional title (max 60 chars).",
+      "Focus on the core intent.",
+      "",
+      `USER MESSAGE: "${message}"`,
+      "",
+      "Return ONLY the summarized title.",
+    ].join("\n");
+
+    try {
+      const run = await runAgentOneShot(agent, prompt, {
+        projectPath: ".",
+        rawOutput: true,
+        noTools: true,
+      });
+      const summary = (run.text || "").trim();
+      return summary.length > 0 ? summary : null;
+    } catch (err) {
+      console.warn(`[direct-chat] LLM summary failed: ${String(err)}`);
+      return null;
+    }
+  }
+
   async function scheduleAgentReply(
     agentId: string,
     ceoMessage: string,
@@ -609,6 +633,7 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           detectProjectPath,
           normalizeTextField,
           sendAgentMessage,
+          sendMessengerReaction: deps.sendMessengerReaction,
           sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
           composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
           relayReplyToMessenger: replyRuntime.relayReplyToMessenger,

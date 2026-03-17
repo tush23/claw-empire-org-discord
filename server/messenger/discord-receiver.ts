@@ -1,34 +1,16 @@
-import type { DatabaseSync } from "node:sqlite";
-import { INBOX_WEBHOOK_SECRET, OAUTH_BASE_HOST, PORT } from "../config/runtime.ts";
+import { DatabaseSync } from "node:sqlite";
+import { OAUTH_BASE_HOST, PORT, INBOX_WEBHOOK_SECRET } from "../config/runtime.ts";
 import { buildMessengerSourceWithTokenHint, buildMessengerTokenKey } from "./token-hint.ts";
 import { decryptMessengerTokenForRuntime } from "./token-crypto.ts";
+import { sendMessengerReaction } from "../gateway/client.ts";
+
+const DISCORD_FETCH_LIMIT = 50;
+const DISCORD_IDLE_DELAY_MS = 6000;
+const DISCORD_ACTIVE_DELAY_MS = 2000;
+const DISCORD_BURST_DEBOUNCE_MS = 2_500;
+const DISCORD_USER_COOLDOWN_MS = 500; // minimal cooldown to prevent double-processing same burst
 
 const MESSENGER_SETTINGS_KEY = "messengerChannels";
-const DISCORD_RECEIVER_CURSOR_KEY = "discordReceiverCursor";
-const DISCORD_ACTIVE_DELAY_MS = 2_500;
-const DISCORD_IDLE_DELAY_MS = 6_000;
-const DISCORD_FETCH_LIMIT = 50;
-
-type PersistedSession = {
-  targetId?: unknown;
-  enabled?: unknown;
-  token?: unknown;
-};
-
-type PersistedDiscordChannel = {
-  token?: unknown;
-  sessions?: unknown;
-  receiveEnabled?: unknown;
-};
-
-type PersistedMessengerChannels = {
-  discord?: PersistedDiscordChannel;
-};
-
-type DiscordRole = {
-  id: string;
-  name: string;
-};
 
 type DiscordUser = {
   id: string;
@@ -55,6 +37,11 @@ type DiscordMessage = {
   mentions: DiscordUser[];
   mention_roles: string[];
   attachments: DiscordAttachment[];
+  reactions?: Array<{
+    emoji: { name: string; id: string | null };
+    count: number;
+    me: boolean;
+  }>;
 };
 
 type DiscordRoute = {
@@ -69,6 +56,30 @@ type DiscordReceiverConfig = {
   hasSession: boolean;
   receiveEnabled: boolean;
   routes: DiscordRoute[];
+};
+
+const discordMessageBuffer = new Map<string, BufferEntry>();
+const discordUserCooldowns = new Map<string, number>();
+
+export function resetDiscordReceiverState() {
+  for (const entry of discordMessageBuffer.values()) {
+    clearTimeout(entry.timer);
+  }
+  discordMessageBuffer.clear();
+  discordUserCooldowns.clear();
+}
+
+type BufferedMessage = {
+  route: DiscordRoute;
+  message: DiscordMessage;
+  fetchImpl: typeof fetch;
+  roles?: Map<string, string>;
+  processedText: string;
+};
+
+type BufferEntry = {
+  messages: BufferedMessage[];
+  timer: ReturnType<typeof setTimeout>;
 };
 
 export type DiscordReceiverStatus = {
@@ -124,133 +135,32 @@ function normalizeText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function normalizeDiscordToken(value: unknown): string {
-  const token = normalizeText(value);
-  if (!token) return "";
-  if (/^bot\s+/i.test(token)) {
-    return token.replace(/^bot\s+/i, "").trim();
-  }
-  return token;
-}
-
-function normalizeDiscordChannelId(value: unknown): string {
-  let target = normalizeText(value);
-  if (!target) return "";
-  const lower = target.toLowerCase();
-  const prefixes = ["discord:", "channel:", "chat:", "thread:"];
-  for (const prefix of prefixes) {
-    if (lower.startsWith(prefix)) {
-      target = target.slice(prefix.length).trim();
-      break;
-    }
-  }
-  const mentionMatch = target.match(/^<#(\d+)>$/);
-  if (mentionMatch) {
-    return mentionMatch[1];
-  }
-  return target;
-}
-
-function readMessengerChannels(db: DatabaseSync): PersistedMessengerChannels | null {
+function readMessengerChannels(db: DatabaseSync): any {
+  const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(MESSENGER_SETTINGS_KEY) as
+    | { value: string }
+    | undefined;
+  if (!row) return null;
   try {
-    const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(MESSENGER_SETTINGS_KEY) as
-      | { value?: unknown }
-      | undefined;
-    const raw = normalizeText(row?.value);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    return parsed as PersistedMessengerChannels;
+    return JSON.parse(row.value);
   } catch {
     return null;
   }
 }
 
-function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
-  let channelToken = "";
-  let hasSession = false;
-  let receiveEnabled = true;
-  const tokenToChannels = new Map<string, Set<string>>();
-
-  const messengerChannels = readMessengerChannels(db);
-  const discord = messengerChannels?.discord;
-  if (!discord || typeof discord !== "object") {
-    return { hasToken: false, hasSession: false, receiveEnabled: false, routes: [] };
-  }
-
-  if (typeof (discord as PersistedDiscordChannel).receiveEnabled === "boolean") {
-    receiveEnabled = (discord as PersistedDiscordChannel).receiveEnabled as boolean;
-  }
-
-  if (Object.prototype.hasOwnProperty.call(discord, "token")) {
-    channelToken = normalizeDiscordToken(decryptMessengerTokenForRuntime("discord", discord.token));
-  }
-
-  if (Object.prototype.hasOwnProperty.call(discord, "sessions") && Array.isArray(discord.sessions)) {
-    for (const rawSession of discord.sessions) {
-      const session = (rawSession ?? {}) as PersistedSession;
-      if (session.enabled === false) continue;
-      const channelId = normalizeDiscordChannelId(session.targetId);
-      if (!channelId) continue;
-      hasSession = true;
-      const sessionToken = normalizeDiscordToken(decryptMessengerTokenForRuntime("discord", session.token));
-      const effectiveToken = sessionToken || channelToken;
-      if (!effectiveToken) continue;
-      const channels = tokenToChannels.get(effectiveToken) ?? new Set<string>();
-      channels.add(channelId);
-      tokenToChannels.set(effectiveToken, channels);
-    }
-  }
-
-  const tokens = [...tokenToChannels.keys()];
-  const includeSourceHint = tokens.length > 1;
-  const routes: DiscordRoute[] = [];
-
-  for (const token of tokens) {
-    const tokenKey = buildMessengerTokenKey("discord", token);
-    const source = includeSourceHint ? buildMessengerSourceWithTokenHint("discord", tokenKey) : "discord";
-    for (const channelId of tokenToChannels.get(token) ?? new Set<string>()) {
-      routes.push({
-        routeKey: `${tokenKey}:${channelId}`,
-        token,
-        source,
-        channelId,
-      });
-    }
-  }
-
-  return {
-    hasToken: Boolean(channelToken) || tokens.length > 0,
-    hasSession,
-    receiveEnabled,
-    routes,
-  };
-}
-
 function readCursorMap(db: DatabaseSync): Record<string, string> {
+  const row = db.prepare("SELECT value FROM settings WHERE key = ?").get("discordReceiverCursor") as
+    | { value: string }
+    | undefined;
+  if (!row) return {};
   try {
-    const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(DISCORD_RECEIVER_CURSOR_KEY) as
-      | { value?: unknown }
-      | undefined;
-    const raw = normalizeText(row?.value);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return {};
-    }
-    const next: Record<string, string> = {};
-    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      const normalized = normalizeText(value);
-      if (!normalized) continue;
-      next[key] = normalized;
-    }
-    return next;
+    const parsed = JSON.parse(row.value);
+    return typeof parsed === "object" && parsed !== null ? parsed : {};
   } catch {
     return {};
   }
 }
 
-function writeCursorMap(db: DatabaseSync, cursorMap: Record<string, string>): void {
+function writeCursorMap(db: DatabaseSync, cursorMap: Record<string, string>) {
   const normalized: Record<string, string> = {};
   for (const [key, value] of Object.entries(cursorMap)) {
     const normalizedValue = normalizeText(value);
@@ -259,25 +169,66 @@ function writeCursorMap(db: DatabaseSync, cursorMap: Record<string, string>): vo
   }
   db.prepare(
     "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-  ).run(DISCORD_RECEIVER_CURSOR_KEY, JSON.stringify(normalized));
+  ).run("discordReceiverCursor", JSON.stringify(normalized));
 }
 
-function compareSnowflake(a: string, b: string): number {
-  try {
-    const left = BigInt(a);
-    const right = BigInt(b);
-    if (left > right) return 1;
-    if (left < right) return -1;
-    return 0;
-  } catch {
-    return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
+  const messengerChannels = readMessengerChannels(db);
+  const discord = messengerChannels?.discord;
+
+  if (!discord || typeof discord !== "object") {
+    return { hasToken: false, hasSession: false, receiveEnabled: !!discord?.receiveEnabled, routes: [] };
   }
+
+  const channelToken = decryptMessengerTokenForRuntime("discord", discord.token);
+  const hasToken = !!channelToken;
+  const receiveEnabled = !!discord.receiveEnabled;
+  const sessions = Array.isArray(discord.sessions) ? discord.sessions : [];
+  const hasSession = sessions.length > 0;
+
+  const routes: DiscordRoute[] = [];
+  const tokenToChannels = new Map<string, Set<string>>();
+
+  for (const session of sessions) {
+    if (!session.enabled) continue;
+    const channelId = normalizeText(session.targetId);
+    if (!channelId) continue;
+
+    const sessionToken = decryptMessengerTokenForRuntime("discord", session.token);
+    const effectiveToken = sessionToken || channelToken;
+    if (!effectiveToken) {
+      continue;
+    }
+
+    const channels = tokenToChannels.get(effectiveToken) ?? new Set<string>();
+    channels.add(channelId);
+    tokenToChannels.set(effectiveToken, channels);
+
+    routes.push({
+      routeKey: `${buildMessengerTokenKey("discord", effectiveToken)}:${channelId}`,
+      token: effectiveToken,
+      source: buildMessengerSourceWithTokenHint("discord", buildMessengerTokenKey("discord", effectiveToken)),
+      channelId,
+    });
+  }
+
+  return { hasToken: hasToken || routes.length > 0, hasSession, receiveEnabled, routes };
 }
 
-function pickMaxSnowflake(current: string | null, candidate: string | null): string | null {
-  if (!candidate) return current;
-  if (!current) return candidate;
-  return compareSnowflake(candidate, current) > 0 ? candidate : current;
+function pickMaxSnowflake(a: string | null, b: string | null): string | null {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.length > b.length) return a;
+  if (b.length > a.length) return b;
+  return a > b ? a : b;
+}
+
+function compareSnowflake(a: string | null, b: string | null): number {
+  if (!a && !b) return 0;
+  if (!a) return -1;
+  if (!b) return 1;
+  if (a.length !== b.length) return a.length - b.length;
+  return a.localeCompare(b);
 }
 
 function buildAuthorName(author: DiscordUser | undefined): string {
@@ -318,6 +269,7 @@ async function fetchDiscordMessages(params: {
       headers: {
         authorization: `Bot ${params.token}`,
       },
+      signal: AbortSignal.timeout(10000),
     },
   );
   const payload = (await response.json().catch(() => null)) as
@@ -331,32 +283,79 @@ async function fetchDiscordMessages(params: {
 
   if (!response.ok) {
     const detail = !Array.isArray(payload) ? normalizeText(payload?.message) : "";
-    throw new Error(`discord read failed (${response.status})${detail ? `: ${detail}` : ""}`);
+    throw new Error(`discord fetch failed (${response.status})${detail ? `: ${detail}` : ""}`);
   }
   return Array.isArray(payload) ? payload : [];
 }
 
 async function fetchGuildRoles(token: string, guildId: string, fetchImpl: typeof fetch): Promise<Map<string, string>> {
   const cached = guildRolesCache.get(guildId);
-  if (cached && cached.expiresAt > Date.now()) {
+  if (cached && Date.now() < cached.expiresAt) {
     return cached.roles;
   }
 
   try {
-    const res = await fetchImpl(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
-      headers: { authorization: `Bot ${token}` },
+    const response = await fetchImpl(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/roles`, {
+      headers: {
+        authorization: `Bot ${token}`,
+      },
+      signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) throw new Error(`Status ${res.status}`);
-    const roles = (await res.json()) as DiscordRole[];
-    const map = new Map<string, string>();
-    for (const role of roles) {
-      map.set(role.id, role.name);
+    const payload = (await response.json().catch(() => null)) as Array<{ id: string; name: string }> | null;
+    if (response.ok && Array.isArray(payload)) {
+      const roles = new Map<string, string>();
+      for (const role of payload) {
+        roles.set(role.id, role.name);
+      }
+      guildRolesCache.set(guildId, { roles, expiresAt: Date.now() + GUILD_ROLES_TTL_MS });
+      return roles;
     }
-    guildRolesCache.set(guildId, { roles: map, expiresAt: Date.now() + GUILD_ROLES_TTL_MS });
-    return map;
+    return cached?.roles || new Map();
   } catch (err) {
     console.warn(`[Claw-Empire] failed to fetch roles for guild ${guildId}:`, err);
     return cached?.roles || new Map();
+  }
+}
+
+async function flushDiscordBurst(bufferKey: string) {
+  const entry = discordMessageBuffer.get(bufferKey);
+  if (!entry) return;
+  discordMessageBuffer.delete(bufferKey);
+
+  const { messages } = entry;
+  if (messages.length === 0) return;
+
+  const first = messages[0];
+  const userId = first.message.author?.id;
+  if (userId) {
+    discordUserCooldowns.set(`${userId}:${first.route.channelId}`, Date.now() + DISCORD_USER_COOLDOWN_MS);
+  }
+
+  const combinedText = messages.map((m) => m.processedText).join("\n");
+
+  try {
+    const inboxRes = await first.fetchImpl(`http://127.0.0.1:${PORT}/api/inbox`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-inbox-secret": INBOX_WEBHOOK_SECRET,
+      },
+      body: JSON.stringify({
+        source: first.route.source,
+        message_id: first.message.id,
+        author: buildAuthorName(first.message.author),
+        chat: `channel:${first.route.channelId}`, // fallback ifkind is not known, but usually discord routes are channels or threads
+        text: combinedText,
+      }),
+    });
+
+    if (!inboxRes.ok) {
+      const detail = await inboxRes.text().catch(() => "");
+      throw new Error(`discord inbox burst forward failed (${inboxRes.status})${detail ? `: ${detail}` : ""}`);
+    }
+  } catch (err) {
+    console.error(`[Claw-Empire] discord inbox burst forward error:`, err);
+    throw err;
   }
 }
 
@@ -365,7 +364,7 @@ async function forwardDiscordMessage(params: {
   message: DiscordMessage;
   fetchImpl: typeof fetch;
   roles?: Map<string, string>;
-}): Promise<"forwarded" | "skipped"> {
+}): Promise<"forwarded" | "buffered" | "skipped" | "cooldown"> {
   const { route, message, fetchImpl, roles } = params;
   const messageId = normalizeText(message.id);
   if (!messageId) return "skipped";
@@ -375,11 +374,19 @@ async function forwardDiscordMessage(params: {
     return "skipped";
   }
 
+  const userId = author?.id;
+  if (userId) {
+    const cooldownKey = `${userId}:${route.channelId}`;
+    const cooldownUntil = discordUserCooldowns.get(cooldownKey);
+    if (cooldownUntil && Date.now() < cooldownUntil) {
+      return "cooldown";
+    }
+  }
+
   let text = normalizeText(message.content);
-  
-  // Handle attachments
+
   if (Array.isArray(message.attachments) && message.attachments.length > 0) {
-    const attachmentLinks = message.attachments.map(a => `\n[Attachment: ${a.filename}](${a.proxy_url})`).join("");
+    const attachmentLinks = message.attachments.map((a) => `\n[Attachment: ${a.filename}](${a.proxy_url})`).join("");
     text += attachmentLinks;
   }
 
@@ -387,17 +394,14 @@ async function forwardDiscordMessage(params: {
     return "skipped";
   }
 
-  // Resolve user mentions
   if (Array.isArray(message.mentions)) {
     for (const mention of message.mentions) {
       const mentionName = mention.global_name || mention.username || mention.id;
       const mentionString = `[[@${mentionName}]]`;
-      // Replace both <@ID> and <@!ID>
       text = text.replace(new RegExp(`<@!?${mention.id}>`, "g"), mentionString);
     }
   }
 
-  // Resolve role mentions
   if (roles && Array.isArray(message.mention_roles)) {
     for (const roleId of message.mention_roles) {
       const roleName = roles.get(roleId);
@@ -407,7 +411,45 @@ async function forwardDiscordMessage(params: {
     }
   }
 
-  const inboxRes = await fetchImpl(`http://${OAUTH_BASE_HOST}:${PORT}/api/inbox`, {
+  if (userId) {
+    const bufferKey = `${userId}:${route.channelId}`;
+    const existing = discordMessageBuffer.get(bufferKey);
+    if (existing) {
+      clearTimeout(existing.timer);
+    } else {
+      // First message of a potential burst: Add 👀 reaction immediately for instant feedback
+      void sendMessengerReaction({
+        channel: "discord",
+        targetId: route.channelId,
+        messageId: messageId,
+        emoji: "👀",
+      }).catch(() => {});
+    }
+
+    const buffered: BufferedMessage = {
+      route,
+      message,
+      fetchImpl,
+      roles,
+      processedText: text,
+    };
+
+    const messages = existing ? [...existing.messages, buffered] : [buffered];
+    const timer = setTimeout(() => {
+      void flushDiscordBurst(bufferKey);
+    }, DISCORD_BURST_DEBOUNCE_MS);
+
+    discordMessageBuffer.set(bufferKey, { messages, timer });
+    return "buffered";
+  }
+
+  const isThread = !message.guild_id && !!route.channelId; // Simple heuristic: DM or Thread lacks guild_id in some contexts, but here we check route
+  // Better: check if route channelId is actually a thread. 
+  // For now, let's look at the message object. 
+  
+  const chatPrefix = message.guild_id ? "channel" : "thread";
+
+  const inboxRes = await fetchImpl(`http://127.0.0.1:${PORT}/api/inbox`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -417,7 +459,7 @@ async function forwardDiscordMessage(params: {
       source: route.source,
       message_id: messageId,
       author: buildAuthorName(author),
-      chat: `channel:${route.channelId}`,
+      chat: `${chatPrefix}:${route.channelId}`,
       text,
     }),
   });
@@ -427,39 +469,26 @@ async function forwardDiscordMessage(params: {
     throw new Error(`discord inbox forward failed (${inboxRes.status})${detail ? `: ${detail}` : ""}`);
   }
 
+  // Immediate feedback: add 👀 reaction
+  void sendMessengerReaction({
+    channel: "discord",
+    targetId: route.channelId,
+    messageId: messageId,
+    emoji: "👀",
+  }).catch((err) => {
+    console.warn(`[Claw-Empire] failed to add initial 👀 reaction:`, err);
+  });
+
   return "forwarded";
 }
 
-export async function pollDiscordReceiverOnce(options: {
-  db: DatabaseSync;
-  status: DiscordReceiverStatus;
-  fetchImpl?: typeof fetch;
-}): Promise<void> {
-  const { db, status } = options;
-  const fetchImpl = options.fetchImpl ?? fetch;
-  status.lastPollAt = Date.now();
-
+export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptions): Promise<void> {
+  const { db, fetchImpl = fetch } = options;
   const config = resolveDiscordConfig(db);
-  status.routeCount = config.routes.length;
-  status.configured = config.routes.length > 0;
-  status.receiveEnabled = config.receiveEnabled;
-  status.enabled = false;
-  status.nextCursorCount = 0;
+  const status = getDiscordReceiverStatus();
 
-  if (!config.receiveEnabled) {
-    status.lastError = "receive disabled";
-    return;
-  }
-  if (!config.hasToken) {
-    status.lastError = "discord token missing";
-    return;
-  }
-  if (!config.hasSession || config.routes.length === 0) {
-    status.lastError = "discord sessions missing";
-    return;
-  }
-  if (!INBOX_WEBHOOK_SECRET) {
-    status.lastError = "INBOX_WEBHOOK_SECRET missing";
+  if (!config.receiveEnabled || !config.hasToken) {
+    status.enabled = false;
     return;
   }
 
@@ -497,7 +526,10 @@ export async function pollDiscordReceiverOnce(options: {
           }
         } catch (err) {
           if (err instanceof DiscordRateLimitError) throw err;
-          console.error(`[Claw-Empire] discord receiver error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+          console.error(
+            `[Claw-Empire] discord receiver error on route ${route.channelId}:`,
+            err instanceof Error ? err.message : err,
+          );
           hasError = true;
         }
         continue;
@@ -526,7 +558,6 @@ export async function pollDiscordReceiverOnce(options: {
           if (!messageId) continue;
 
           try {
-            // Fetch roles for the guild if not already fetched in this batch
             if (message.guild_id && (!guildRoles || !guildRolesCache.has(message.guild_id))) {
               guildRoles = await fetchGuildRoles(route.token, message.guild_id, fetchImpl);
             } else if (message.guild_id) {
@@ -534,11 +565,10 @@ export async function pollDiscordReceiverOnce(options: {
             }
 
             const result = await forwardDiscordMessage({ route, message, fetchImpl, roles: guildRoles });
-            if (result === "forwarded") {
+            if (result === "forwarded" || result === "buffered") {
               forwardedAny = true;
             }
 
-            // Progress cursor immediately after successful processing or non-retryable skip
             if (compareSnowflake(messageId, routeMaxMessageId) > 0) {
               routeMaxMessageId = messageId;
               persistedCursors[route.routeKey] = messageId;
@@ -551,12 +581,18 @@ export async function pollDiscordReceiverOnce(options: {
               `[Claw-Empire] discord receiver error on message ${messageId} (route ${route.channelId}):`,
               err instanceof Error ? err.message : err,
             );
+            // Advance cursor past the failed message to prevent infinite retry loop
+            persistedCursors[route.routeKey] = messageId;
+            inMemoryCursors.set(route.routeKey, messageId);
             break;
           }
         }
       } catch (err) {
         if (err instanceof DiscordRateLimitError) throw err;
-        console.error(`[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`, err instanceof Error ? err.message : err);
+        console.error(
+          `[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`,
+          err instanceof Error ? err.message : err,
+        );
         hasError = true;
       }
     }
@@ -573,84 +609,53 @@ export async function pollDiscordReceiverOnce(options: {
 
     if (hasError) {
       status.backoffMultiplier = Math.min(status.backoffMultiplier * 1.5, 10);
-    } else {
+    } else if (forwardedAny) {
       status.backoffMultiplier = 1;
+    } else {
+      status.backoffMultiplier = Math.min(status.backoffMultiplier + 0.1, 10);
     }
-    status.nextPollDelayMs = hasError 
-      ? DISCORD_IDLE_DELAY_MS * status.backoffMultiplier 
-      : (forwardedAny ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS);
-    status.lastError = hasError ? "partial_error" : null;
 
+    status.nextPollDelayMs = Math.round(
+      (forwardedAny ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS) * status.backoffMultiplier,
+    );
+    status.lastError = null;
   } catch (err) {
     if (err instanceof DiscordRateLimitError) {
-      status.lastError = "rate_limited";
-      status.nextPollDelayMs = err.retryAfterMs + 1000;
-      status.backoffMultiplier = Math.min(status.backoffMultiplier * 2, 10);
-      console.warn(`[Claw-Empire] discord rate limited, backing off for ${status.nextPollDelayMs}ms`);
+      status.nextPollDelayMs = err.retryAfterMs;
+      status.lastError = `rate limited: retry in ${err.retryAfterMs}ms`;
     } else {
       status.lastError = err instanceof Error ? err.message : String(err);
-      status.backoffMultiplier = Math.min(status.backoffMultiplier * 2, 10);
-      status.nextPollDelayMs = DISCORD_IDLE_DELAY_MS * status.backoffMultiplier;
-      throw err;
     }
+  } finally {
+    status.lastPollAt = Date.now();
   }
 }
 
 export function startDiscordReceiver(options: StartDiscordReceiverOptions): ReceiverHandle {
-  if (receiverHandle) {
-    return receiverHandle;
-  }
-
-  const { db } = options;
-  const fetchImpl = options.fetchImpl ?? fetch;
   const status = initialStatus();
-  status.running = true;
-
   let stopped = false;
-  let busy = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  const schedule = (delayMs: number) => {
+  async function poll() {
     if (stopped) return;
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(
-      () => {
-        void tick();
-      },
-      Math.max(250, delayMs),
-    );
-    timer.unref?.();
-  };
+    await pollDiscordReceiverOnce(options);
+    if (stopped) return;
+    timer = setTimeout(poll, status.nextPollDelayMs);
+  }
 
-  const tick = async () => {
-    if (stopped || busy) return;
-    busy = true;
-    try {
-      await pollDiscordReceiverOnce({ db, status, fetchImpl });
-    } catch (err) {
-      status.lastError = err instanceof Error ? err.message : String(err);
-      console.warn(`[Claw-Empire] discord receiver error: ${status.lastError}`);
-    } finally {
-      busy = false;
-      schedule(status.nextPollDelayMs);
-    }
-  };
-
-  schedule(1_500);
+  void poll();
 
   receiverHandle = {
-    stop() {
+    stop: () => {
       stopped = true;
-      status.running = false;
-      status.enabled = false;
-      runtimeCursorByStatus.delete(status);
-      if (timer) {
-        clearTimeout(timer);
-        timer = null;
+      if (timer) clearTimeout(timer);
+
+      // Immediate flush of all pending bursts on stop
+      for (const bufferKey of discordMessageBuffer.keys()) {
+        void flushDiscordBurst(bufferKey);
       }
-      receiverHandle = null;
     },
-    getStatus() {
+    getStatus: () => {
       return cloneStatus(status);
     },
   };

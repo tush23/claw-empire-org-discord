@@ -24,6 +24,9 @@ export type StoredMessage = {
   content: string;
   message_type: string;
   task_id: string | null;
+  messenger_channel: string | null;
+  messenger_target_id: string | null;
+  messenger_message_id: string | null;
   idempotency_key: string | null;
   created_at: number;
 };
@@ -36,6 +39,9 @@ export type MessageInsertInput = {
   content: string;
   messageType: string;
   taskId?: string | null;
+  messengerChannel?: string | null;
+  messengerTargetId?: string | null;
+  messengerMessageId?: string | null;
   idempotencyKey?: string | null;
 };
 
@@ -64,7 +70,10 @@ function isSameMessagePayload(existing: StoredMessage, input: MessageInsertInput
     existing.receiver_id === input.receiverId &&
     existing.content === input.content &&
     existing.message_type === input.messageType &&
-    existing.task_id === taskId
+    existing.task_id === taskId &&
+    existing.messenger_channel === (input.messengerChannel ?? null) &&
+    existing.messenger_target_id === (input.messengerTargetId ?? null) &&
+    existing.messenger_message_id === (input.messengerMessageId ?? null)
   );
 }
 
@@ -105,7 +114,7 @@ function findMessageByIdempotencyKey(db: DbLike, idempotencyKey: string): Stored
   const row = db
     .prepare(
       `
-    SELECT id, sender_type, sender_id, receiver_type, receiver_id, content, message_type, task_id, idempotency_key, created_at
+    SELECT id, sender_type, sender_id, receiver_type, receiver_id, content, message_type, task_id, messenger_channel, messenger_target_id, messenger_message_id, idempotency_key, created_at
     FROM messages
     WHERE idempotency_key = ?
     LIMIT 1
@@ -199,9 +208,10 @@ export function createMessageIdempotencyTools(deps: MessageIdempotencyDeps) {
         `
       INSERT INTO messages (
         id, sender_type, sender_id, receiver_type, receiver_id,
-        content, message_type, task_id, idempotency_key, created_at
+        content, message_type, task_id, messenger_channel, messenger_target_id, messenger_message_id,
+        idempotency_key, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       ).run(
         id,
@@ -212,9 +222,13 @@ export function createMessageIdempotencyTools(deps: MessageIdempotencyDeps) {
         input.content,
         input.messageType,
         taskId,
+        input.messengerChannel ?? null,
+        input.messengerTargetId ?? null,
+        input.messengerMessageId ?? null,
         idempotencyKey,
         createdAt,
       );
+
     } catch (err) {
       if (idempotencyKey && isIdempotencyUniqueViolation(err)) {
         const existing = findMessageByIdempotencyKey(db, idempotencyKey);
@@ -238,6 +252,9 @@ export function createMessageIdempotencyTools(deps: MessageIdempotencyDeps) {
         content: input.content,
         message_type: input.messageType,
         task_id: taskId,
+        messenger_channel: input.messengerChannel ?? null,
+        messenger_target_id: input.messengerTargetId ?? null,
+        messenger_message_id: input.messengerMessageId ?? null,
         idempotency_key: idempotencyKey,
         created_at: createdAt,
       },

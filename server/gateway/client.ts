@@ -314,6 +314,14 @@ function saveDiscordReplyThread(params: {
   });
 }
 
+function deleteDiscordReplyThread(threadKey: string): void {
+  const normalizedKey = normalizeText(threadKey);
+  if (!normalizedKey) return;
+  withRuntimeDb((db) => {
+    db.prepare("DELETE FROM discord_reply_threads WHERE thread_key = ?").run(normalizedKey);
+  });
+}
+
 function shouldSendWake(key: string, debounceMs: number): boolean {
   const now = Date.now();
   const last = wakeDebounce.get(key);
@@ -550,8 +558,9 @@ async function sendDiscordMessage(
     task_title?: string;
     discord_thread_key?: string;
     prefer_threaded_overflow?: boolean;
+    reply_to_message_id?: string;
   },
-): Promise<void> {
+): Promise<{ messageId?: string }> {
   const target = parseDiscordTarget(targetRaw);
   const { description, thinkingText, fields, priorityColor } = parseMessageForEmbed(text);
   const embeds = buildPaginatedRichEmbeds({
@@ -563,15 +572,45 @@ async function sendDiscordMessage(
   });
 
   async function postDiscordEmbeds(channelId: string, pageEmbeds: any[]): Promise<{ messageId?: string }> {
-    const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`, {
+    const url = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
+    const basePayload = { embeds: pageEmbeds };
+    const reference = meta?.reply_to_message_id ? { message_id: meta.reply_to_message_id } : undefined;
+
+    let r = await fetchWithDiscordRetry(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         authorization: `Bot ${token}`,
       },
-      body: JSON.stringify({ embeds: pageEmbeds }),
+      body: JSON.stringify({
+        ...basePayload,
+        message_reference: reference,
+      }),
     });
-    const detail = await r.text().catch(() => "");
+
+    let detail = await r.text().catch(() => "");
+
+    // If reply fails because of unknown message ID, retry without reference
+    if (!r.ok && r.status === 400 && reference) {
+      try {
+        const errorBody = JSON.parse(detail);
+        if (errorBody.code === 50035 && detail.includes("MESSAGE_REFERENCE_UNKNOWN_MESSAGE")) {
+          console.warn(`[discord-send] unknown message reference ${reference.message_id}, retrying without it`);
+          r = await fetchWithDiscordRetry(url, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bot ${token}`,
+            },
+            body: JSON.stringify(basePayload),
+          });
+          detail = await r.text().catch(() => "");
+        }
+      } catch {
+        // ignore parse error
+      }
+    }
+
     if (!r.ok) {
       throw new Error(`discord send failed (${r.status})${detail ? `: ${detail}` : ""}`);
     }
@@ -620,25 +659,40 @@ async function sendDiscordMessage(
 
   if (target.kind === "thread" || existingThread?.threadId) {
     const threadId = target.kind === "thread" ? target.id : existingThread!.threadId;
-    for (const embed of embeds) {
-      await postDiscordEmbeds(threadId, [embed]);
+    try {
+      let lastId: string | undefined;
+      for (const embed of embeds) {
+        const res = await postDiscordEmbeds(threadId, [embed]);
+        lastId = res.messageId;
+      }
+      return { messageId: lastId };
+    } catch (err) {
+      // If thread is deleted (404), clear mapping and fall back to channel if possible
+      if (err instanceof Error && err.message.includes("(404)") && target.kind === "channel" && threadKey) {
+        console.warn(`[discord-send] thread ${threadId} deleted, clearing mapping and falling back to channel ${target.id}`);
+        deleteDiscordReplyThread(threadKey);
+        // Continue to channel-send logic below
+      } else {
+        throw err;
+      }
     }
-    return;
   }
 
   if (embeds.length <= 1 || !preferThreadedOverflow || target.kind !== "channel") {
-    await postDiscordEmbeds(target.id, embeds);
-    return;
+    const res = await postDiscordEmbeds(target.id, embeds);
+    return { messageId: res.messageId };
   }
 
   const first = embeds[0];
   const firstPost = await postDiscordEmbeds(target.id, [first]);
   const rootMessageId = normalizeText(firstPost.messageId);
   if (!rootMessageId) {
+    let lastId: string | undefined;
     for (const embed of embeds.slice(1)) {
-      await postDiscordEmbeds(target.id, [embed]);
+      const res = await postDiscordEmbeds(target.id, [embed]);
+      lastId = res.messageId;
     }
-    return;
+    return { messageId: lastId };
   }
 
   const threadId = await createDiscordThread(target.id, rootMessageId, meta?.task_title || meta?.sender_name || "Claw Empire Reply");
@@ -650,23 +704,47 @@ async function sendDiscordMessage(
       threadId,
     });
   }
+
+  let lastId: string | undefined;
   for (const embed of embeds.slice(1)) {
-    await postDiscordEmbeds(threadId, [embed]);
+    const res = await postDiscordEmbeds(threadId, [embed]);
+    lastId = res.messageId;
   }
-}
+  return { messageId: lastId || rootMessageId };
+  }
 
-async function sendDiscordTyping(token: string, targetRaw: string): Promise<void> {
+
+async function sendDiscordTyping(token: string, targetRaw: string, meta?: { discord_thread_key?: string }): Promise<void> {
   const target = parseDiscordTarget(targetRaw);
-  const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(target.id)}/typing`, {
-    method: "POST",
-    headers: {
-      authorization: `Bot ${token}`,
-    },
-  });
+  const threadKey = normalizeText(meta?.discord_thread_key);
+  const existingThread = target.kind === "channel" && threadKey ? loadDiscordReplyThread(threadKey) : null;
 
-  if (!r.ok) {
-    const detail = await r.text().catch(() => "");
-    throw new Error(`discord typing failed (${r.status})${detail ? `: ${detail}` : ""}`);
+  const threadId = target.kind === "thread" ? target.id : existingThread?.threadId;
+  const effectiveTargetId = threadId || target.id;
+
+  async function postTyping(id: string) {
+    const r = await fetchWithDiscordRetry(`https://discord.com/api/v10/channels/${encodeURIComponent(id)}/typing`, {
+      method: "POST",
+      headers: {
+        authorization: `Bot ${token}`,
+      },
+    });
+    if (!r.ok) {
+      const detail = await r.text().catch(() => "");
+      throw new Error(`discord typing failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    }
+  }
+
+  try {
+    await postTyping(effectiveTargetId);
+  } catch (err) {
+    // If thread is deleted, clear mapping and try channel
+    if (err instanceof Error && err.message.includes("(404)") && threadId && target.kind === "channel" && threadKey) {
+      deleteDiscordReplyThread(threadKey);
+      await postTyping(target.id).catch(() => {}); // ignore second error
+    } else {
+      throw err;
+    }
   }
 }
 
@@ -828,8 +906,9 @@ async function sendByChannel(
     task_title?: string;
     discord_thread_key?: string;
     prefer_threaded_overflow?: boolean;
+    reply_to_message_id?: string;
   },
-): Promise<void> {
+): Promise<{ messageId?: string }> {
   if (!isNativeMessengerChannel(channel)) {
     throw new Error(`channel transport not implemented: ${channel}`);
   }
@@ -844,36 +923,40 @@ async function sendByChannel(
 
   if (channel === "telegram") {
     await sendTelegramMessage(normalizedToken, normalizedTarget, text);
-    return;
+    return {};
   }
   if (channel === "discord") {
-    await sendDiscordMessage(normalizedToken, normalizedTarget, text, meta);
-    return;
+    return await sendDiscordMessage(normalizedToken, normalizedTarget, text, meta);
   }
   if (channel === "slack") {
     await sendSlackMessage(normalizedToken, normalizedTarget, text);
-    return;
+    return {};
   }
   if (channel === "whatsapp") {
     await sendWhatsAppMessage(normalizedToken, normalizedTarget, text);
-    return;
+    return {};
   }
   if (channel === "googlechat") {
     await sendGoogleChatMessage(normalizedToken, normalizedTarget, text);
-    return;
+    return {};
   }
   if (channel === "signal") {
     await sendSignalMessage(normalizedToken, normalizedTarget, text);
-    return;
+    return {};
   }
   if (channel === "imessage") {
     await sendIMessageMessage(normalizedTarget, text);
-    return;
+    return {};
   }
   throw new Error(`channel transport not implemented: ${channel}`);
 }
 
-async function sendTypingByChannel(channel: MessengerChannel, token: string, targetId: string): Promise<void> {
+async function sendTypingByChannel(
+  channel: MessengerChannel,
+  token: string,
+  targetId: string,
+  meta?: { discord_thread_key?: string },
+): Promise<void> {
   if (!isNativeMessengerChannel(channel)) {
     return;
   }
@@ -885,12 +968,8 @@ async function sendTypingByChannel(channel: MessengerChannel, token: string, tar
     throw new Error(`${channel} target missing`);
   }
 
-  if (channel === "telegram") {
-    await sendTelegramTyping(token, normalizedTarget);
-    return;
-  }
   if (channel === "discord") {
-    await sendDiscordTyping(token, normalizedTarget);
+    await sendDiscordTyping(token, normalizedTarget, meta);
     return;
   }
   if (channel === "signal") {
@@ -1055,7 +1134,8 @@ export async function sendMessengerMessage(params: {
   task_title?: string;
   discord_thread_key?: string;
   prefer_threaded_overflow?: boolean;
-}): Promise<void> {
+  reply_to_message_id?: string;
+}): Promise<{ messageId?: string }> {
   const text = normalizeText(params.text);
   if (!text) {
     throw new Error("message text required");
@@ -1068,13 +1148,17 @@ export async function sendMessengerMessage(params: {
   }
 
   const token = resolveSessionTokenForTarget(params.channel, channelConfig, params.targetId);
-  await sendByChannel(params.channel, token, params.targetId, text, {
+  await sendTypingByChannel(params.channel, token, params.targetId, {
+    discord_thread_key: params.discord_thread_key,
+  });
+  return await sendByChannel(params.channel, token, params.targetId, text, {
     sender_name: params.sender_name,
     sender_avatar: params.sender_avatar,
     agent_status: params.agent_status,
     task_title: params.task_title,
     discord_thread_key: params.discord_thread_key,
     prefer_threaded_overflow: params.prefer_threaded_overflow,
+    reply_to_message_id: params.reply_to_message_id,
   });
 }
 
@@ -1125,6 +1209,88 @@ export async function sendMessengerSessionTyping(sessionKey: string): Promise<vo
   await sendTypingByChannel(resolved.channel, token, resolved.session.targetId);
 }
 
+export async function deleteMessengerMessage(params: {
+  channel: MessengerChannel;
+  targetId: string;
+  messageId: string;
+}): Promise<void> {
+  const config = loadMessengerConfig();
+  const channelConfig = config[params.channel];
+  if (!channelConfig?.token) {
+    return;
+  }
+  const token = resolveSessionTokenForTarget(params.channel, channelConfig, params.targetId);
+
+  if (params.channel === "discord") {
+    const target = parseDiscordTarget(params.targetId);
+    const r = await fetchWithDiscordRetry(
+      `https://discord.com/api/v10/channels/${encodeURIComponent(target.id)}/messages/${encodeURIComponent(params.messageId)}`,
+      {
+        method: "DELETE",
+        headers: {
+          authorization: `Bot ${token}`,
+        },
+      },
+    );
+    if (!r.ok && r.status !== 404) {
+      const detail = await r.text().catch(() => "");
+      console.warn(`[discord-delete] failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    }
+  }
+}
+
+export async function sendMessengerReaction(params: {
+  channel: MessengerChannel;
+  targetId: string;
+  messageId: string;
+  emoji: string;
+}): Promise<void> {
+  const config = loadMessengerConfig();
+  const channelConfig = config[params.channel];
+  if (!channelConfig?.token) {
+    return; // Silently skip if not configured
+  }
+  const token = resolveSessionTokenForTarget(params.channel, channelConfig, params.targetId);
+
+  if (params.channel === "discord") {
+    const target = parseDiscordTarget(params.targetId);
+    const emojiEncoded = encodeURIComponent(params.emoji);
+    const r = await fetchWithDiscordRetry(
+      `https://discord.com/api/v10/channels/${encodeURIComponent(target.id)}/messages/${encodeURIComponent(params.messageId)}/reactions/${emojiEncoded}/@me`,
+      {
+        method: "PUT",
+        headers: {
+          authorization: `Bot ${token}`,
+        },
+      },
+    );
+    if (!r.ok) {
+      const detail = await r.text().catch(() => "");
+      console.warn(`[discord-reaction] failed (${r.status})${detail ? `: ${detail}` : ""}`);
+    }
+  }
+}
+
+export async function sendMessengerSessionReaction(
+  sessionKey: string,
+  messageId: string,
+  emoji: string,
+): Promise<void> {
+  const normalizedKey = normalizeText(sessionKey);
+  if (!normalizedKey) return;
+
+  const config = loadMessengerConfig();
+  const resolved = resolveSessionFromKey(config, normalizedKey);
+  if (!resolved || !resolved.session.enabled) return;
+
+  await sendMessengerReaction({
+    channel: resolved.channel,
+    targetId: resolved.session.targetId,
+    messageId,
+    emoji,
+  });
+}
+
 export async function sendMessengerSessionMessage(
   sessionKey: string,
   text: string,
@@ -1135,8 +1301,9 @@ export async function sendMessengerSessionMessage(
     task_title?: string;
     discord_thread_key?: string;
     prefer_threaded_overflow?: boolean;
+    reply_to_message_id?: string;
   },
-): Promise<void> {
+): Promise<{ messageId?: string }> {
   const normalizedKey = normalizeText(sessionKey);
   if (!normalizedKey) {
     throw new Error("sessionKey required");
@@ -1153,10 +1320,13 @@ export async function sendMessengerSessionMessage(
   }
 
   const token = normalizeText(resolved.session.token) || config[resolved.channel].token;
-  await sendByChannel(resolved.channel, token, resolved.session.targetId, payload, {
+  const effectiveThreadKey = meta?.discord_thread_key ?? (resolved.channel === "discord" ? `session:${normalizedKey}` : undefined);
+  await sendTypingByChannel(resolved.channel, token, resolved.session.targetId, {
+    discord_thread_key: effectiveThreadKey,
+  });
+  return await sendByChannel(resolved.channel, token, resolved.session.targetId, payload, {
     ...meta,
-    discord_thread_key:
-      meta?.discord_thread_key ?? (resolved.channel === "discord" ? `session:${normalizedKey}` : undefined),
+    discord_thread_key: effectiveThreadKey,
   });
 }
 

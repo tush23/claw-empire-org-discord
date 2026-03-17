@@ -32,6 +32,8 @@ type DirectiveAndInboxRouteDeps = {
   handleTaskDelegation: RuntimeContext["handleTaskDelegation"];
   scheduleAgentReply: RuntimeContext["scheduleAgentReply"];
   resetDirectChatState: RuntimeContext["resetDirectChatState"];
+  deleteMessengerMessage: RuntimeContext["deleteMessengerMessage"];
+  sendMessengerReaction: RuntimeContext["sendMessengerReaction"];
   detectMentions: RuntimeContext["detectMentions"];
   tryHandleInboxDecisionReply?: (input: DecisionReplyBridgeInput) => Promise<DecisionReplyBridgeResult>;
 };
@@ -143,6 +145,8 @@ export function registerDirectiveAndInboxRoutes(
     handleTaskDelegation,
     scheduleAgentReply,
     resetDirectChatState,
+    deleteMessengerMessage,
+    sendMessengerReaction,
     detectMentions,
     tryHandleInboxDecisionReply,
   } = deps;
@@ -420,6 +424,93 @@ export function registerDirectiveAndInboxRoutes(
     res.json({ ok: true, message: msg });
   });
 
+  app.post("/api/inbox/reaction", async (req, res) => {
+    if (!INBOX_WEBHOOK_SECRET) {
+      return res.status(503).json({ error: "inbox_webhook_secret_not_configured" });
+    }
+    const providedSecret = req.header("x-inbox-secret") ?? "";
+    if (!safeSecretEquals(providedSecret, INBOX_WEBHOOK_SECRET)) {
+      return res.status(401).json({ error: "invalid_inbox_secret" });
+    }
+
+    const body = (req.body ?? {}) as {
+      channel: string;
+      target_id: string;
+      message_id: string;
+      emoji: string;
+      user_id: string;
+    };
+
+    const { channel, target_id, message_id, emoji, user_id } = body;
+    if (!channel || !target_id || !message_id || !emoji) {
+      return res.status(400).json({ error: "missing_fields" });
+    }
+
+    // Check if already processed
+    const existing = db
+      .prepare("SELECT 1 FROM discord_processed_reactions WHERE message_id = ? AND emoji = ? AND user_id = ?")
+      .get(message_id, emoji, user_id);
+    if (existing) {
+      return res.json({ ok: true, skipped: "already_processed" });
+    }
+
+    // Mark as processed
+    db.prepare("INSERT INTO discord_processed_reactions (message_id, emoji, user_id) VALUES (?, ?, ?)")
+      .run(message_id, emoji, user_id);
+
+    if (emoji === "🗑️") {
+      await sendMessengerReaction({ channel: channel as any, targetId: target_id, messageId: message_id, emoji: "👀" });
+      await deleteMessengerMessage({ channel: channel as any, targetId: target_id, messageId: message_id });
+      return res.json({ ok: true, action: "deleted" });
+    }
+
+    if (emoji === "🔄") {
+      // Find the agent message
+      const agentMsg = db
+        .prepare("SELECT * FROM messages WHERE messenger_channel = ? AND messenger_message_id = ? LIMIT 1")
+        .get(channel, message_id) as StoredMessage | undefined;
+
+      if (!agentMsg) {
+        return res.status(404).json({ error: "agent_message_not_found" });
+      }
+
+      // Find the original message this was replying to
+      // We stored this in reply_to_message_id in meta, but we don't have it in the DB messages table directly
+      // EXCEPT we DO have messenger_message_id for incoming messages.
+      
+      // Let's look for a CEO message in the same channel that was sent BEFORE the agent message
+      const originalMsg = db
+        .prepare(`
+          SELECT * FROM messages 
+          WHERE messenger_channel = ? 
+            AND messenger_target_id = ? 
+            AND sender_type = 'ceo' 
+            AND created_at < ? 
+          ORDER BY created_at DESC 
+          LIMIT 1
+        `)
+        .get(channel, target_id, agentMsg.created_at) as StoredMessage | undefined;
+
+      if (!originalMsg) {
+        return res.status(404).json({ error: "original_message_not_found" });
+      }
+
+      await sendMessengerReaction({ channel: channel as any, targetId: target_id, messageId: message_id, emoji: "👀" });
+
+      // Trigger re-reply
+      const options: DelegationOptions = {
+        messengerChannel: channel as any,
+        messengerTargetId: target_id,
+        messengerMessageId: originalMsg.messenger_message_id,
+      };
+      
+      scheduleAgentReply(agentMsg.sender_id!, originalMsg.content, originalMsg.message_type, options);
+      return res.json({ ok: true, action: "regenerated" });
+    }
+
+    return res.json({ ok: true, skipped: "unsupported_emoji" });
+  });
+
   app.post("/api/inbox", async (req, res) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const idempotencyKey = resolveMessageIdempotencyKey(req, body, "api.inbox");
@@ -632,6 +723,9 @@ export function registerDirectiveAndInboxRoutes(
         receiverId: shouldRouteToSessionAgent && sessionRoute ? sessionRoute.agentId : null,
         content,
         messageType,
+        messengerChannel: sessionRoute?.channel ?? null,
+        messengerTargetId: sessionRoute?.targetId ?? null,
+        messengerMessageId: normalizeTextField(body.message_id),
         idempotencyKey,
       }));
     } catch (err) {
@@ -746,6 +840,7 @@ export function registerDirectiveAndInboxRoutes(
         messengerChannel: sessionRoute.channel,
         messengerTargetId: sessionRoute.targetId,
         messengerSessionKey: `${sessionRoute.channel}:${sessionRoute.sessionId}`,
+        messengerMessageId: normalizeTextField(body.message_id),
       };
       persistActiveProjectContextIfPresent(db, directReplyOptions);
       scheduleAgentReply(sessionRoute.agentId, content, "chat", directReplyOptions);
@@ -784,6 +879,7 @@ export function registerDirectiveAndInboxRoutes(
       messengerSessionKey: directiveSessionRoute
         ? `${directiveSessionRoute.channel}:${directiveSessionRoute.sessionId}`
         : null,
+      messengerMessageId: normalizeTextField(body.message_id),
     };
     persistActiveProjectContextIfPresent(db, directiveDelegationOptions);
     const directiveLeaderScopeByDept = new Map<string, string[] | null>();

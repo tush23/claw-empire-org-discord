@@ -140,8 +140,19 @@ CREATE TABLE IF NOT EXISTS messages (
   content TEXT NOT NULL,
   message_type TEXT DEFAULT 'chat' CHECK(message_type IN ('chat','task_assign','announcement','directive','report','status_update')),
   task_id TEXT REFERENCES tasks(id),
+  messenger_channel TEXT,
+  messenger_target_id TEXT,
+  messenger_message_id TEXT,
   idempotency_key TEXT,
   created_at INTEGER DEFAULT (unixepoch()*1000)
+);
+
+CREATE TABLE IF NOT EXISTS discord_processed_reactions (
+  message_id TEXT NOT NULL,
+  emoji TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  processed_at INTEGER DEFAULT (unixepoch()*1000),
+  PRIMARY KEY (message_id, emoji, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS task_logs (

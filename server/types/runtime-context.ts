@@ -155,6 +155,13 @@ export interface BaseRuntimeContext {
   recordTaskCreationAudit(input: TaskCreationAuditInput): void;
   setTaskCreationAuditCompletion(taskId: string, completed: boolean): void;
   notifyTaskStatus(taskId: string, title: string, status: string, lang?: string): void;
+  sendMessengerReaction(params: {
+    channel: import("../gateway/client").MessengerChannel;
+    targetId: string;
+    messageId: string;
+    emoji: string;
+  }): Promise<void>;
+  sendMessengerSessionReaction(sessionKey: string, messageId: string, emoji: string): Promise<void>;
 
   // Re-exported library constructors
   WebSocket: typeof import("ws").WebSocket;

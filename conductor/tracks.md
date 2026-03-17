@@ -9,5 +9,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Discord UX Optimization**
+- [x] **Track: Discord UX Optimization**
 *Link: [./tracks/discord_ux_20260317/](./tracks/discord_ux_20260317/)*

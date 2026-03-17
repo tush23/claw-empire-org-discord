@@ -12,7 +12,7 @@ type BuildProjectProgressDeps = Pick<
 >;
 
 type SendProjectProgressDeps = BuildProjectProgressDeps &
-  Pick<DirectChatDeps, "sendAgentMessage"> & {
+  Pick<DirectChatDeps, "sendAgentMessage" | "sendMessengerReaction"> & {
     sendInCharacterAutoMessage: (params: {
       agent: AgentRow;
       lang: Lang;
@@ -590,6 +590,15 @@ export function sendProjectProgressReply(
   mode: ProjectStatusMode = "progress_summary",
 ): void {
   const summary = buildProjectStatusReply(deps, agent, ceoMessage, options, mode);
+  
+  // Add 📖 reaction to indicate context reading/summary generation
+  void deps.sendMessengerReaction({
+    channel: options.messengerChannel as any,
+    targetId: options.messengerTargetId as any,
+    messageId: options.messengerMessageId as any,
+    emoji: "📖",
+  }).catch(() => {});
+
   if (!summary.projectFound) {
     deps.sendInCharacterAutoMessage({
       agent,
@@ -598,6 +607,7 @@ export function sendProjectProgressReply(
       fallback: summary.content,
       options,
     });
+    // InCharacterAutoMessage handler will add its own ✅/❌ via its own relay call
     return;
   }
 
@@ -615,7 +625,21 @@ export function sendProjectProgressReply(
   deps.sendAgentMessage(agent, content);
   deps
     .relayReplyToMessenger(options, agent, content, { messageType: "chat", formatHint: "structured_progress" })
+    .then(() => {
+      void deps.sendMessengerReaction({
+        channel: options.messengerChannel as any,
+        targetId: options.messengerTargetId as any,
+        messageId: options.messengerMessageId as any,
+        emoji: "✅",
+      }).catch(() => {});
+    })
     .catch((err) => {
       console.warn(`[project-progress] failed to send progress reply from ${agent.name}: ${String(err)}`);
+      void deps.sendMessengerReaction({
+        channel: options.messengerChannel as any,
+        targetId: options.messengerTargetId as any,
+        messageId: options.messengerMessageId as any,
+        emoji: "❌",
+      }).catch(() => {});
     });
 }

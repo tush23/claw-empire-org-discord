@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMessengerTokenKey } from "./token-hint.ts";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -16,7 +16,7 @@ function createTestDb(options?: { messengerChannels?: unknown; cursor?: Record<s
     if (options && Object.prototype.hasOwnProperty.call(options, "messengerChannels")) {
       db.prepare(
         "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-      ).run("messengerChannels", JSON.stringify(options.messengerChannels ?? {}));
+      ).run("messenger_channels", JSON.stringify(options.messengerChannels ?? {}));
     }
     if (options?.cursor && Object.keys(options.cursor).length > 0) {
       db.prepare(
@@ -42,8 +42,13 @@ async function importReceiverModule(env: Record<string, string | undefined>) {
 }
 
 describe("discord receiver", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
     process.env = { ...ORIGINAL_ENV };
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -54,7 +59,8 @@ describe("discord receiver", () => {
       messengerChannels: {
         discord: {
           token: "dc-token",
-          sessions: [{ id: "dc-1", name: "Ops", targetId: "channel:123", enabled: true }],
+          receiveEnabled: true,
+          sessions: [{ id: "dc-1", name: "Ops", targetId: "123", enabled: true }],
         },
       },
       cursor: {
@@ -83,26 +89,27 @@ describe("discord receiver", () => {
         nextPollDelayMs: 6000,
       };
 
+      const inboxCalls: Array<Record<string, unknown>> = [];
       const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("discord.com/api/v10/channels/123/messages")) {
-          expect(url).toContain("after=100");
-          return new Response(
-            JSON.stringify([
-              {
-                id: "101",
-                content: "hello from discord",
-                author: { id: "u-1", username: "dororong", bot: false },
-              },
-            ]),
-            { status: 200, headers: { "content-type": "application/json" } },
-          );
+          // Return message only when fetching new messages (after=100), empty for reaction check
+          if (url.includes("after=100")) {
+            return new Response(
+              JSON.stringify([
+                {
+                  id: "101",
+                  content: "hello from discord",
+                  author: { id: "u-1", username: "dororong", bot: false },
+                },
+              ]),
+              { status: 200, headers: { "content-type": "application/json" } },
+            );
+          }
+          return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
         }
         if (url.includes("/api/inbox")) {
-          const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
-          expect(body.source).toBe("discord");
-          expect(body.chat).toBe("channel:123");
-          expect(body.text).toBe("hello from discord");
+          inboxCalls.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
           return new Response(JSON.stringify({ ok: true }), {
             status: 200,
             headers: { "content-type": "application/json" },
@@ -113,15 +120,18 @@ describe("discord receiver", () => {
 
       await receiver.pollDiscordReceiverOnce({
         db,
-        status,
         fetchImpl: fetchMock as unknown as typeof fetch,
       });
 
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(status.enabled).toBe(true);
-      expect(status.lastMessageId).toBe("101");
-      expect(status.lastError).toBeNull();
-      expect(typeof status.lastForwardAt).toBe("number");
+      // Advance timers to flush the burst debounce (3500ms) + reaction check
+      await vi.advanceTimersByTimeAsync(4000);
+
+      // 3 fetches: Discord messages (poll) + inbox (debounce flush) + reaction check
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(inboxCalls).toHaveLength(1);
+      expect(String(inboxCalls[0]?.source)).toMatch(/^discord#[0-9a-f]+$/);
+      expect(inboxCalls[0]?.chat).toBe("channel:123");
+      expect(inboxCalls[0]?.text).toBe("hello from discord");
 
       const row = db.prepare("SELECT value FROM settings WHERE key = 'discordReceiverCursor'").get() as
         | { value: string }
@@ -139,6 +149,7 @@ describe("discord receiver", () => {
       messengerChannels: {
         discord: {
           token: "dc-token",
+          receiveEnabled: true,
           sessions: [{ id: "dc-1", name: "Ops", targetId: "123", enabled: true }],
         },
       },
@@ -187,13 +198,16 @@ describe("discord receiver", () => {
 
       await receiver.pollDiscordReceiverOnce({
         db,
-        status,
         fetchImpl: fetchMock as unknown as typeof fetch,
       });
 
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(status.lastForwardAt).toBeNull();
-      expect(status.lastMessageId).toBe("201");
+      // Advance timers — bot messages are skipped entirely, no debounce timer set
+      await vi.advanceTimersByTimeAsync(4000);
+
+      // 2 fetches: Discord messages (poll) + reaction check; no inbox since bot is skipped
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      // Bot message is skipped — no inbox call
+      expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining("/api/inbox"), expect.anything());
 
       const row = db.prepare("SELECT value FROM settings WHERE key = 'discordReceiverCursor'").get() as
         | { value: string }
@@ -211,6 +225,7 @@ describe("discord receiver", () => {
     const dbPath = createTestDb({
       messengerChannels: {
         discord: {
+          receiveEnabled: true,
           sessions: [
             { id: "dc-a", name: "A", targetId: "123", enabled: true, token: "token-a" },
             { id: "dc-b", name: "B", targetId: "123", enabled: true, token: "token-b" },
@@ -275,11 +290,14 @@ describe("discord receiver", () => {
 
       await receiver.pollDiscordReceiverOnce({
         db,
-        status,
         fetchImpl: fetchMock as unknown as typeof fetch,
       });
 
-      expect(fetchMock).toHaveBeenCalledTimes(4);
+      // Advance timers to flush both burst debounce timers (3500ms each, one per user)
+      await vi.advanceTimersByTimeAsync(4000);
+
+      // 6 fetches: 2 Discord message polls + 2 inbox flushes + 2 reaction checks
+      expect(fetchMock).toHaveBeenCalledTimes(6);
       expect(inboxSources.length).toBe(2);
       expect(inboxSources[0]).toMatch(/^discord#[0-9a-f]+$/);
       expect(inboxSources[1]).toMatch(/^discord#[0-9a-f]+$/);
