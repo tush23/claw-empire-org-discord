@@ -18,3 +18,6 @@
 ## Export & Integration
 - **PowerPoint Generation:** PptxGenJS
 - **CLI Orchestration:** Custom logic for Claude Code, Codex CLI, Gemini CLI, etc.
+- **OAuth 2.0 & External APIs:**
+  - **Social:** X (Twitter) v2, Instagram Graph API, Reddit API, Threads API
+  - **Productivity:** Google Sheets API v4
