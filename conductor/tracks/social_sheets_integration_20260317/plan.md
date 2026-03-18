@@ -3,7 +3,7 @@
 ## Phase 1: OAuth Foundation & Storage
 Establish the core authentication infrastructure to securely handle external connections.
 
-- [ ] Task: Research and define OAuth 2.0 scopes and endpoints for X, Instagram, Reddit, Threads, and Google.
+- [x] Task: Research and define OAuth 2.0 scopes and endpoints for X, Instagram, Reddit, Threads, and Google. ef1949c
 - [ ] Task: Write Tests for OAuth token encryption, storage, and retrieval logic in the database (Red Phase)
 - [ ] Task: Implement SQLite schema updates and token management logic (Green Phase)
 - [ ] Task: Write Tests for UI connection management (connect/disconnect flows) (Red Phase)
