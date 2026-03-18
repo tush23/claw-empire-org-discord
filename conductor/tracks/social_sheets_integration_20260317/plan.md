@@ -14,7 +14,7 @@ Establish the core authentication infrastructure to securely handle external con
 Implement the core API clients for the social platforms.
 
 - [x] Task: Write Tests for X (Twitter) API client (post and read endpoints) (Red Phase) b93829e
-- [ ] Task: Implement X API client with rate limit handling (Green Phase)
+- [x] Task: Implement X API client with rate limit handling (Green Phase) 578a517
 - [ ] Task: Write Tests for Instagram API client (post and read endpoints) (Red Phase)
 - [ ] Task: Implement Instagram API client with rate limit handling (Green Phase)
 - [ ] Task: Write Tests for Reddit API client (post and read endpoints) (Red Phase)
