@@ -5,13 +5,12 @@ import { OAUTH_BASE_HOST, PORT } from "../config/runtime.ts";
 // ---------------------------------------------------------------------------
 // OAuth encryption helpers
 // ---------------------------------------------------------------------------
-export const OAUTH_ENCRYPTION_SECRET = process.env.OAUTH_ENCRYPTION_SECRET || process.env.SESSION_SECRET || "";
-
 function oauthEncryptionKey(): Buffer {
-  if (!OAUTH_ENCRYPTION_SECRET) {
-    throw new Error("Missing OAUTH_ENCRYPTION_SECRET");
+  const secret = process.env.OAUTH_ENCRYPTION_SECRET || process.env.SESSION_SECRET || "";
+  if (!secret) {
+    throw new Error("Missing OAUTH_ENCRYPTION_SECRET or SESSION_SECRET");
   }
-  return createHash("sha256").update(OAUTH_ENCRYPTION_SECRET, "utf8").digest();
+  return createHash("sha256").update(secret, "utf8").digest();
 }
 
 export function encryptSecret(plaintext: string): string {
