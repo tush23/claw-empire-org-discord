@@ -4,7 +4,7 @@
 Establish the core authentication infrastructure to securely handle external connections.
 
 - [x] Task: Research and define OAuth 2.0 scopes and endpoints for X, Instagram, Reddit, Threads, and Google. ef1949c
-- [ ] Task: Write Tests for OAuth token encryption, storage, and retrieval logic in the database (Red Phase)
+- [x] Task: Write Tests for OAuth token encryption, storage, and retrieval logic in the database (Red Phase) 8d72fde
 - [ ] Task: Implement SQLite schema updates and token management logic (Green Phase)
 - [ ] Task: Write Tests for UI connection management (connect/disconnect flows) (Red Phase)
 - [ ] Task: Implement connection management UI components in the dashboard (Green Phase)
