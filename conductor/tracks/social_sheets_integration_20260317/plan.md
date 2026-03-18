@@ -20,7 +20,7 @@ Implement the core API clients for the social platforms.
 - [x] Task: Write Tests for Reddit API client (post and read endpoints) (Red Phase) f1fd717
 - [x] Task: Implement Reddit API client with rate limit handling (Green Phase) 5329ed4
 - [x] Task: Write Tests for Threads API client (post and read endpoints) (Red Phase) d0c1999
-- [ ] Task: Implement Threads API client with rate limit handling (Green Phase)
+- [x] Task: Implement Threads API client with rate limit handling (Green Phase) 5c3d889
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Social Media API Integration' (Protocol in workflow.md)
 
 ## Phase 3: Google Sheets API Integration
