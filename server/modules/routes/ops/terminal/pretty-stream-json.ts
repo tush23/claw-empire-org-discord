@@ -62,6 +62,16 @@ export function prettyStreamJson(raw: string, opts: { includeReasoning?: boolean
         continue;
       }
 
+      if (j.type === "result" && j.status === "error" && j.error) {
+        pushMessageChunk(String(j.error.message || j.error));
+        continue;
+      }
+
+      if (j.type === "error" && j.error) {
+        pushMessageChunk(String(j.error.message || j.error));
+        continue;
+      }
+
       if (j.type === "item.completed" && j.item) {
         const item = j.item;
         if (item.type === "agent_message" && item.text) {

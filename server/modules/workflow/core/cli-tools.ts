@@ -80,7 +80,7 @@ export function createCliTools(deps: CreateCliToolsDeps) {
         return args;
       }
       case "gemini": {
-        const args = ["gemini"];
+        const args = ["gemini", "-p", ""];
         if (model) args.push("-m", model);
         if (noTools) {
           args.push("--approval-mode", "plan", "--output-format=stream-json");
