@@ -43,3 +43,4 @@ Wire the new API clients into the agent execution environment as actionable tool
 
 ## Phase: Review Fixes
 - [x] Task: Apply review suggestions f02daa6
+- [x] Task: Fix missing OAUTH_ENCRYPTION_SECRET export in helpers.ts 7610973
