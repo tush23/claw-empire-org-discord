@@ -1,6 +1,6 @@
 # Implementation Plan: Social Media and Google Sheets Integrations (2026-03-17)
 
-## Phase 1: OAuth Foundation & Storage
+## Phase 1: OAuth Foundation & Storage [checkpoint: 15712e6]
 Establish the core authentication infrastructure to securely handle external connections.
 
 - [x] Task: Research and define OAuth 2.0 scopes and endpoints for X, Instagram, Reddit, Threads, and Google. ef1949c
@@ -8,7 +8,7 @@ Establish the core authentication infrastructure to securely handle external con
 - [x] Task: Implement SQLite schema updates and token management logic (Green Phase) 5d59a82
 - [x] Task: Write Tests for UI connection management (connect/disconnect flows) (Red Phase) e432250
 - [x] Task: Implement connection management UI components in the dashboard (Green Phase) df525f6
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: OAuth Foundation & Storage' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: OAuth Foundation & Storage' (Protocol in workflow.md) 15712e6
 
 ## Phase 2: Social Media API Integration
 Implement the core API clients for the social platforms.
