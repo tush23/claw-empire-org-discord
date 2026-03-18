@@ -4,7 +4,7 @@ import path from "node:path";
 import type { RuntimeContext } from "../../../../types/runtime-context.ts";
 import type { DecryptedOAuthToken } from "../../shared/types.ts";
 
-type OAuthProviderKey = "github" | "google_antigravity";
+type OAuthProviderKey = "github" | "google_antigravity" | "google" | "x" | "instagram" | "reddit" | "threads";
 
 type OAuthAccountRow = {
   id: string;
@@ -217,6 +217,11 @@ export function createOAuthStatusBuilder(ctx: RuntimeContext) {
     return {
       "github-copilot": buildProviderStatus("github"),
       antigravity: buildProviderStatus("google_antigravity"),
+      google: buildProviderStatus("google"),
+      x: buildProviderStatus("x"),
+      instagram: buildProviderStatus("instagram"),
+      reddit: buildProviderStatus("reddit"),
+      threads: buildProviderStatus("threads"),
     };
   }
 

@@ -358,11 +358,118 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     };
   }
 
+  function startGoogleOAuth(redirectTo: string | undefined, callbackPath: string): string {
+    const clientId = process.env.OAUTH_GOOGLE_CLIENT_ID ?? BUILTIN_GOOGLE_CLIENT_ID;
+    if (!clientId) throw new Error("missing_OAUTH_GOOGLE_CLIENT_ID");
+    const stateId = randomUUID();
+    const verifier = pkceVerifier();
+    const safeRedirect = sanitizeOAuthRedirect(redirectTo);
+    db.prepare(
+      "INSERT INTO oauth_states (id, provider, created_at, verifier_enc, redirect_to) VALUES (?, ?, ?, ?, ?)",
+    ).run(stateId, "google", Date.now(), encryptSecret(verifier), safeRedirect);
+
+    const challenge = b64url(createHash("sha256").update(verifier, "ascii").digest());
+    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    url.searchParams.set(
+      "scope",
+      ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.file", "openid", "email", "profile"].join(" "),
+    );
+    url.searchParams.set("code_challenge", challenge);
+    url.searchParams.set("code_challenge_method", "S256");
+    url.searchParams.set("state", stateId);
+    url.searchParams.set("access_type", "offline");
+    url.searchParams.set("prompt", "consent");
+    return url.toString();
+  }
+
+  function startXOAuth(redirectTo: string | undefined, callbackPath: string): string {
+    const clientId = process.env.OAUTH_X_CLIENT_ID;
+    if (!clientId) throw new Error("missing_OAUTH_X_CLIENT_ID");
+    const stateId = randomUUID();
+    const verifier = pkceVerifier();
+    const safeRedirect = sanitizeOAuthRedirect(redirectTo);
+    db.prepare(
+      "INSERT INTO oauth_states (id, provider, created_at, verifier_enc, redirect_to) VALUES (?, ?, ?, ?, ?)",
+    ).run(stateId, "x", Date.now(), encryptSecret(verifier), safeRedirect);
+
+    const challenge = b64url(createHash("sha256").update(verifier, "ascii").digest());
+    const url = new URL("https://twitter.com/i/oauth2/authorize");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    url.searchParams.set("scope", ["tweet.read", "tweet.write", "users.read", "offline.access"].join(" "));
+    url.searchParams.set("code_challenge", challenge);
+    url.searchParams.set("code_challenge_method", "S256");
+    url.searchParams.set("state", stateId);
+    return url.toString();
+  }
+
+  function startInstagramOAuth(redirectTo: string | undefined, callbackPath: string): string {
+    const clientId = process.env.OAUTH_INSTAGRAM_CLIENT_ID;
+    if (!clientId) throw new Error("missing_OAUTH_INSTAGRAM_CLIENT_ID");
+    const stateId = randomUUID();
+    const safeRedirect = sanitizeOAuthRedirect(redirectTo);
+    db.prepare(
+      "INSERT INTO oauth_states (id, provider, created_at, verifier_enc, redirect_to) VALUES (?, ?, ?, ?, ?)",
+    ).run(stateId, "instagram", Date.now(), "none", safeRedirect);
+
+    const url = new URL("https://www.facebook.com/v22.0/dialog/oauth");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    url.searchParams.set("state", stateId);
+    url.searchParams.set("scope", ["instagram_basic", "instagram_content_publish", "instagram_manage_comments"].join(","));
+    return url.toString();
+  }
+
+  function startRedditOAuth(redirectTo: string | undefined, callbackPath: string): string {
+    const clientId = process.env.OAUTH_REDDIT_CLIENT_ID;
+    if (!clientId) throw new Error("missing_OAUTH_REDDIT_CLIENT_ID");
+    const stateId = randomUUID();
+    const safeRedirect = sanitizeOAuthRedirect(redirectTo);
+    db.prepare(
+      "INSERT INTO oauth_states (id, provider, created_at, verifier_enc, redirect_to) VALUES (?, ?, ?, ?, ?)",
+    ).run(stateId, "reddit", Date.now(), "none", safeRedirect);
+
+    const url = new URL("https://www.reddit.com/api/v1/authorize");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("state", stateId);
+    url.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    url.searchParams.set("duration", "permanent");
+    url.searchParams.set("scope", ["identity", "read", "submit"].join(" "));
+    return url.toString();
+  }
+
+  function startThreadsOAuth(redirectTo: string | undefined, callbackPath: string): string {
+    const clientId = process.env.OAUTH_THREADS_CLIENT_ID;
+    if (!clientId) throw new Error("missing_OAUTH_THREADS_CLIENT_ID");
+    const stateId = randomUUID();
+    const safeRedirect = sanitizeOAuthRedirect(redirectTo);
+    db.prepare(
+      "INSERT INTO oauth_states (id, provider, created_at, verifier_enc, redirect_to) VALUES (?, ?, ?, ?, ?)",
+    ).run(stateId, "threads", Date.now(), "none", safeRedirect);
+
+    const url = new URL("https://threads.net/oauth/authorize");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    url.searchParams.set("state", stateId);
+    url.searchParams.set("scope", ["threads_basic", "threads_content_publish", "threads_manage_replies"].join(","));
+    return url.toString();
+  }
+
   return {
     consumeOAuthState,
     upsertOAuthCredential,
     startGitHubOAuth,
     startGoogleAntigravityOAuth,
+    startGoogleOAuth,
+    startXOAuth,
+    startInstagramOAuth,
+    startRedditOAuth,
+    startThreadsOAuth,
     handleGitHubCallback,
     handleGoogleAntigravityCallback,
   };

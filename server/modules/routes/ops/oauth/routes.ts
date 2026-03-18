@@ -61,9 +61,24 @@ export function registerOAuthRoutes(ctx: RuntimeContext): void {
         authorizeUrl = startGitHubOAuth(redirectTo, "/api/oauth/callback/github-copilot");
       } else if (provider === "antigravity") {
         authorizeUrl = startGoogleAntigravityOAuth(redirectTo, "/api/oauth/callback/antigravity");
+      } else if (provider === "google") {
+        authorizeUrl = (ctx as any).startGoogleOAuth?.(redirectTo, "/api/oauth/callback/google") ?? "";
+      } else if (provider === "x") {
+        authorizeUrl = (ctx as any).startXOAuth?.(redirectTo, "/api/oauth/callback/x") ?? "";
+      } else if (provider === "instagram") {
+        authorizeUrl = (ctx as any).startInstagramOAuth?.(redirectTo, "/api/oauth/callback/instagram") ?? "";
+      } else if (provider === "reddit") {
+        authorizeUrl = (ctx as any).startRedditOAuth?.(redirectTo, "/api/oauth/callback/reddit") ?? "";
+      } else if (provider === "threads") {
+        authorizeUrl = (ctx as any).startThreadsOAuth?.(redirectTo, "/api/oauth/callback/threads") ?? "";
       } else {
         return res.status(400).json({ error: `Unsupported provider: ${provider}` });
       }
+
+      if (!authorizeUrl) {
+        return res.status(501).json({ error: `OAuth start not implemented for ${provider}` });
+      }
+
       res.redirect(302, authorizeUrl);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
