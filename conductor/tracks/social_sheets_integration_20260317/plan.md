@@ -7,7 +7,7 @@ Establish the core authentication infrastructure to securely handle external con
 - [x] Task: Write Tests for OAuth token encryption, storage, and retrieval logic in the database (Red Phase) 8d72fde
 - [x] Task: Implement SQLite schema updates and token management logic (Green Phase) 5d59a82
 - [x] Task: Write Tests for UI connection management (connect/disconnect flows) (Red Phase) e432250
-- [ ] Task: Implement connection management UI components in the dashboard (Green Phase)
+- [x] Task: Implement connection management UI components in the dashboard (Green Phase) df525f6
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: OAuth Foundation & Storage' (Protocol in workflow.md)
 
 ## Phase 2: Social Media API Integration
