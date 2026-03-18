@@ -227,7 +227,7 @@ CREATE TABLE IF NOT EXISTS oauth_credentials (
 
 CREATE TABLE IF NOT EXISTS oauth_accounts (
   id TEXT PRIMARY KEY,
-  provider TEXT NOT NULL CHECK(provider IN ('github','google_antigravity','x','instagram','reddit','threads')),
+  provider TEXT NOT NULL CHECK(provider IN ('github','google_antigravity','google','x','instagram','reddit','threads')),
   source TEXT,
   label TEXT,
   email TEXT,

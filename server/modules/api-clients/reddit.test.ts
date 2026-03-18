@@ -33,7 +33,6 @@ describe("RedditApiClient", () => {
         json: async () => mockResponse,
       });
 
-      const result = await mockResponse.json; // Simplified expectation for test
       const actual = await client.submitPost("test", "Hello Reddit", "My first post");
       
       expect(fetch).toHaveBeenCalledWith(
@@ -46,7 +45,7 @@ describe("RedditApiClient", () => {
           }),
         })
       );
-      expect(actual.data.id).toBe("t3_abc123");
+      expect(actual.json.data.id).toBe("t3_abc123");
     });
 
     it("should handle Reddit specific errors", async () => {
