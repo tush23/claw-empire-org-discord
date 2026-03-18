@@ -14,5 +14,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: Social Media and Google Sheets Integrations**
+- [x] **Track: Social Media and Google Sheets Integrations**
 *Link: [./tracks/social_sheets_integration_20260317/](./tracks/social_sheets_integration_20260317/)*
