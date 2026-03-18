@@ -32,11 +32,11 @@ Implement the bidirectional data access for Google Sheets.
 - [x] Task: Implement Google Sheets write functionality (Green Phase) cfa2216
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Google Sheets API Integration' (Protocol in workflow.md) 389663d
 
-## Phase 4: Agent Tool Exposure
+## Phase 4: Agent Tool Exposure [checkpoint: 151c3f1]
 Wire the new API clients into the agent execution environment as actionable tools.
 
 - [x] Task: Write Tests for social media agent tools (`post_to_social`, `read_social_feed`) (Red Phase) ae12607
 - [x] Task: Implement and register social media tools in the agent runtime (Green Phase) 2d7a779
 - [x] Task: Write Tests for Google Sheets agent tools (`read_google_sheet`, `update_google_sheet`) (Red Phase) 570ef75
 - [x] Task: Implement and register Google Sheets tools in the agent runtime (Green Phase) 75c2b98
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Agent Tool Exposure' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Agent Tool Exposure' (Protocol in workflow.md) 151c3f1
