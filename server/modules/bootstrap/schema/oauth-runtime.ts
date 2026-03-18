@@ -332,12 +332,24 @@ export function initializeOAuthRuntime(deps: OAuthRuntimeDeps): OAuthRuntimeHelp
   }
 
   function oauthProviderPrefix(provider: string): string {
-    return provider === "github" ? "Copi" : "Anti";
+    if (provider === "github") return "Copi";
+    if (provider === "google_antigravity") return "Anti";
+    if (provider === "google") return "Goog";
+    if (provider === "x") return "Xapp";
+    if (provider === "instagram") return "Inst";
+    if (provider === "reddit") return "Redd";
+    if (provider === "threads") return "Thre";
+    return provider.slice(0, 4);
   }
 
-  function normalizeOAuthProvider(provider: string): "github" | "google_antigravity" | null {
+  function normalizeOAuthProvider(provider: string): string | null {
     if (provider === "github-copilot" || provider === "github" || provider === "copilot") return "github";
     if (provider === "antigravity" || provider === "google_antigravity") return "google_antigravity";
+    if (provider === "google" || provider === "google_sheets") return "google";
+    if (provider === "x" || provider === "twitter") return "x";
+    if (provider === "instagram") return "instagram";
+    if (provider === "reddit") return "reddit";
+    if (provider === "threads") return "threads";
     return null;
   }
 
