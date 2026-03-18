@@ -34,8 +34,18 @@ export function registerOAuthRoutes(ctx: RuntimeContext): void {
   const {
     handleGitHubCallback,
     handleGoogleAntigravityCallback,
+    handleGoogleCallback,
+    handleXCallback,
+    handleInstagramCallback,
+    handleRedditCallback,
+    handleThreadsCallback,
     startGitHubOAuth,
     startGoogleAntigravityOAuth,
+    startGoogleOAuth,
+    startXOAuth,
+    startInstagramOAuth,
+    startRedditOAuth,
+    startThreadsOAuth,
     upsertOAuthCredential,
   } = createOAuthRouteHelpers(ctx);
 
@@ -62,15 +72,15 @@ export function registerOAuthRoutes(ctx: RuntimeContext): void {
       } else if (provider === "antigravity") {
         authorizeUrl = startGoogleAntigravityOAuth(redirectTo, "/api/oauth/callback/antigravity");
       } else if (provider === "google") {
-        authorizeUrl = (ctx as any).startGoogleOAuth?.(redirectTo, "/api/oauth/callback/google") ?? "";
+        authorizeUrl = startGoogleOAuth(redirectTo, "/api/oauth/callback/google");
       } else if (provider === "x") {
-        authorizeUrl = (ctx as any).startXOAuth?.(redirectTo, "/api/oauth/callback/x") ?? "";
+        authorizeUrl = startXOAuth(redirectTo, "/api/oauth/callback/x");
       } else if (provider === "instagram") {
-        authorizeUrl = (ctx as any).startInstagramOAuth?.(redirectTo, "/api/oauth/callback/instagram") ?? "";
+        authorizeUrl = startInstagramOAuth(redirectTo, "/api/oauth/callback/instagram");
       } else if (provider === "reddit") {
-        authorizeUrl = (ctx as any).startRedditOAuth?.(redirectTo, "/api/oauth/callback/reddit") ?? "";
+        authorizeUrl = startRedditOAuth(redirectTo, "/api/oauth/callback/reddit");
       } else if (provider === "threads") {
-        authorizeUrl = (ctx as any).startThreadsOAuth?.(redirectTo, "/api/oauth/callback/threads") ?? "";
+        authorizeUrl = startThreadsOAuth(redirectTo, "/api/oauth/callback/threads");
       } else {
         return res.status(400).json({ error: `Unsupported provider: ${provider}` });
       }
@@ -126,6 +136,106 @@ export function registerOAuthRoutes(ctx: RuntimeContext): void {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error("[OAuth] Antigravity callback error:", msg);
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", msg);
+      res.redirect(redirectUrl.toString());
+    }
+  });
+
+  app.get("/api/oauth/callback/google", async (req, res) => {
+    const code = firstQueryValue(req.query.code);
+    const state = firstQueryValue(req.query.state);
+    const error = firstQueryValue(req.query.error);
+    if (error || !code || !state) {
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", error || "missing_code");
+      return res.redirect(redirectUrl.toString());
+    }
+    try {
+      const result = await handleGoogleCallback(code, state, "/api/oauth/callback/google");
+      res.redirect(result.redirectTo);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", msg);
+      res.redirect(redirectUrl.toString());
+    }
+  });
+
+  app.get("/api/oauth/callback/x", async (req, res) => {
+    const code = firstQueryValue(req.query.code);
+    const state = firstQueryValue(req.query.state);
+    const error = firstQueryValue(req.query.error);
+    if (error || !code || !state) {
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", error || "missing_code");
+      return res.redirect(redirectUrl.toString());
+    }
+    try {
+      const result = await handleXCallback(code, state, "/api/oauth/callback/x");
+      res.redirect(result.redirectTo);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", msg);
+      res.redirect(redirectUrl.toString());
+    }
+  });
+
+  app.get("/api/oauth/callback/instagram", async (req, res) => {
+    const code = firstQueryValue(req.query.code);
+    const state = firstQueryValue(req.query.state);
+    const error = firstQueryValue(req.query.error);
+    if (error || !code || !state) {
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", error || "missing_code");
+      return res.redirect(redirectUrl.toString());
+    }
+    try {
+      const result = await handleInstagramCallback(code, state, "/api/oauth/callback/instagram");
+      res.redirect(result.redirectTo);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", msg);
+      res.redirect(redirectUrl.toString());
+    }
+  });
+
+  app.get("/api/oauth/callback/reddit", async (req, res) => {
+    const code = firstQueryValue(req.query.code);
+    const state = firstQueryValue(req.query.state);
+    const error = firstQueryValue(req.query.error);
+    if (error || !code || !state) {
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", error || "missing_code");
+      return res.redirect(redirectUrl.toString());
+    }
+    try {
+      const result = await handleRedditCallback(code, state, "/api/oauth/callback/reddit");
+      res.redirect(result.redirectTo);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", msg);
+      res.redirect(redirectUrl.toString());
+    }
+  });
+
+  app.get("/api/oauth/callback/threads", async (req, res) => {
+    const code = firstQueryValue(req.query.code);
+    const state = firstQueryValue(req.query.state);
+    const error = firstQueryValue(req.query.error);
+    if (error || !code || !state) {
+      const redirectUrl = new URL("/", OAUTH_BASE_URL);
+      redirectUrl.searchParams.set("oauth_error", error || "missing_code");
+      return res.redirect(redirectUrl.toString());
+    }
+    try {
+      const result = await handleThreadsCallback(code, state, "/api/oauth/callback/threads");
+      res.redirect(result.redirectTo);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
       const redirectUrl = new URL("/", OAUTH_BASE_URL);
       redirectUrl.searchParams.set("oauth_error", msg);
       res.redirect(redirectUrl.toString());

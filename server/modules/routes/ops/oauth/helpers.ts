@@ -460,6 +460,281 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     return url.toString();
   }
 
+  async function handleGoogleCallback(
+    code: string,
+    stateId: string,
+    callbackPath: string,
+  ): Promise<{ redirectTo: string }> {
+    const stateRow = consumeOAuthState(stateId, "google");
+    if (!stateRow) throw new Error("Invalid or expired state");
+
+    const redirectTo = stateRow.redirect_to || "/";
+    const clientId = process.env.OAUTH_GOOGLE_CLIENT_ID ?? BUILTIN_GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.OAUTH_GOOGLE_CLIENT_SECRET ?? BUILTIN_GOOGLE_CLIENT_SECRET;
+    const verifier = decryptSecret(stateRow.verifier_enc);
+
+    const tokenResp = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: `${OAUTH_BASE_URL}${callbackPath}`,
+        grant_type: "authorization_code",
+        code_verifier: verifier,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const tokenData = (await tokenResp.json()) as any;
+    if (!tokenData.access_token) throw new Error(tokenData.error || "No access token received");
+
+    let email: string | null = null;
+    try {
+      const userResp = await fetch("https://www.googleapis.com/oauth2/v1/userinfo?alt=json", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (userResp.ok) {
+        const ui = (await userResp.json()) as { email?: string };
+        if (ui?.email) email = ui.email;
+      }
+    } catch {
+      // ignore
+    }
+
+    const expiresAt = tokenData.expires_in ? Date.now() + tokenData.expires_in * 1000 : null;
+
+    upsertOAuthCredential({
+      provider: "google",
+      source: "web-oauth",
+      email,
+      scope: tokenData.scope,
+      access_token: tokenData.access_token,
+      refresh_token: tokenData.refresh_token || null,
+      expires_at: expiresAt,
+    });
+
+    return {
+      redirectTo: appendOAuthQuery(
+        redirectTo.startsWith("/") ? `${OAUTH_BASE_URL}${redirectTo}` : redirectTo,
+        "oauth",
+        "google",
+      ),
+    };
+  }
+
+  async function handleXCallback(
+    code: string,
+    stateId: string,
+    callbackPath: string,
+  ): Promise<{ redirectTo: string }> {
+    const stateRow = consumeOAuthState(stateId, "x");
+    if (!stateRow) throw new Error("Invalid or expired state");
+
+    const redirectTo = stateRow.redirect_to || "/";
+    const clientId = process.env.OAUTH_X_CLIENT_ID;
+    const clientSecret = process.env.OAUTH_X_CLIENT_SECRET;
+    if (!clientId) throw new Error("missing_OAUTH_X_CLIENT_ID");
+    const verifier = decryptSecret(stateRow.verifier_enc);
+
+    const basicAuth = Buffer.from(`${clientId}:${clientSecret || ""}`).toString("base64");
+
+    const tokenResp = await fetch("https://api.twitter.com/2/oauth2/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${basicAuth}`,
+      },
+      body: new URLSearchParams({
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: `${OAUTH_BASE_URL}${callbackPath}`,
+        code_verifier: verifier,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const tokenData = (await tokenResp.json()) as any;
+    if (!tokenData.access_token) throw new Error(tokenData.error_description || tokenData.error || "No access token");
+
+    const expiresAt = tokenData.expires_in ? Date.now() + tokenData.expires_in * 1000 : null;
+
+    upsertOAuthCredential({
+      provider: "x",
+      source: "web-oauth",
+      scope: tokenData.scope,
+      access_token: tokenData.access_token,
+      refresh_token: tokenData.refresh_token || null,
+      expires_at: expiresAt,
+    });
+
+    return {
+      redirectTo: appendOAuthQuery(
+        redirectTo.startsWith("/") ? `${OAUTH_BASE_URL}${redirectTo}` : redirectTo,
+        "oauth",
+        "x",
+      ),
+    };
+  }
+
+  async function handleInstagramCallback(
+    code: string,
+    stateId: string,
+    callbackPath: string,
+  ): Promise<{ redirectTo: string }> {
+    const stateRow = consumeOAuthState(stateId, "instagram");
+    if (!stateRow) throw new Error("Invalid or expired state");
+
+    const redirectTo = stateRow.redirect_to || "/";
+    const clientId = process.env.OAUTH_INSTAGRAM_CLIENT_ID;
+    const clientSecret = process.env.OAUTH_INSTAGRAM_CLIENT_SECRET;
+    if (!clientId || !clientSecret) throw new Error("missing_OAUTH_INSTAGRAM_CREDENTIALS");
+
+    const exchangeUrl = new URL("https://graph.facebook.com/v22.0/oauth/access_token");
+    exchangeUrl.searchParams.set("client_id", clientId);
+    exchangeUrl.searchParams.set("client_secret", clientSecret);
+    exchangeUrl.searchParams.set("redirect_uri", `${OAUTH_BASE_URL}${callbackPath}`);
+    exchangeUrl.searchParams.set("code", code);
+
+    const resp = await fetch(exchangeUrl.toString());
+    const data = (await resp.json()) as any;
+    if (!data.access_token) throw new Error(data.error?.message || "No access token");
+
+    const longLivedUrl = new URL("https://graph.facebook.com/v22.0/oauth/access_token");
+    longLivedUrl.searchParams.set("grant_type", "fb_exchange_token");
+    longLivedUrl.searchParams.set("client_id", clientId);
+    longLivedUrl.searchParams.set("client_secret", clientSecret);
+    longLivedUrl.searchParams.set("fb_exchange_token", data.access_token);
+
+    const llResp = await fetch(longLivedUrl.toString());
+    const llData = (await llResp.json()) as any;
+    if (!llData.access_token) throw new Error("Failed to get long-lived token");
+
+    const meResp = await fetch(`https://graph.facebook.com/v22.0/me?fields=id&access_token=${llData.access_token}`);
+    const meData = (await meResp.json()) as any;
+
+    upsertOAuthCredential({
+      id: meData.id,
+      provider: "instagram",
+      source: "web-oauth",
+      access_token: llData.access_token,
+      refresh_token: null,
+      expires_at: llData.expires_in ? Date.now() + llData.expires_in * 1000 : null,
+      email: null,
+      scope: null,
+    });
+
+    return {
+      redirectTo: appendOAuthQuery(
+        redirectTo.startsWith("/") ? `${OAUTH_BASE_URL}${redirectTo}` : redirectTo,
+        "oauth",
+        "instagram",
+      ),
+    };
+  }
+
+  async function handleRedditCallback(
+    code: string,
+    stateId: string,
+    callbackPath: string,
+  ): Promise<{ redirectTo: string }> {
+    const stateRow = consumeOAuthState(stateId, "reddit");
+    if (!stateRow) throw new Error("Invalid or expired state");
+
+    const redirectTo = stateRow.redirect_to || "/";
+    const clientId = process.env.OAUTH_REDDIT_CLIENT_ID;
+    const clientSecret = process.env.OAUTH_REDDIT_CLIENT_SECRET;
+    if (!clientId) throw new Error("missing_OAUTH_REDDIT_CLIENT_ID");
+
+    const basicAuth = Buffer.from(`${clientId}:${clientSecret || ""}`).toString("base64");
+
+    const tokenResp = await fetch("https://www.reddit.com/api/v1/access_token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${basicAuth}`,
+        "User-Agent": "Claw-Empire/1.0",
+      },
+      body: new URLSearchParams({
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: `${OAUTH_BASE_URL}${callbackPath}`,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const tokenData = (await tokenResp.json()) as any;
+    if (!tokenData.access_token) throw new Error(tokenData.error || "No access token");
+
+    upsertOAuthCredential({
+      provider: "reddit",
+      source: "web-oauth",
+      scope: tokenData.scope,
+      access_token: tokenData.access_token,
+      refresh_token: tokenData.refresh_token || null,
+      expires_at: tokenData.expires_in ? Date.now() + tokenData.expires_in * 1000 : null,
+      email: null,
+    });
+
+    return {
+      redirectTo: appendOAuthQuery(
+        redirectTo.startsWith("/") ? `${OAUTH_BASE_URL}${redirectTo}` : redirectTo,
+        "oauth",
+        "reddit",
+      ),
+    };
+  }
+
+  async function handleThreadsCallback(
+    code: string,
+    stateId: string,
+    callbackPath: string,
+  ): Promise<{ redirectTo: string }> {
+    const stateRow = consumeOAuthState(stateId, "threads");
+    if (!stateRow) throw new Error("Invalid or expired state");
+
+    const redirectTo = stateRow.redirect_to || "/";
+    const clientId = process.env.OAUTH_THREADS_CLIENT_ID;
+    const clientSecret = process.env.OAUTH_THREADS_CLIENT_SECRET;
+    if (!clientId || !clientSecret) throw new Error("missing_OAUTH_THREADS_CREDENTIALS");
+
+    const tokenResp = await fetch("https://graph.threads.net/access_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: `${OAUTH_BASE_URL}${callbackPath}`,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = (await tokenResp.json()) as any;
+    if (!data.access_token) throw new Error(data.error?.message || "No access token");
+
+    const meResp = await fetch(`https://graph.threads.net/me?fields=id&access_token=${data.access_token}`);
+    const meData = (await meResp.json()) as any;
+
+    upsertOAuthCredential({
+      id: meData.id,
+      provider: "threads",
+      source: "web-oauth",
+      access_token: data.access_token,
+      refresh_token: null,
+      expires_at: data.expires_in ? Date.now() + data.expires_in * 1000 : null,
+      email: null,
+      scope: null,
+    });
+
+    return {
+      redirectTo: appendOAuthQuery(
+        redirectTo.startsWith("/") ? `${OAUTH_BASE_URL}${redirectTo}` : redirectTo,
+        "oauth",
+        "threads",
+      ),
+    };
+  }
+
   return {
     consumeOAuthState,
     upsertOAuthCredential,
@@ -472,5 +747,10 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     startThreadsOAuth,
     handleGitHubCallback,
     handleGoogleAntigravityCallback,
+    handleGoogleCallback,
+    handleXCallback,
+    handleInstagramCallback,
+    handleRedditCallback,
+    handleThreadsCallback,
   };
 }
