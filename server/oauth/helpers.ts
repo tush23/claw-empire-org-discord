@@ -5,6 +5,8 @@ import { OAUTH_BASE_HOST, PORT } from "../config/runtime.ts";
 // ---------------------------------------------------------------------------
 // OAuth encryption helpers
 // ---------------------------------------------------------------------------
+export const OAUTH_ENCRYPTION_SECRET = process.env.OAUTH_ENCRYPTION_SECRET || process.env.SESSION_SECRET || "";
+
 function oauthEncryptionKey(): Buffer {
   const secret = process.env.OAUTH_ENCRYPTION_SECRET || process.env.SESSION_SECRET || "";
   if (!secret) {
