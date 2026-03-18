@@ -300,7 +300,7 @@ export interface OAuthProviderStatus {
   accounts?: OAuthAccountInfo[];
 }
 
-export type OAuthConnectProvider = "github-copilot" | "antigravity";
+export type OAuthConnectProvider = "github-copilot" | "antigravity" | "google" | "x" | "instagram" | "reddit" | "threads";
 
 export interface OAuthStatus {
   storageReady: boolean;

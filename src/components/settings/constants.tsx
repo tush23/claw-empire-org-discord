@@ -1,5 +1,16 @@
 import type { ApiProviderType, OAuthConnectProvider } from "../../api";
-import { AntigravityLogo, CliChatGPTLogo, CliClaudeLogo, CliGeminiLogo, GitHubCopilotLogo } from "./Logos";
+import {
+  AntigravityLogo,
+  CliChatGPTLogo,
+  CliClaudeLogo,
+  CliGeminiLogo,
+  GitHubCopilotLogo,
+  GoogleLogo,
+  InstagramLogo,
+  RedditLogo,
+  ThreadsLogo,
+  XLogo,
+} from "./Logos";
 
 export const CLI_INFO: Record<string, { label: string; icon: React.ReactNode }> = {
   claude: { label: "Claude Code", icon: <CliClaudeLogo /> },
@@ -13,6 +24,11 @@ export const CLI_INFO: Record<string, { label: string; icon: React.ReactNode }> 
 export const OAUTH_INFO: Record<string, { label: string }> = {
   "github-copilot": { label: "GitHub" },
   antigravity: { label: "Antigravity" },
+  google: { label: "Google" },
+  x: { label: "X (Twitter)" },
+  instagram: { label: "Instagram" },
+  reddit: { label: "Reddit" },
+  threads: { label: "Threads" },
 };
 
 export const CONNECTABLE_PROVIDERS: Array<{
@@ -23,6 +39,11 @@ export const CONNECTABLE_PROVIDERS: Array<{
 }> = [
   { id: "github-copilot", label: "GitHub", Logo: GitHubCopilotLogo, description: "GitHub OAuth (Copilot included)" },
   { id: "antigravity", label: "Antigravity", Logo: AntigravityLogo, description: "Google OAuth (Antigravity)" },
+  { id: "google", label: "Google", Logo: GoogleLogo, description: "Google OAuth (Sheets & Drive)" },
+  { id: "x", label: "X (Twitter)", Logo: XLogo, description: "X (Twitter) OAuth v2" },
+  { id: "instagram", label: "Instagram", Logo: InstagramLogo, description: "Instagram Graph API" },
+  { id: "reddit", label: "Reddit", Logo: RedditLogo, description: "Reddit OAuth" },
+  { id: "threads", label: "Threads", Logo: ThreadsLogo, description: "Threads API" },
 ];
 
 export const API_TYPE_PRESETS: Record<ApiProviderType, { label: string; base_url: string }> = {
