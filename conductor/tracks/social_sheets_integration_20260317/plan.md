@@ -47,3 +47,4 @@ Wire the new API clients into the agent execution environment as actionable tool
 - [x] Task: Implement missing OAuth handleCallback functions and route wiring 9529dff
 - [x] Task: Add social media OAuth environment variable placeholders to .env.example 3511869
 - [x] Task: Create step-by-step OAuth setup guide documentation 5fc0969
+- [x] Task: Fix deps.sendMessengerReaction runtime crash and add session support 31a454b
