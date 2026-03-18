@@ -35,7 +35,7 @@ Implement the bidirectional data access for Google Sheets.
 ## Phase 4: Agent Tool Exposure
 Wire the new API clients into the agent execution environment as actionable tools.
 
-- [ ] Task: Write Tests for social media agent tools (`post_to_social`, `read_social_feed`) (Red Phase)
+- [x] Task: Write Tests for social media agent tools (`post_to_social`, `read_social_feed`) (Red Phase) ae12607
 - [ ] Task: Implement and register social media tools in the agent runtime (Green Phase)
 - [ ] Task: Write Tests for Google Sheets agent tools (`read_google_sheet`, `update_google_sheet`) (Red Phase)
 - [ ] Task: Implement and register Google Sheets tools in the agent runtime (Green Phase)
