@@ -5,6 +5,7 @@ import { createCredentialTools } from "./providers/credential-tools.ts";
 import { createUsageCliTools } from "./providers/usage-cli-tools.ts";
 import { createHttpAgentTools } from "./providers/http-agent-tools.ts";
 import { createApiProviderTools } from "./providers/api-provider-tools.ts";
+import { createSocialTools } from "./providers/social-tools.ts";
 
 export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
   const __ctx: RuntimeContext = ctx;
@@ -137,6 +138,12 @@ export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
   });
   const { executeApiProviderAgent, launchApiProviderAgent } = apiProviderTools;
 
+  const socialTools = createSocialTools({
+    db,
+    getDecryptedOAuthToken,
+  });
+  const { post_to_social, read_social_feed } = socialTools;
+
   return {
     httpAgentCounter,
     getNextHttpAgentPid,
@@ -167,5 +174,7 @@ export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
     CLI_TOOLS,
     execWithTimeout,
     detectAllCli,
+    post_to_social,
+    read_social_feed,
   };
 }
