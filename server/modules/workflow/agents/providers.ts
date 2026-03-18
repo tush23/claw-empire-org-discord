@@ -6,6 +6,7 @@ import { createUsageCliTools } from "./providers/usage-cli-tools.ts";
 import { createHttpAgentTools } from "./providers/http-agent-tools.ts";
 import { createApiProviderTools } from "./providers/api-provider-tools.ts";
 import { createSocialTools } from "./providers/social-tools.ts";
+import { createGoogleSheetsTools } from "./providers/google-sheets-tools.ts";
 
 export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
   const __ctx: RuntimeContext = ctx;
@@ -144,6 +145,12 @@ export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
   });
   const { post_to_social, read_social_feed } = socialTools;
 
+  const googleSheetsTools = createGoogleSheetsTools({
+    db,
+    getDecryptedOAuthToken,
+  });
+  const { read_google_sheet, update_google_sheet, append_google_sheet } = googleSheetsTools;
+
   return {
     httpAgentCounter,
     getNextHttpAgentPid,
@@ -176,5 +183,8 @@ export function initializeWorkflowAgentProviders(ctx: RuntimeContext): any {
     detectAllCli,
     post_to_social,
     read_social_feed,
+    read_google_sheet,
+    update_google_sheet,
+    append_google_sheet,
   };
 }
