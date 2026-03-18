@@ -15,8 +15,8 @@ Implement the core API clients for the social platforms.
 
 - [x] Task: Write Tests for X (Twitter) API client (post and read endpoints) (Red Phase) b93829e
 - [x] Task: Implement X API client with rate limit handling (Green Phase) 578a517
-- [ ] Task: Write Tests for Instagram API client (post and read endpoints) (Red Phase)
-- [ ] Task: Implement Instagram API client with rate limit handling (Green Phase)
+- [x] Task: Write Tests for Instagram API client (post and read endpoints) (Red Phase) 9dca7c7
+- [x] Task: Implement Instagram API client with rate limit handling (Green Phase) 92f7fe8
 - [ ] Task: Write Tests for Reddit API client (post and read endpoints) (Red Phase)
 - [ ] Task: Implement Reddit API client with rate limit handling (Green Phase)
 - [ ] Task: Write Tests for Threads API client (post and read endpoints) (Red Phase)
