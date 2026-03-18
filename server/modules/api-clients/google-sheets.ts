@@ -31,4 +31,30 @@ export class GoogleSheetsApiClient {
       method: "GET",
     });
   }
+
+  /**
+   * Update values in a spreadsheet range.
+   */
+  async updateValues(spreadsheetId: string, range: string, values: any[][]): Promise<any> {
+    return this.request(
+      `/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ values }),
+      },
+    );
+  }
+
+  /**
+   * Append values to a spreadsheet.
+   */
+  async appendValues(spreadsheetId: string, range: string, values: any[][]): Promise<any> {
+    return this.request(
+      `/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED`,
+      {
+        method: "POST",
+        body: JSON.stringify({ values }),
+      },
+    );
+  }
 }
