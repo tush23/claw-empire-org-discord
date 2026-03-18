@@ -45,3 +45,4 @@ Wire the new API clients into the agent execution environment as actionable tool
 - [x] Task: Apply review suggestions f02daa6
 - [x] Task: Fix missing OAUTH_ENCRYPTION_SECRET export in helpers.ts 7610973
 - [x] Task: Implement missing OAuth handleCallback functions and route wiring 9529dff
+- [x] Task: Add social media OAuth environment variable placeholders to .env.example 3511869
