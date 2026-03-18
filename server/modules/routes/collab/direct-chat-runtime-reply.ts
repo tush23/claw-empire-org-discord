@@ -255,6 +255,19 @@ export function formatDiscordRelayContent(rawContent: string, context: DiscordRe
 
 export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
   async function addMessengerReaction(options: DelegationOptions, emoji: string) {
+    if (options.messengerSessionKey && options.messengerMessageId) {
+      try {
+        await deps.sendMessengerSessionReaction(
+          options.messengerSessionKey,
+          options.messengerMessageId,
+          emoji,
+        );
+      } catch (err) {
+        console.warn(`[messenger-reaction] failed to add ${emoji} via session: ${String(err)}`);
+      }
+      return;
+    }
+
     const channel = options.messengerChannel;
     const targetId = options.messengerTargetId;
     const messageId = options.messengerMessageId;

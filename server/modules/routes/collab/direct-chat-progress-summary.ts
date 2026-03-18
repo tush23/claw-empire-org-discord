@@ -12,7 +12,7 @@ type BuildProjectProgressDeps = Pick<
 >;
 
 type SendProjectProgressDeps = BuildProjectProgressDeps &
-  Pick<DirectChatDeps, "sendAgentMessage" | "sendMessengerReaction"> & {
+  Pick<DirectChatDeps, "sendAgentMessage" | "sendMessengerReaction" | "sendMessengerSessionReaction"> & {
     sendInCharacterAutoMessage: (params: {
       agent: AgentRow;
       lang: Lang;
@@ -591,13 +591,21 @@ export function sendProjectProgressReply(
 ): void {
   const summary = buildProjectStatusReply(deps, agent, ceoMessage, options, mode);
   
+  const handleReaction = (emoji: string) => {
+    if (options.messengerSessionKey) {
+      void deps.sendMessengerSessionReaction(options.messengerSessionKey, options.messengerMessageId as any, emoji).catch(() => {});
+    } else {
+      void deps.sendMessengerReaction({
+        channel: options.messengerChannel as any,
+        targetId: options.messengerTargetId as any,
+        messageId: options.messengerMessageId as any,
+        emoji,
+      }).catch(() => {});
+    }
+  };
+
   // Add 📖 reaction to indicate context reading/summary generation
-  void deps.sendMessengerReaction({
-    channel: options.messengerChannel as any,
-    targetId: options.messengerTargetId as any,
-    messageId: options.messengerMessageId as any,
-    emoji: "📖",
-  }).catch(() => {});
+  handleReaction("📖");
 
   if (!summary.projectFound) {
     deps.sendInCharacterAutoMessage({
@@ -626,20 +634,10 @@ export function sendProjectProgressReply(
   deps
     .relayReplyToMessenger(options, agent, content, { messageType: "chat", formatHint: "structured_progress" })
     .then(() => {
-      void deps.sendMessengerReaction({
-        channel: options.messengerChannel as any,
-        targetId: options.messengerTargetId as any,
-        messageId: options.messengerMessageId as any,
-        emoji: "✅",
-      }).catch(() => {});
+      handleReaction("✅");
     })
     .catch((err) => {
       console.warn(`[project-progress] failed to send progress reply from ${agent.name}: ${String(err)}`);
-      void deps.sendMessengerReaction({
-        channel: options.messengerChannel as any,
-        targetId: options.messengerTargetId as any,
-        messageId: options.messengerMessageId as any,
-        emoji: "❌",
-      }).catch(() => {});
+      handleReaction("❌");
     });
 }

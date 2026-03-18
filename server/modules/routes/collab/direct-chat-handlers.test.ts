@@ -150,6 +150,8 @@ function createDeps(db: DatabaseSync, sentMessages: string[], overrides: Partial
     sendAgentMessage: (_agent: unknown, content: string) => {
       sentMessages.push(content);
     },
+    sendMessengerReaction: vi.fn().mockResolvedValue(undefined),
+    sendMessengerSessionReaction: vi.fn().mockResolvedValue(undefined),
     registerTaskMessengerRoute: () => {},
     chooseSafeReply: (run: { text?: string }) => run.text ?? "",
     buildCliFailureMessage: () => "offline",
