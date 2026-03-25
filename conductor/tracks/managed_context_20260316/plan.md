@@ -12,7 +12,7 @@ Goal: Create a structured database schema to store project summaries, task lists
 ## Phase 2: Hot Memory & Summarization Loop (Tier 1 - Hot Memory)
 Goal: Implement the "Immediate Window" with a sliding window, rule anchoring, and automated summarization.
 
-- [ ] Task: Implement a `SlidingWindowService` that manages the last *N* messages and anchors rules from `product.md`, `tech-stack.md`, and `workflow.md`.
+- [~] Task: Implement a `SlidingWindowService` that manages the last *N* messages and anchors rules from `product.md`, `tech-stack.md`, and `workflow.md`.
 - [ ] Task: Create pruning logic to remove "filler" messages from Tier 1.
 - [ ] Task: Write TDD tests for `SlidingWindowService` ensuring correct anchoring and pruning.
 - [ ] Task: Implement the "Summarization Loop" that calls the LLM to summarize Tier 1 into a Tier 2 entry.

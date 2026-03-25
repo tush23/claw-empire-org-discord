@@ -5,7 +5,7 @@ This guide provides step-by-step instructions for obtaining the required OAuth *
 ---
 
 ## 1. X (Twitter) API v2
-1.  **Portal:** Log in to [developer.x.com](https://developer.x.com).
+1.  **Portal:** Log in to [developer.x.com](https:  //developer.x.com).
 2.  **Project:** Create a **Project** and an **App** within it.
 3.  **Authentication:** Scroll to "User authentication settings" and click **Set up**.
 4.  **Configure:**
