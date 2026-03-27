@@ -2,12 +2,11 @@ import { DatabaseSync } from "node:sqlite";
 import { OAUTH_BASE_HOST, PORT, INBOX_WEBHOOK_SECRET } from "../config/runtime.ts";
 import { buildMessengerSourceWithTokenHint, buildMessengerTokenKey } from "./token-hint.ts";
 import { decryptMessengerTokenForRuntime } from "./token-crypto.ts";
-import { sendMessengerReaction } from "../gateway/client.ts";
 
 const DISCORD_FETCH_LIMIT = 50;
 const DISCORD_IDLE_DELAY_MS = 6000;
 const DISCORD_ACTIVE_DELAY_MS = 2000;
-const DISCORD_BURST_DEBOUNCE_MS = 2_500;
+const DISCORD_BURST_DEBOUNCE_MS = 3_500;
 const DISCORD_USER_COOLDOWN_MS = 500; // minimal cooldown to prevent double-processing same burst
 
 const MESSENGER_SETTINGS_KEY = "messengerChannels";
@@ -175,7 +174,6 @@ function writeCursorMap(db: DatabaseSync, cursorMap: Record<string, string>) {
 function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
   const messengerChannels = readMessengerChannels(db);
   const discord = messengerChannels?.discord;
-
   if (!discord || typeof discord !== "object") {
     return { hasToken: false, hasSession: false, receiveEnabled: !!discord?.receiveEnabled, routes: [] };
   }
@@ -196,9 +194,7 @@ function resolveDiscordConfig(db: DatabaseSync): DiscordReceiverConfig {
 
     const sessionToken = decryptMessengerTokenForRuntime("discord", session.token);
     const effectiveToken = sessionToken || channelToken;
-    if (!effectiveToken) {
-      continue;
-    }
+    if (!effectiveToken) continue;
 
     const channels = tokenToChannels.get(effectiveToken) ?? new Set<string>();
     channels.add(channelId);
@@ -269,7 +265,6 @@ async function fetchDiscordMessages(params: {
       headers: {
         authorization: `Bot ${params.token}`,
       },
-      signal: AbortSignal.timeout(10000),
     },
   );
   const payload = (await response.json().catch(() => null)) as
@@ -299,7 +294,6 @@ async function fetchGuildRoles(token: string, guildId: string, fetchImpl: typeof
       headers: {
         authorization: `Bot ${token}`,
       },
-      signal: AbortSignal.timeout(10000),
     });
     const payload = (await response.json().catch(() => null)) as Array<{ id: string; name: string }> | null;
     if (response.ok && Array.isArray(payload)) {
@@ -344,7 +338,7 @@ async function flushDiscordBurst(bufferKey: string) {
         source: first.route.source,
         message_id: first.message.id,
         author: buildAuthorName(first.message.author),
-        chat: `channel:${first.route.channelId}`, // fallback ifkind is not known, but usually discord routes are channels or threads
+        chat: `channel:${first.route.channelId}`,
         text: combinedText,
       }),
     });
@@ -356,6 +350,54 @@ async function flushDiscordBurst(bufferKey: string) {
   } catch (err) {
     console.error(`[Claw-Empire] discord inbox burst forward error:`, err);
     throw err;
+  }
+}
+
+async function checkRecentDiscordReactions(params: {
+  token: string;
+  channelId: string;
+  source: string;
+  fetchImpl: typeof fetch;
+}): Promise<void> {
+  const messages = await fetchDiscordMessages({
+    token: params.token,
+    channelId: params.channelId,
+    limit: 10,
+    fetchImpl: params.fetchImpl,
+  });
+
+  for (const message of messages) {
+    if (!message.reactions || message.reactions.length === 0) continue;
+
+    for (const reaction of message.reactions) {
+      const emoji = reaction.emoji.name;
+      if (emoji === "🔄" || emoji === "🗑️") {
+        try {
+          const res = await params.fetchImpl(`http://127.0.0.1:${PORT}/api/inbox/reaction`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "x-inbox-secret": INBOX_WEBHOOK_SECRET,
+            },
+            body: JSON.stringify({
+              channel: "discord",
+              target_id: params.channelId,
+              message_id: message.id,
+              emoji,
+              user_id: "discord-user",
+            }),
+          });
+          if (!res.ok) {
+            const detail = await res.text().catch(() => "");
+            console.error(
+              `[Claw-Empire] discord reaction forward failed (${res.status})${detail ? `: ${detail}` : ""}`,
+            );
+          }
+        } catch (err) {
+          console.error(`[Claw-Empire] discord reaction forward error:`, err);
+        }
+      }
+    }
   }
 }
 
@@ -416,14 +458,6 @@ async function forwardDiscordMessage(params: {
     const existing = discordMessageBuffer.get(bufferKey);
     if (existing) {
       clearTimeout(existing.timer);
-    } else {
-      // First message of a potential burst: Add 👀 reaction immediately for instant feedback
-      void sendMessengerReaction({
-        channel: "discord",
-        targetId: route.channelId,
-        messageId: messageId,
-        emoji: "👀",
-      }).catch(() => {});
     }
 
     const buffered: BufferedMessage = {
@@ -443,12 +477,6 @@ async function forwardDiscordMessage(params: {
     return "buffered";
   }
 
-  const isThread = !message.guild_id && !!route.channelId; // Simple heuristic: DM or Thread lacks guild_id in some contexts, but here we check route
-  // Better: check if route channelId is actually a thread. 
-  // For now, let's look at the message object. 
-  
-  const chatPrefix = message.guild_id ? "channel" : "thread";
-
   const inboxRes = await fetchImpl(`http://127.0.0.1:${PORT}/api/inbox`, {
     method: "POST",
     headers: {
@@ -459,7 +487,7 @@ async function forwardDiscordMessage(params: {
       source: route.source,
       message_id: messageId,
       author: buildAuthorName(author),
-      chat: `${chatPrefix}:${route.channelId}`,
+      chat: `channel:${route.channelId}`,
       text,
     }),
   });
@@ -468,16 +496,6 @@ async function forwardDiscordMessage(params: {
     const detail = await inboxRes.text().catch(() => "");
     throw new Error(`discord inbox forward failed (${inboxRes.status})${detail ? `: ${detail}` : ""}`);
   }
-
-  // Immediate feedback: add 👀 reaction
-  void sendMessengerReaction({
-    channel: "discord",
-    targetId: route.channelId,
-    messageId: messageId,
-    emoji: "👀",
-  }).catch((err) => {
-    console.warn(`[Claw-Empire] failed to add initial 👀 reaction:`, err);
-  });
 
   return "forwarded";
 }
@@ -601,6 +619,33 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
       writeCursorMap(db, persistedCursors);
     }
 
+    for (const route of config.routes) {
+      try {
+        await checkRecentDiscordReactions({
+          token: route.token,
+          channelId: route.channelId,
+          source: route.source,
+          fetchImpl,
+        });
+      } catch (err) {
+        if (err instanceof DiscordRateLimitError) throw err;
+        console.error(`[Claw-Empire] discord reaction pass error on route ${route.channelId}:`, err);
+      }
+    }
+
+    // Check for draft approvals/rejections via reactions
+    if (config.routes.length > 0) {
+        try {
+            await checkDraftReactions({
+                db,
+                token: config.routes[0].token, // Use first available token
+                fetchImpl
+            });
+        } catch (err) {
+            console.error(`[Claw-Empire] discord draft reaction check error:`, err);
+        }
+    }
+
     status.nextCursorCount = Object.keys(persistedCursors).length;
     status.lastMessageId = highestMessageId;
     if (forwardedAny) {
@@ -669,3 +714,62 @@ export function getDiscordReceiverStatus(): DiscordReceiverStatus {
   }
   return receiverHandle.getStatus();
 }
+
+atus.backoffMultiplier = Math.min(status.backoffMultiplier + 0.1, 10);
+    }
+
+    status.nextPollDelayMs = Math.round(
+      (forwardedAny ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS) * status.backoffMultiplier,
+    );
+    status.lastError = null;
+  } catch (err) {
+    if (err instanceof DiscordRateLimitError) {
+      status.nextPollDelayMs = err.retryAfterMs;
+      status.lastError = `rate limited: retry in ${err.retryAfterMs}ms`;
+    } else {
+      status.lastError = err instanceof Error ? err.message : String(err);
+    }
+  } finally {
+    status.lastPollAt = Date.now();
+  }
+}
+
+export function startDiscordReceiver(options: StartDiscordReceiverOptions): ReceiverHandle {
+  const status = initialStatus();
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  async function poll() {
+    if (stopped) return;
+    await pollDiscordReceiverOnce(options);
+    if (stopped) return;
+    timer = setTimeout(poll, status.nextPollDelayMs);
+  }
+
+  void poll();
+
+  receiverHandle = {
+    stop: () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+
+      // Immediate flush of all pending bursts on stop
+      for (const bufferKey of discordMessageBuffer.keys()) {
+        void flushDiscordBurst(bufferKey);
+      }
+    },
+    getStatus: () => {
+      return cloneStatus(status);
+    },
+  };
+
+  return receiverHandle;
+}
+
+export function getDiscordReceiverStatus(): DiscordReceiverStatus {
+  if (!receiverHandle) {
+    return initialStatus();
+  }
+  return receiverHandle.getStatus();
+}
+
