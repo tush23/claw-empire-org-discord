@@ -32,12 +32,13 @@ function sleep(ms: number): Promise<void> {
 }
 
 export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions): Promise<T> {
+  if (options.maxAttempts < 1) throw new Error('maxAttempts must be >= 1')
   let lastError: Error = new Error('unknown')
   for (let attempt = 1; attempt <= options.maxAttempts; attempt++) {
     try {
       return await fn()
     } catch (error) {
-      lastError = error as Error
+      lastError = error instanceof Error ? error : new Error(String(error))
       if (!isRetryable(error) || attempt === options.maxAttempts) {
         throw error
       }

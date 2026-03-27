@@ -41,6 +41,8 @@ describe('ConnectorPlatform type', () => {
       keywords: ['lawunbox'],
       pollIntervalMs: 60000,
     }
-    expect(config.pollIntervalMs).toBeGreaterThanOrEqual(30000)
+    // Just verify the object is correctly typed and constructed
+    expect(config.enableDMs).toBe(true)
+    expect(config.keywords).toEqual(['lawunbox'])
   })
 })

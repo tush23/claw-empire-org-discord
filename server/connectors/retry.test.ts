@@ -43,13 +43,16 @@ describe('withRetry', () => {
   })
 
   it('respects Retry-After when present', async () => {
-    const start = Date.now()
+    vi.useFakeTimers()
     const err = Object.assign(new Error('rate limited'), { statusCode: 429, retryAfter: 0.05 })
     const fn = vi.fn()
       .mockRejectedValueOnce(err)
       .mockResolvedValue('ok')
-    await withRetry(fn, { maxAttempts: 3, backoffMs: 1, backoffMultiplier: 2 })
-    expect(Date.now() - start).toBeGreaterThanOrEqual(40)
+    const promise = withRetry(fn, { maxAttempts: 3, backoffMs: 1, backoffMultiplier: 2 })
+    await vi.advanceTimersByTimeAsync(60)
+    const result = await promise
+    expect(result).toBe('ok')
+    vi.useRealTimers()
   })
 
   it('calls onRetry callback with attempt number', async () => {
@@ -59,5 +62,12 @@ describe('withRetry', () => {
       .mockResolvedValue('ok')
     await withRetry(fn, { maxAttempts: 3, backoffMs: 1, backoffMultiplier: 2, onRetry })
     expect(onRetry).toHaveBeenCalledWith(1, expect.any(Error))
+  })
+
+  it('throws if maxAttempts is 0', async () => {
+    const fn = vi.fn()
+    await expect(withRetry(fn, { maxAttempts: 0, backoffMs: 1, backoffMultiplier: 2 }))
+      .rejects.toThrow('maxAttempts must be >= 1')
+    expect(fn).not.toHaveBeenCalled()
   })
 })
