@@ -1,6 +1,7 @@
 // server/connectors/registry.ts
 import type { IConnector, ConnectorPlatform } from './types.js'
 import type { CredentialStore } from './credential-store.js'
+import { SheetsConnector } from './google-sheets/sheets-connector.js'
 
 export class ConnectorRegistry {
   private connectors = new Map<ConnectorPlatform, IConnector>()
@@ -57,8 +58,18 @@ export const connectorRegistry = new ConnectorRegistry()
  * Phase 2: x, reddit (Tasks 17, 18)
  */
 export function createConnector(platform: ConnectorPlatform): IConnector {
-  // Implementations are registered here as platforms are completed.
-  // This factory is called during bootstrap — if a platform is in the DB
-  // but not yet implemented, it logs a warning and skips gracefully.
-  throw new Error(`Connector not yet implemented: ${platform}`)
+  switch (platform) {
+    case 'google-sheets':
+      return new SheetsConnector()
+    case 'x': {
+      const { XConnector } = require('./x/x-connector.js') as typeof import('./x/x-connector.js')
+      return new XConnector()
+    }
+    case 'reddit': {
+      const { RedditConnector } = require('./reddit/reddit-connector.js') as typeof import('./reddit/reddit-connector.js')
+      return new RedditConnector()
+    }
+    default:
+      throw new Error(`Connector not yet implemented: ${platform}`)
+  }
 }
