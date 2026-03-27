@@ -226,6 +226,12 @@ export function applyTaskSchemaMigrations(db: DbLike): void {
   repairLegacyTaskForeignKeys(db);
   ensureMessagesIdempotencySchema(db);
   ensureNotificationsSchema(db);
+
+  // Connector inbound event source tracking
+  try { db.exec("ALTER TABLE tasks ADD COLUMN source TEXT") } catch { /* already exists */ }
+  try { db.exec("ALTER TABLE tasks ADD COLUMN source_platform TEXT") } catch { /* already exists */ }
+  try { db.exec("ALTER TABLE tasks ADD COLUMN source_event_id TEXT") } catch { /* already exists */ }
+  try { db.exec("ALTER TABLE tasks ADD COLUMN source_url TEXT") } catch { /* already exists */ }
 }
 
 function safeJsonParse(raw: string): unknown {

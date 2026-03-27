@@ -485,4 +485,133 @@ CREATE TABLE IF NOT EXISTS api_providers (
   updated_at INTEGER DEFAULT (unixepoch()*1000)
 );
 `);
+
+  // ─── CONNECTOR TABLES ──────────────────────────────────────────────────────
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_credentials (
+      platform              TEXT PRIMARY KEY,
+      account_handle        TEXT NOT NULL,
+      access_token_enc      TEXT NOT NULL,
+      refresh_token_enc     TEXT,
+      expires_at            INTEGER,
+      scopes_json           TEXT NOT NULL DEFAULT '[]',
+      auth_mode             TEXT NOT NULL DEFAULT 'oauth',
+      extra_json            TEXT,
+      created_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000),
+      updated_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_oauth_states (
+      state                 TEXT PRIMARY KEY,
+      platform              TEXT NOT NULL,
+      code_verifier         TEXT,
+      expires_at            INTEGER NOT NULL,
+      created_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_listener_state (
+      platform              TEXT NOT NULL,
+      event_type            TEXT NOT NULL,
+      last_seen_id          TEXT,
+      last_polled_at        INTEGER,
+      PRIMARY KEY (platform, event_type)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_listen_config (
+      platform              TEXT PRIMARY KEY,
+      enable_dms            INTEGER NOT NULL DEFAULT 1,
+      enable_mentions       INTEGER NOT NULL DEFAULT 1,
+      enable_keywords       INTEGER NOT NULL DEFAULT 1,
+      keywords_json         TEXT NOT NULL DEFAULT '[]',
+      subreddits_json       TEXT NOT NULL DEFAULT '[]',
+      poll_interval_ms      INTEGER NOT NULL DEFAULT 60000
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_inbound_events (
+      id                    TEXT NOT NULL,
+      platform              TEXT NOT NULL,
+      type                  TEXT NOT NULL,
+      author                TEXT NOT NULL,
+      content               TEXT NOT NULL,
+      url                   TEXT,
+      task_id               TEXT REFERENCES tasks(id),
+      metadata_json         TEXT,
+      received_at           INTEGER NOT NULL DEFAULT (unixepoch()*1000),
+      PRIMARY KEY (platform, id)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_drafts (
+      id                    TEXT PRIMARY KEY,
+      task_id               TEXT REFERENCES tasks(id),
+      agent_id              TEXT REFERENCES agents(id),
+      platform              TEXT NOT NULL,
+      content               TEXT NOT NULL,
+      media_urls_json       TEXT NOT NULL DEFAULT '[]',
+      reply_to_id           TEXT,
+      scheduled_at          INTEGER,
+      status                TEXT NOT NULL DEFAULT 'pending_approval',
+      discord_message_id    TEXT,
+      platform_post_id      TEXT,
+      platform_post_url     TEXT,
+      published_at          INTEGER,
+      rejection_reason      TEXT,
+      created_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000),
+      updated_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_publish_queue (
+      id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+      draft_id              TEXT NOT NULL REFERENCES connector_drafts(id),
+      platform              TEXT NOT NULL,
+      scheduled_after       INTEGER NOT NULL,
+      created_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_settings (
+      platform              TEXT NOT NULL,
+      key                   TEXT NOT NULL,
+      value                 TEXT NOT NULL,
+      PRIMARY KEY (platform, key)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_stats (
+      platform              TEXT NOT NULL,
+      metric                TEXT NOT NULL,
+      value                 INTEGER NOT NULL DEFAULT 0,
+      period_start          TEXT NOT NULL,
+      updated_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000),
+      PRIMARY KEY (platform, metric, period_start)
+    )
+  `)
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS connector_error_log (
+      id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+      platform              TEXT NOT NULL,
+      operation             TEXT NOT NULL,
+      error_code            TEXT,
+      error_message         TEXT NOT NULL,
+      context_json          TEXT,
+      attempts              INTEGER NOT NULL DEFAULT 1,
+      resolved_at           INTEGER,
+      created_at            INTEGER NOT NULL DEFAULT (unixepoch()*1000)
+    )
+  `)
 }
