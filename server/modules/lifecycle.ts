@@ -417,6 +417,61 @@ export function startLifecycle(ctx: RuntimeContext): void {
   const discordReceiver = startDiscordReceiver({ db });
 
   // ---------------------------------------------------------------------------
+  // Social Media Connectors: Lens Cron & Approval Flow
+  // ---------------------------------------------------------------------------
+  const mktDept = db.prepare("SELECT id FROM departments WHERE slug = 'marketing'").get() as { id: string } | undefined;
+  const lensAgent = db.prepare("SELECT id FROM agents WHERE name = 'Lens'").get() as { id: string } | undefined;
+  const scoutAgent = db.prepare("SELECT id FROM agents WHERE name = 'Scout'").get() as { id: string } | undefined;
+  const buzzAgent = db.prepare("SELECT id FROM agents WHERE name = 'Buzz'").get() as { id: string } | undefined;
+
+  // Lens weekly analytics cron (delay 10s to ensure agents are seeded)
+  setTimeout(() => {
+    startLensCron({
+      db,
+      broadcast: (type, payload) => broadcast(type, payload),
+      getMarketingDeptId: () => mktDept?.id ?? null,
+      getLensAgentId: () => lensAgent?.id ?? null,
+    });
+  }, 10_000);
+
+  // Approval Flow & Publish Queue
+  const approvalFlow = createApprovalFlow({
+    db,
+    broadcast: (type, payload) => broadcast(type, payload),
+    sendDiscordApprovalNotification: async (draft) => {
+      // TODO: Implement actual Discord notification sending in Phase 3
+      console.log('[ApprovalFlow] Stub: Discord notification for draft', draft.id);
+      return null;
+    },
+    publishViaConnector: async (platform, draft) => {
+      const connector = createConnector(platform);
+      // Note: This requires credentials to be fetched from credential_store
+      // For now, this is a bridge to the actual implementation in Task 22/Phase 3
+      console.log(`[ApprovalFlow] Publishing to ${platform}...`);
+      const creds = db.prepare("SELECT * FROM connector_credentials WHERE platform = ?").get(platform) as any;
+      if (!creds) throw new Error(`No credentials found for ${platform}`);
+      
+      await connector.connect({
+        accessToken: creds.access_token,
+        refreshToken: creds.refresh_token,
+        expiresAt: creds.expires_at ? new Date(creds.expires_at) : undefined,
+        accountHandle: creds.account_handle,
+        extra: JSON.parse(creds.extra_json || '{}')
+      });
+      
+      return connector.publish(draft);
+    },
+    onSheetsLog: (draft, result) => {
+      // TODO: Log to Google Sheets (Phase 1 connector)
+      console.log('[ApprovalFlow] Stub: Logging to Sheets', result.platformPostUrl);
+    }
+  });
+
+  // Process publish queue every hour
+  setInterval(() => void approvalFlow.processPublishQueue(), 60 * 60 * 1000);
+  setTimeout(() => void approvalFlow.processPublishQueue(), 15_000); // Also run shortly after boot
+
+  // ---------------------------------------------------------------------------
   // Start HTTP server + WebSocket
   // ---------------------------------------------------------------------------
   const server = app.listen(PORT, HOST, () => {
