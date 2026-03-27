@@ -163,30 +163,33 @@ export function applyDefaultSeeds(db: DbLike): void {
     }
   }
 
-  // Marketing & Growth (3 agents)
-  try {
-    const mktDeptExists = (db.prepare("SELECT COUNT(*) as c FROM departments WHERE id = 'marketing'").get() as { c: number }).c
-    if (mktDeptExists === 0) {
-      db.prepare("INSERT INTO departments (id, name, name_ko, name_ja, name_zh, icon, color, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-        'marketing',
-        'Marketing & Growth',
-        '마케팅팀',
-        'マーケティングチーム',
-        '市场营销组',
-        '📣',
-        '#f59e0b',
-        'Manages social media presence, monitors brand mentions, publishes content, and tracks growth metrics for LawUnbox'
-      )
-      const insertMktAgent = db.prepare(
-        `INSERT INTO agents (id, name, name_ko, department_id, role, cli_provider, avatar_emoji, personality)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      insertMktAgent.run(randomUUID(), 'Buzz', '버즈', 'marketing', 'team_leader', 'claude', '🦁', 'Social media publisher & content creator')
-      insertMktAgent.run(randomUUID(), 'Scout', '스카우트', 'marketing', 'senior', 'claude', '🦅', 'Brand monitor & community manager')
-      insertMktAgent.run(randomUUID(), 'Lens', '렌즈', 'marketing', 'junior', 'claude', '📊', 'Analytics & reporting agent')
+  // Marketing & Growth (3 agents) — idempotent: check before insert
+  const mktDeptExists = (() => {
+    try {
+      return (db.prepare("SELECT COUNT(*) as c FROM departments WHERE id = 'marketing'").get() as { c: number }).c > 0
+    } catch {
+      return false
     }
-  } catch {
-    /* department already seeded */
+  })()
+
+  if (!mktDeptExists) {
+    db.prepare("INSERT INTO departments (id, name, name_ko, name_ja, name_zh, icon, color, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+      'marketing',
+      'Marketing & Growth',
+      '마케팅팀',
+      'マーケティングチーム',
+      '市场营销组',
+      '📣',
+      '#f59e0b',
+      'Manages social media presence, monitors brand mentions, publishes content, and tracks growth metrics for LawUnbox'
+    )
+    const insertMktAgent = db.prepare(
+      `INSERT INTO agents (id, name, name_ko, department_id, role, cli_provider, avatar_emoji, personality)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    insertMktAgent.run(randomUUID(), 'Buzz', '버즈', 'marketing', 'team_leader', 'claude', '🦁', 'Social media publisher & content creator')
+    insertMktAgent.run(randomUUID(), 'Scout', '스카우트', 'marketing', 'senior', 'claude', '🦅', 'Brand monitor & community manager')
+    insertMktAgent.run(randomUUID(), 'Lens', '렌즈', 'marketing', 'junior', 'claude', '📊', 'Analytics & reporting agent')
   }
 
   // Migrate: add sort_order column & set correct ordering for existing DBs

@@ -82,4 +82,9 @@ describe('CredentialStore', () => {
     expect(loaded!.refreshToken).toBe('new-refresh')
     expect(loaded!.expiresAt?.getFullYear()).toBe(2028)
   })
+
+  it('updateTokens throws when platform does not exist', () => {
+    expect(() => store.updateTokens('x', 'token', undefined, undefined))
+      .toThrow("updateTokens: no credential row for platform 'x'")
+  })
 })

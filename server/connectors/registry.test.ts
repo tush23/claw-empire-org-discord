@@ -46,4 +46,33 @@ describe('ConnectorRegistry', () => {
     registry.register(makeStubConnector('reddit'))
     expect(registry.getAll()).toHaveLength(2)
   })
+
+  it('bootstrap reconnects saved connectors via factory', async () => {
+    const connector = makeStubConnector('x')
+    const factory = vi.fn().mockReturnValue(connector)
+    const credentialStore = {
+      loadAll: vi.fn().mockReturnValue([
+        { platform: 'x' as ConnectorPlatform, credentials: { accessToken: 'tok', scopes: [], accountHandle: '@u' } }
+      ])
+    } as any
+
+    await registry.bootstrap(credentialStore, factory)
+
+    expect(factory).toHaveBeenCalledWith('x')
+    expect(connector.connect).toHaveBeenCalledWith(expect.objectContaining({ accessToken: 'tok' }))
+    expect(registry.isConnected('x')).toBe(true)
+  })
+
+  it('bootstrap skips platform when factory throws', async () => {
+    const factory = vi.fn().mockImplementation(() => { throw new Error('not implemented') })
+    const credentialStore = {
+      loadAll: vi.fn().mockReturnValue([
+        { platform: 'instagram' as ConnectorPlatform, credentials: { accessToken: 'tok', scopes: [], accountHandle: '@u' } }
+      ])
+    } as any
+
+    // Should not throw
+    await expect(registry.bootstrap(credentialStore, factory)).resolves.toBeUndefined()
+    expect(registry.isConnected('instagram')).toBe(false)
+  })
 })

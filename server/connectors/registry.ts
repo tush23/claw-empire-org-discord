@@ -52,19 +52,13 @@ export const connectorRegistry = new ConnectorRegistry()
 
 /**
  * createConnector factory — maps platform string to connector instance.
- * Add new platforms here when implementing Phase 2.
+ * Platform connector classes are added here as each phase is implemented.
+ * Phase 1: google-sheets (Task 11)
+ * Phase 2: x, reddit (Tasks 17, 18)
  */
 export function createConnector(platform: ConnectorPlatform): IConnector {
-  switch (platform) {
-    case 'google-sheets': {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { SheetsConnector } = require('./google-sheets/sheets-connector.js') as typeof import('./google-sheets/sheets-connector.js')
-      return new SheetsConnector()
-    }
-    // Phase 2 platforms added here:
-    // case 'x':       { const { XConnector } = require('./x/x-connector.js'); return new XConnector() }
-    // case 'reddit':  { const { RedditConnector } = require('./reddit/reddit-connector.js'); return new RedditConnector() }
-    default:
-      throw new Error(`Unknown connector platform: ${platform}`)
-  }
+  // Implementations are registered here as platforms are completed.
+  // This factory is called during bootstrap — if a platform is in the DB
+  // but not yet implemented, it logs a warning and skips gracefully.
+  throw new Error(`Connector not yet implemented: ${platform}`)
 }

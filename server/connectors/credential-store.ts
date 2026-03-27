@@ -34,6 +34,9 @@ export interface CredentialStore {
 }
 
 export function createCredentialStore(db: DatabaseSync, encryptionSecret: string): CredentialStore & { _db: DatabaseSync } {
+  if (encryptionSecret.length < 32) {
+    throw new Error('encryptionSecret must be at least 32 characters')
+  }
   const encrypt = (t: string) => encryptToken(t, encryptionSecret)
   const decrypt = (t: string) => decryptToken(t, encryptionSecret)
 
@@ -97,7 +100,7 @@ export function createCredentialStore(db: DatabaseSync, encryptionSecret: string
     },
 
     updateTokens(platform, accessToken, refreshToken, expiresAt) {
-      db.prepare(`
+      const result = db.prepare(`
         UPDATE connector_credentials
         SET access_token_enc = ?, refresh_token_enc = ?, expires_at = ?, updated_at = ?
         WHERE platform = ?
@@ -108,6 +111,9 @@ export function createCredentialStore(db: DatabaseSync, encryptionSecret: string
         Date.now(),
         platform,
       )
+      if ((result as { changes: number }).changes === 0) {
+        throw new Error(`updateTokens: no credential row for platform '${platform}'`)
+      }
     },
   }
 }
