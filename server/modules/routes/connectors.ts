@@ -186,21 +186,18 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
   })
 
   // ─── LIST ALL CONNECTORS ────────────────────────────────────────────────────
-  app.get('/api/connectors', (_req, res) => {
-    const platforms: ConnectorPlatform[] = ['x', 'reddit', 'google-sheets']
-    const result = platforms.map(platform => {
-      if (!connectorRegistry.isConnected(platform)) {
-        return { platform, status: 'disconnected', accountHandle: null, capabilities: [] }
-      }
-      const connector = connectorRegistry.get(platform)
-      return {
-        platform,
-        status: 'connected',
-        capabilities: connector.capabilities,
-      }
-    })
-    res.json(result)
-  })
+  app.get("/api/connectors", async (_req, res) => {
+    const all = connectorRegistry.getAll();
+    const results = await Promise.allSettled(
+      all.map(async (c) => {
+        const health = await c.healthCheck().catch(() => ({ status: "error" as const, lastChecked: new Date() }));
+        return { platform: c.platform, capabilities: c.capabilities, health };
+      }),
+    );
+    res.json({
+      connectors: results.map((r) => (r.status === "fulfilled" ? r.value : null)).filter(Boolean),
+    });
+  });
 
   // ─── SINGLE CONNECTOR STATUS ────────────────────────────────────────────────
   app.get('/api/connectors/:platform/status', async (req, res) => {

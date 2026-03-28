@@ -311,4 +311,50 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
       recent_activity: recentActivity,
     });
   });
+
+  // GET /api/stats/velocity — 7-day task completion breakdown per dept
+  app.get("/api/stats/velocity", (_req, res) => {
+    const days: Array<{ date: string; completed: number; created: number }> = [];
+    for (let i = 6; i >= 0; i--) {
+      const dayStart = new Date();
+      dayStart.setHours(0, 0, 0, 0);
+      dayStart.setDate(dayStart.getDate() - i);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+      const completed = (
+        db
+          .prepare("SELECT COUNT(*) as cnt FROM tasks WHERE status = 'done' AND completed_at >= ? AND completed_at < ?")
+          .get(dayStart.getTime(), dayEnd.getTime()) as { cnt: number }
+      ).cnt;
+      const created = (
+        db
+          .prepare("SELECT COUNT(*) as cnt FROM tasks WHERE created_at >= ? AND created_at < ?")
+          .get(dayStart.getTime(), dayEnd.getTime()) as { cnt: number }
+      ).cnt;
+      days.push({ date: dayStart.toISOString().slice(0, 10), completed, created });
+    }
+    res.json({ days });
+  });
+
+  // GET /api/stats/bottlenecks — tasks stuck in active status
+  app.get("/api/stats/bottlenecks", (req, res) => {
+    const stuckHours = Number((req as any).query.stuckHours ?? 4);
+    const cutoff = Date.now() - stuckHours * 60 * 60 * 1000;
+    const bottlenecks = db
+      .prepare(
+        `
+      SELECT t.id as task_id, t.title, t.status, t.department_id,
+        t.assigned_agent_id, t.updated_at,
+        ROUND((? - t.updated_at) / 3600000.0, 1) as hours_stuck,
+        d.name as dept_name, d.icon as dept_icon
+      FROM tasks t
+      LEFT JOIN departments d ON d.id = t.department_id
+      WHERE t.status IN ('in_progress','planned','review','collaborating')
+        AND t.updated_at <= ?
+      ORDER BY t.updated_at ASC LIMIT 20
+    `,
+      )
+      .all(Date.now(), cutoff);
+    res.json({ bottlenecks, stuckHoursThreshold: stuckHours });
+  });
 }
