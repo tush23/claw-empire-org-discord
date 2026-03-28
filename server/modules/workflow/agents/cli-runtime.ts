@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
+import { parseToolCall } from "../../../connectors/dept-tool-bridge.ts";
 
 type CliRuntimeDeps = {
   db: any;
@@ -19,6 +20,7 @@ type CliRuntimeDeps = {
   createSubtaskFromCli: (taskId: string, toolUseId: string, title: string) => void;
   completeSubtaskFromCli: (toolUseId: string) => void;
   marketingToolRegistry: Map<string, any>;
+  deptToolRegistry: Map<string, any>;
 };
 
 export function createCliRuntimeTools(deps: CliRuntimeDeps) {
@@ -38,6 +40,7 @@ export function createCliRuntimeTools(deps: CliRuntimeDeps) {
     createSubtaskFromCli,
     completeSubtaskFromCli,
     marketingToolRegistry,
+    deptToolRegistry,
   } = deps;
 
   // Codex multi-agent: map thread_id → cli_tool_use_id (item.id from spawn_agent)
@@ -47,6 +50,36 @@ export function createCliRuntimeTools(deps: CliRuntimeDeps) {
     try {
       const lines = data.split("\n").filter(Boolean);
       for (const line of lines) {
+        // Phase 0: Dept tool call detection from stdout JSON
+        const toolCall = parseToolCall(line);
+        if (toolCall && deptToolRegistry.has(taskId)) {
+          const tools = deptToolRegistry.get(taskId);
+          const toolName = toolCall.tool;
+          if (toolName in tools) {
+            void (async () => {
+              try {
+                const result = await tools[toolName](toolCall.params);
+                // Broadcast tool result back to UI (so user sees what agent did)
+                broadcast("cli_output", {
+                  task_id: taskId,
+                  stream: "stdout",
+                  data: `\n[Tool Result: ${toolName}] ${JSON.stringify(result, null, 2)}\n`,
+                });
+                // We don't have a direct way to pipe this back to stdin of the ALREADY RUNNING child
+                // but for future turns or if the agent waits for this output in its log, this helps.
+                // Actually, the bridge specifies result injection via task_interrupt_injections.
+                // For now, we broadcast to UI.
+              } catch (err) {
+                broadcast("cli_output", {
+                  task_id: taskId,
+                  stream: "stderr",
+                  data: `\n[Tool Error: ${toolName}] ${String(err)}\n`,
+                });
+              }
+            })();
+          }
+        }
+
         let j: Record<string, unknown>;
         try {
           j = JSON.parse(line);

@@ -160,6 +160,8 @@ const runtimeContext: Record<string, any> & BaseRuntimeContext = {
   express,
 
   DEPT_KEYWORDS: {},
+  marketingToolRegistry: new Map(),
+  deptToolRegistry: new Map(),
   persistenceService: createPersistenceService(db),
 };
 

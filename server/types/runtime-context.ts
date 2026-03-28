@@ -295,6 +295,7 @@ export interface WorkflowOrchestrationExports {
   meetingReviewDecisionByAgent: Map<string, "reviewing" | "approved" | "hold">;
   taskExecutionSessions: Map<string, any>;
   marketingToolRegistry: Map<string, any>;
+  deptToolRegistry: Map<string, any>;
 
   // Functions
   ensureTaskExecutionSession: (...args: any[]) => any;

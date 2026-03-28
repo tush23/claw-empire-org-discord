@@ -9,6 +9,7 @@ import {
   consumeInterruptPrompts,
   loadPendingInterruptPrompts,
 } from "../core/interrupt-injection-tools.ts";
+import { buildToolSchema, buildToolsPromptBlock } from "../../../connectors/dept-tool-bridge.ts";
 import { RecentHistoryService, ContextSlicer } from "../../../connectors/history-service.js";
 
 type CreateExecutionStartTaskToolsDeps = {
@@ -48,8 +49,8 @@ type CreateExecutionStartTaskToolsDeps = {
   notifyCeo: RuntimeContext["notifyCeo"];
   startProgressTimer: RuntimeContext["startProgressTimer"];
   marketingToolRegistry: RuntimeContext["marketingToolRegistry"];
+  deptToolRegistry: RuntimeContext["deptToolRegistry"];
   };
-
   export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskToolsDeps) {
   const {
     nowMs,
@@ -80,6 +81,7 @@ type CreateExecutionStartTaskToolsDeps = {
     notifyCeo,
     startProgressTimer,
     marketingToolRegistry,
+    deptToolRegistry,
   } = deps;
 
   async function startTaskExecutionForAgent(
@@ -274,13 +276,36 @@ type CreateExecutionStartTaskToolsDeps = {
         [
           "Please complete the task above thoroughly. Use the continuation brief and enriched context above if relevant.",
         ],
-        ["上記タ스크를丁寧に完了してください。必要に応じて継続要約と会話コンテキストを参照してください。"],
+        ["上記タスク를丁寧に完了してください。必要に応じて継続要約と会話コンテキストを参照してください。"],
         ["请完整地完成上述任务。可按需参考连续执行摘要与会话上下文。"],
       ),
       taskLang,
     );
 
+    // Phase 0/4: Build and register department-specific tools
+    let deptToolsBlock = "";
+    if (deptRow?.slug) {
+      let tools: Record<string, (...args: any[]) => any> = {};
+      if (deptRow.slug === "dev") {
+        const { buildGitHubTools } = await import("../../../connectors/github/github-agent-tools.js");
+        tools = buildGitHubTools(execAgent.id);
+      } else if (deptRow.slug === "qa") {
+        const { buildQATools } = await import("../../../connectors/qa-tracker/qa-agent-tools.js");
+        tools = buildQATools(execAgent.id, db as any);
+      } else if (deptRow.slug === "ops") {
+        const { buildOpsTools } = await import("../../../connectors/system-health/system-health-agent-tools.js");
+        tools = buildOpsTools(execAgent.id, db as any);
+      }
+
+      if (Object.keys(tools).length > 0) {
+        deptToolRegistry.set(taskId, tools);
+        const schemas = buildToolSchema(tools);
+        deptToolsBlock = buildToolsPromptBlock(schemas);
+      }
+    }
+
     const spawnPrompt = buildTaskExecutionPrompt(
+
       [
         `[Task Session] id=${executionSession.sessionId} owner=${executionSession.agentId} provider=${executionSession.provider}`,
         "This session is scoped to this task only. Keep context continuity inside this task session and do not mix with other projects.",
@@ -296,6 +321,7 @@ type CreateExecutionStartTaskToolsDeps = {
         execAgent.personality ? `Personality: ${execAgent.personality}` : "",
         deptConstraint,
         deptPromptBlock,
+        deptToolsBlock,
         `NOTE: You are working in an isolated Git worktree branch (climpire/${taskId.slice(0, 8)}). Commit your changes normally.`,
         interruptPromptBlock,
         continuationInstruction,
