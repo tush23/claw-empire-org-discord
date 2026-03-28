@@ -1,5 +1,6 @@
 import type { RuntimeContext, RouteCollabExports, RouteOpsExports } from "../types/runtime-context.ts";
 import { registerRoutesPartA } from "./routes/core.ts";
+import { registerRoutesPartB } from "./routes/collab.ts";
 import { registerRoutesPartC } from "./routes/ops.ts";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerMarketingRoutes } from "./routes/marketing.ts";
