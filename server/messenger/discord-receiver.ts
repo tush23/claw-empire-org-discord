@@ -500,6 +500,51 @@ async function forwardDiscordMessage(params: {
   return "forwarded";
 }
 
+async function checkDraftReactions(params: {
+  db: DatabaseSync;
+  token: string;
+  fetchImpl: typeof fetch;
+}): Promise<void> {
+  const pendingDrafts = params.db.prepare(`
+    SELECT id, platform, discord_message_id, discord_channel_id
+    FROM connector_drafts
+    WHERE status = 'pending_approval' AND discord_message_id IS NOT NULL AND discord_channel_id IS NOT NULL
+  `).all() as Array<{ id: string; platform: string; discord_message_id: string; discord_channel_id: string }>;
+
+  for (const draft of pendingDrafts) {
+    try {
+      // ✅ = %E2%9C%85, ❌ = %E2%9D%8C
+      // Check for approval reaction
+      const approveRes = await params.fetchImpl(
+        `https://discord.com/api/v10/channels/${draft.discord_channel_id}/messages/${draft.discord_message_id}/reactions/%E2%9C%85/@me`,
+        { headers: { Authorization: `Bot ${params.token}` } }
+      );
+      if (approveRes.ok && approveRes.status !== 404) {
+        await params.fetchImpl(`http://127.0.0.1:${PORT}/api/connectors/drafts/${draft.id}/approve`, {
+          method: 'POST',
+          headers: { 'x-inbox-secret': INBOX_WEBHOOK_SECRET }
+        });
+        continue;
+      }
+
+      // Check for rejection reaction
+      const rejectRes = await params.fetchImpl(
+        `https://discord.com/api/v10/channels/${draft.discord_channel_id}/messages/${draft.discord_message_id}/reactions/%E2%9D%8C/@me`,
+        { headers: { Authorization: `Bot ${params.token}` } }
+      );
+      if (rejectRes.ok && rejectRes.status !== 404) {
+        await params.fetchImpl(`http://127.0.0.1:${PORT}/api/connectors/drafts/${draft.id}/reject`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-inbox-secret': INBOX_WEBHOOK_SECRET },
+          body: JSON.stringify({ reason: 'Rejected via Discord reaction' })
+        });
+      }
+    } catch (err) {
+      // Quietly skip on error to not block the receiver
+    }
+  }
+}
+
 export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptions): Promise<void> {
   const { db, fetchImpl = fetch } = options;
   const config = resolveDiscordConfig(db);
@@ -658,64 +703,6 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
       status.backoffMultiplier = 1;
     } else {
       status.backoffMultiplier = Math.min(status.backoffMultiplier + 0.1, 10);
-    }
-
-    status.nextPollDelayMs = Math.round(
-      (forwardedAny ? DISCORD_ACTIVE_DELAY_MS : DISCORD_IDLE_DELAY_MS) * status.backoffMultiplier,
-    );
-    status.lastError = null;
-  } catch (err) {
-    if (err instanceof DiscordRateLimitError) {
-      status.nextPollDelayMs = err.retryAfterMs;
-      status.lastError = `rate limited: retry in ${err.retryAfterMs}ms`;
-    } else {
-      status.lastError = err instanceof Error ? err.message : String(err);
-    }
-  } finally {
-    status.lastPollAt = Date.now();
-  }
-}
-
-export function startDiscordReceiver(options: StartDiscordReceiverOptions): ReceiverHandle {
-  const status = initialStatus();
-  let stopped = false;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-
-  async function poll() {
-    if (stopped) return;
-    await pollDiscordReceiverOnce(options);
-    if (stopped) return;
-    timer = setTimeout(poll, status.nextPollDelayMs);
-  }
-
-  void poll();
-
-  receiverHandle = {
-    stop: () => {
-      stopped = true;
-      if (timer) clearTimeout(timer);
-
-      // Immediate flush of all pending bursts on stop
-      for (const bufferKey of discordMessageBuffer.keys()) {
-        void flushDiscordBurst(bufferKey);
-      }
-    },
-    getStatus: () => {
-      return cloneStatus(status);
-    },
-  };
-
-  return receiverHandle;
-}
-
-export function getDiscordReceiverStatus(): DiscordReceiverStatus {
-  if (!receiverHandle) {
-    return initialStatus();
-  }
-  return receiverHandle.getStatus();
-}
-
-atus.backoffMultiplier = Math.min(status.backoffMultiplier + 0.1, 10);
     }
 
     status.nextPollDelayMs = Math.round(

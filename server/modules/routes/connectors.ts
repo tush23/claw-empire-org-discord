@@ -115,7 +115,7 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
       })
 
       // 4. Initialize/Connect the connector
-      const connector = createConnector(platform)
+      const connector = await createConnector(platform)
       await connector.connect({
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
@@ -138,6 +138,50 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
     } catch (err) {
       console.error(`[Connectors] Callback error for ${platform}:`, err)
       res.status(500).send(`Callback error: ${String(err)}`)
+    }
+  })
+
+  app.get('/api/connectors/analytics', async (_req, res) => {
+    try {
+      const { AnalyticsService } = await import('../../connectors/analytics-service.js')
+      const service = new AnalyticsService(db)
+      const summary = service.getAnalyticsSummary()
+      
+      const history = db.prepare(`
+        SELECT h.*, d.platform, d.content
+        FROM connector_metrics_history h
+        JOIN connector_drafts d ON h.draft_id = d.id
+        ORDER BY h.captured_at DESC
+        LIMIT 50
+      `).all()
+
+      res.json({ summary, history })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
+    }
+  })
+
+  app.post('/api/connectors/analytics/refresh', async (_req, res) => {
+    try {
+      const { AnalyticsService } = await import('../../connectors/analytics-service.js')
+      const service = new AnalyticsService(db)
+      const updatedCount = await service.scrapeAllActiveMetrics()
+      broadcast('analytics_updated', { updatedCount })
+      res.json({ success: true, updatedCount })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
+    }
+  })
+
+  app.post('/api/connectors/:platform/autoschedule', async (req, res) => {
+    const { platform } = req.params
+    try {
+      const { QueueSchedulerService } = await import('../../connectors/scheduler-service.js')
+      const service = new QueueSchedulerService(db)
+      const count = await service.autoSchedulePendingDrafts(platform)
+      res.json({ success: true, scheduledCount: count })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
     }
   })
 
@@ -383,6 +427,91 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
   })
 
   // ─── GOOGLE SHEETS DATA ──────────────────────────────────────────────────────
+  app.post('/api/connectors/google-sheets/connect', async (req, res) => {
+    const { serviceAccountJson, spreadsheetUrl } = req.body as { serviceAccountJson: string; spreadsheetUrl: string }
+    if (!serviceAccountJson || !spreadsheetUrl) return res.status(400).json({ error: 'serviceAccountJson and spreadsheetUrl required' })
+
+    try {
+      // Extract spreadsheetId from URL
+      const match = spreadsheetUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)
+      const spreadsheetId = match ? match[1] : spreadsheetUrl
+
+      // Verify connection
+      const connector = await createConnector('google-sheets') as any
+      await connector.connect({
+        accessToken: serviceAccountJson,
+        accountHandle: 'service_account',
+        scopes: [],
+        extra: { spreadsheetId, authMode: 'service_account' }
+      })
+
+      // Save credentials
+      credentialStore.save('google-sheets', {
+        accessToken: serviceAccountJson,
+        accountHandle: 'service_account',
+        scopes: [],
+        extra: { spreadsheetId, authMode: 'service_account' }
+      })
+      connectorRegistry.register(connector)
+
+      broadcast('connector_status', { platform: 'google-sheets', status: 'connected' })
+      res.json({ success: true, spreadsheetId })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
+    }
+  })
+
+  app.post('/api/connectors/google-sheets/sync-bulk', async (req, res) => {
+    if (!connectorRegistry.isConnected('google-sheets')) {
+      return res.status(400).json({ error: 'google-sheets not connected' })
+    }
+    const { tabName = 'Bulk Staging' } = req.body as { tabName?: string }
+
+    try {
+      const { randomUUID } = await import('node:crypto')
+      const connector = connectorRegistry.get('google-sheets') as import('../../connectors/google-sheets/sheets-connector.js').SheetsConnector
+      const result = await connector.getReader().getRange(tabName, 'A2:D500')
+
+      let importedCount = 0
+      const nowMs = Date.now()
+
+      for (const row of result.rows) {
+        const [platform, content, scheduledAt, mediaUrl] = row
+        if (!platform || !content) continue
+
+        const p = platform.toLowerCase()
+        if (!['x', 'reddit', 'google-sheets', 'instagram', 'linkedin', 'threads'].includes(p)) continue
+
+        // Basic dedup check: exact content + platform
+        const existing = db.prepare('SELECT id FROM connector_drafts WHERE platform = ? AND content = ?').get(p, content)
+        if (existing) continue
+
+        const draftId = randomUUID()
+        db.prepare(`
+          INSERT INTO connector_drafts (id, platform, content, media_urls_json, scheduled_at, status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, 'pending_approval', ?, ?)
+        `).run(
+          draftId,
+          p,
+          content,
+          JSON.stringify(mediaUrl ? [mediaUrl] : []),
+          scheduledAt ? new Date(scheduledAt).getTime() : null,
+          nowMs,
+          nowMs
+        )
+        importedCount++
+      }
+
+      if (importedCount > 0) {
+        broadcast('draft_created', { count: importedCount })
+      }
+
+      res.json({ success: true, importedCount })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
+    }
+  })
+
   app.get('/api/connectors/google-sheets/tabs', async (_req, res) => {
     if (!connectorRegistry.isConnected('google-sheets')) {
       return res.status(400).json({ error: 'google-sheets not connected' })

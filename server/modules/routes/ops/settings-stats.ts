@@ -197,6 +197,12 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
       }
     ).cnt;
 
+    const pendingDrafts = (
+      db.prepare("SELECT COUNT(*) as cnt FROM connector_drafts WHERE status = 'pending_approval'").get() as {
+        cnt: number;
+      }
+    ).cnt;
+
     const totalAgents = (db.prepare("SELECT COUNT(*) as cnt FROM agents").get() as { cnt: number }).cnt;
     const workingAgents = (
       db.prepare("SELECT COUNT(*) as cnt FROM agents WHERE status = 'working'").get() as {
@@ -281,27 +287,28 @@ export function registerOpsSettingsStatsRoutes(ctx: RuntimeContext): void {
       .all();
 
     res.json({
-      stats: {
-        tasks: {
-          total: totalTasks,
-          done: doneTasks,
-          in_progress: inProgressTasks,
-          inbox: inboxTasks,
-          planned: plannedTasks,
-          collaborating: collaboratingTasks,
-          review: reviewTasks,
-          cancelled: cancelledTasks,
-          completion_rate: completionRate,
-        },
-        agents: {
-          total: totalAgents,
-          working: workingAgents,
-          idle: idleAgents,
-        },
-        top_agents: topAgents,
-        tasks_by_department: tasksByDept,
-        recent_activity: recentActivity,
+      tasks: {
+        total: totalTasks,
+        done: doneTasks,
+        in_progress: inProgressTasks,
+        inbox: inboxTasks,
+        planned: plannedTasks,
+        collaborating: collaboratingTasks,
+        review: reviewTasks,
+        cancelled: cancelledTasks,
+        completion_rate: completionRate,
       },
+      connectors: {
+        pending_drafts: pendingDrafts,
+      },
+      agents: {
+        total: totalAgents,
+        working: workingAgents,
+        idle: idleAgents,
+      },
+      top_agents: topAgents,
+      tasks_by_department: tasksByDept,
+      recent_activity: recentActivity,
     });
   });
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Department, Agent, CompanySettings } from "../types";
 import { useI18n, localeName } from "../i18n";
 
-type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console";
+type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors";
 
 interface SidebarProps {
   currentView: View;
@@ -10,6 +10,7 @@ interface SidebarProps {
   departments: Department[];
   agents: Agent[];
   settings: CompanySettings;
+  stats: any | null;
   connected: boolean;
 }
 
@@ -19,15 +20,17 @@ const NAV_ITEMS: { view: View; icon: string; sprite?: string }[] = [
   { view: "skills", icon: "📚" },
   { view: "dashboard", icon: "📊" },
   { view: "tasks", icon: "📋" },
+  { view: "connectors", icon: "🔌" },
   { view: "system-console", icon: "🖥️" },
   { view: "settings", icon: "⚙️" },
 ];
 
-export default function Sidebar({ currentView, onChangeView, departments, agents, settings, connected }: SidebarProps) {
+export default function Sidebar({ currentView, onChangeView, departments, agents, settings, stats, connected }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const { t, locale } = useI18n();
   const workingCount = agents.filter((a) => a.status === "working").length;
   const totalAgents = agents.length;
+  const pendingDrafts = stats?.connectors?.pending_drafts ?? 0;
 
   const tr = (ko: string, en: string, ja = en, zh = en) => t({ ko, en, ja, zh });
 
@@ -37,7 +40,9 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
     skills: tr("문서고", "Library", "ライブラリ", "文档库"),
     dashboard: tr("대시보드", "Dashboard", "ダッシュボード", "仪表盘"),
     tasks: tr("업무 관리", "Tasks", "タスク管理", "任务管理"),
-    "system-console": tr("시스템 콘솔", "System Console", "システムコンソール", "系统终端"),
+    connectors: tr("커넥터", "Connectors", "コネクタ", "连接器"),
+    "system-console": tr("시스템 콘솔", "System Console", "システムコンソール", "시스템终端"),
+
     settings: tr("설정", "Settings", "設定", "设置"),
   };
 
@@ -100,6 +105,11 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
               )}
             </span>
             {!collapsed && <span>{navLabels[item.view]}</span>}
+            {item.view === "connectors" && pendingDrafts > 0 && (
+              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white shadow-lg ${collapsed ? 'absolute top-1 right-1' : ''}`}>
+                {pendingDrafts}
+              </span>
+            )}
           </button>
         ))}
       </nav>

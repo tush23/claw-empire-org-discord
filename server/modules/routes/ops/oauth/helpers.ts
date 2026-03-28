@@ -562,6 +562,7 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     upsertOAuthCredential({
       provider: "x",
       source: "web-oauth",
+      email: null,
       scope: tokenData.scope,
       access_token: tokenData.access_token,
       refresh_token: tokenData.refresh_token || null,
@@ -614,7 +615,6 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     const meData = (await meResp.json()) as any;
 
     upsertOAuthCredential({
-      id: meData.id,
       provider: "instagram",
       source: "web-oauth",
       access_token: llData.access_token,
@@ -668,11 +668,11 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     upsertOAuthCredential({
       provider: "reddit",
       source: "web-oauth",
+      email: null,
       scope: tokenData.scope,
       access_token: tokenData.access_token,
       refresh_token: tokenData.refresh_token || null,
       expires_at: tokenData.expires_in ? Date.now() + tokenData.expires_in * 1000 : null,
-      email: null,
     });
 
     return {
@@ -716,7 +716,6 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     const meData = (await meResp.json()) as any;
 
     upsertOAuthCredential({
-      id: meData.id,
       provider: "threads",
       source: "web-oauth",
       access_token: data.access_token,
@@ -754,3 +753,4 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
     handleThreadsCallback,
   };
 }
+

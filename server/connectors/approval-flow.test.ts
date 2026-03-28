@@ -16,7 +16,7 @@ function makeTestDb(): DatabaseSync {
       id TEXT PRIMARY KEY, task_id TEXT, agent_id TEXT, platform TEXT NOT NULL,
       content TEXT NOT NULL, media_urls_json TEXT DEFAULT '[]', reply_to_id TEXT,
       scheduled_at INTEGER, status TEXT NOT NULL DEFAULT 'pending_approval',
-      discord_message_id TEXT, platform_post_id TEXT, platform_post_url TEXT,
+      discord_message_id TEXT, discord_channel_id TEXT, platform_post_id TEXT, platform_post_url TEXT,
       published_at INTEGER, rejection_reason TEXT,
       created_at INTEGER DEFAULT (unixepoch()*1000), updated_at INTEGER DEFAULT (unixepoch()*1000)
     );

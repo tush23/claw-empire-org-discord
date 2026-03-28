@@ -6,6 +6,7 @@ export function applyBaseSchema(db: DbLike): void {
   db.exec(`
 CREATE TABLE IF NOT EXISTS departments (
   id TEXT PRIMARY KEY,
+  slug TEXT,
   name TEXT NOT NULL,
   name_ko TEXT NOT NULL,
   name_ja TEXT NOT NULL DEFAULT '',
@@ -562,6 +563,7 @@ CREATE TABLE IF NOT EXISTS api_providers (
       scheduled_at          INTEGER,
       status                TEXT NOT NULL DEFAULT 'pending_approval',
       discord_message_id    TEXT,
+      discord_channel_id    TEXT,
       platform_post_id      TEXT,
       platform_post_url     TEXT,
       published_at          INTEGER,

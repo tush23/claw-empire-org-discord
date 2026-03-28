@@ -28,6 +28,9 @@ export type MessageInsertInput = {
   messageType: string;
   taskId?: string | null;
   idempotencyKey?: string | null;
+  messengerChannel?: string | null;
+  messengerTargetId?: string | null;
+  messengerMessageId?: string | null;
 };
 
 export type StoredMessage = {
@@ -291,6 +294,7 @@ export interface WorkflowOrchestrationExports {
   meetingTaskIdByAgent: Map<string, string>;
   meetingReviewDecisionByAgent: Map<string, "reviewing" | "approved" | "hold">;
   taskExecutionSessions: Map<string, any>;
+  marketingToolRegistry: Map<string, any>;
 
   // Functions
   ensureTaskExecutionSession: (...args: any[]) => any;

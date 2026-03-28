@@ -33,7 +33,7 @@ export function registerOpsMessageRoutes(ctx: RuntimeContext): Record<string, ne
   const findTeamLeader = __ctx.findTeamLeader;
   const handleTaskDelegation = __ctx.handleTaskDelegation;
   const resetDirectChatState = __ctx.resetDirectChatState;
-  const deleteMessengerMessage = __ctx.deleteMessengerMessage;
+  const deleteMessengerMessage = (__ctx as any).deleteMessengerMessage;
   const sendMessengerReaction = __ctx.sendMessengerReaction;
 
   const decisionInboxBridge = registerDecisionInboxRoutes(__ctx);

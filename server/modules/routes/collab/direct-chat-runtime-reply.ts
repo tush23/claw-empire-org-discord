@@ -547,6 +547,53 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
     messageType: string,
     options: DelegationOptions = {},
   ): void {
+    // Social Media Connectors: Quick approval bypass
+    const approveMatch = ceoMessage.match(/approve\s+draft\s+([a-zA-Z0-9-]+)/i) || 
+                         ceoMessage.match(/드래프트\s+([a-zA-Z0-9-]+)\s+승인/i);
+    if (approveMatch) {
+      const draftId = approveMatch[1];
+      void (async () => {
+        try {
+          const { connectorsApi } = await import('../../../../src/api/connectors.js'); // Wait, this is frontend API. 
+          // Use internal logic instead.
+          const { createConnector } = await import('../../../connectors/registry.js');
+          const { createApprovalFlow } = await import('../../../connectors/approval-flow.js');
+          const { createCredentialStore } = await import('../../../connectors/credential-store.js');
+          
+          const approvalFlow = createApprovalFlow({
+            db: deps.db as any,
+            broadcast: deps.broadcast,
+            sendDiscordApprovalNotification: async () => null,
+            publishViaConnector: async (platform, draft) => {
+              const connector = await createConnector(platform);
+              const encSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? '';
+              const credStore = createCredentialStore(deps.db as any, encSecret);
+              const creds = credStore.load(platform);
+              if (!creds) throw new Error(`No credentials for ${platform}`);
+              await connector.connect(creds);
+              if (!connector.publish) throw new Error('Not supported');
+              return connector.publish(draft);
+            },
+            onSheetsLog: () => {}
+          });
+
+          await approvalFlow.approve(draftId);
+          sendInCharacterAutoMessage({
+            agent, lang: 'en', scenario: 'approving draft',
+            fallback: `✅ Draft ${draftId} has been approved and is being published!`,
+            options, messageType, strictFallback: true
+          });
+        } catch (err) {
+          sendInCharacterAutoMessage({
+            agent, lang: 'en', scenario: 'approval failed',
+            fallback: `❌ Failed to approve draft ${draftId}: ${String(err)}`,
+            options, messageType, strictFallback: true
+          });
+        }
+      })();
+      return;
+    }
+
     const delay = 1000 + Math.random() * 2000;
     setTimeout(() => {
       void (async () => {
@@ -766,9 +813,8 @@ export function createDirectReplyRuntime(deps: DirectReplyRuntimeDeps) {
                 null,
                 null,
                 options.messengerChannel ?? null,
-                options.messengerTargetId ?? null,
-                res.messageId,
-              );
+                options.messengerTargetId ?? null
+                );
               void addMessengerReaction(options, "✅");
             })
             .catch((err) => {

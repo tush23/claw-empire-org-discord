@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { connectorsApi, type ConnectorInfo, type ListenConfig } from '../api/connectors.js'
 
 interface ConnectorCardProps {
-  platform: 'x' | 'reddit' | 'google-sheets'
+  platform: 'x' | 'reddit' | 'google-sheets' | 'instagram' | 'research' | 'linkedin'
   info: ConnectorInfo
   onStatusChange: () => void
 }
@@ -12,12 +12,18 @@ const PLATFORM_LABELS: Record<string, string> = {
   'x': 'X (Twitter)',
   'reddit': 'Reddit',
   'google-sheets': 'Google Sheets',
+  'instagram': 'Instagram',
+  'linkedin': 'LinkedIn',
+  'research': 'Web Intelligence (Serper)',
 }
 
 const PLATFORM_DESCRIPTIONS: Record<string, string> = {
   'x': 'Post threads, reply to mentions, track keywords',
   'reddit': 'Post to subreddits, track mentions and keywords',
   'google-sheets': 'Read/write content calendars, brand guidelines, analytics',
+  'instagram': 'Post photos and reels, track engagement',
+  'linkedin': 'Post professional updates and articles',
+  'research': 'Industry-wide web search and trend analysis',
 }
 
 export default function ConnectorCard({ platform, info, onStatusChange }: ConnectorCardProps) {

@@ -637,7 +637,9 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
           sendMessengerSessionReaction: deps.sendMessengerSessionReaction,
           sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
           composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
-          relayReplyToMessenger: replyRuntime.relayReplyToMessenger,
+          relayReplyToMessenger: async (opts, agt, raw, ctx) => {
+            await replyRuntime.relayReplyToMessenger(opts, agt, raw, ctx);
+          },
         },
         agent,
         ceoMessage,
@@ -665,7 +667,9 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
             sendMessengerSessionReaction: deps.sendMessengerSessionReaction,
             sendInCharacterAutoMessage: replyRuntime.sendInCharacterAutoMessage,
             composeInCharacterAutoMessage: replyRuntime.composeInCharacterAutoMessage,
-            relayReplyToMessenger: replyRuntime.relayReplyToMessenger,
+            relayReplyToMessenger: async (opts, agt, raw, ctx) => {
+            await replyRuntime.relayReplyToMessenger(opts, agt, raw, ctx);
+          },
           },
           agent,
           ceoMessage,

@@ -76,6 +76,25 @@ export function createInboundRouter(deps: InboundRouterDeps) {
       if (deps.onSheetsLog) {
         void deps.onSheetsLog(event, taskId).catch(err => console.error('[InboundRouter] Sheets log failed:', err))
       }
+
+      // 7. Growth Intelligence (Sentiment & Leads)
+      void (async () => {
+        try {
+          const { GrowthService } = await import('./growth-service.js')
+          const { AnalyticsService } = await import('./analytics-service.js')
+          const growth = new GrowthService(deps.db)
+          await growth.processInboundEvent(event.id, event.platform)
+          
+          // Auto-reply for positive sentiment
+          const analytics = new AnalyticsService(deps.db)
+          const updatedEvent = deps.db.prepare('SELECT * FROM connector_inbound_events WHERE id = ? AND platform = ?').get(event.id, event.platform)
+          if (updatedEvent) {
+            await analytics.runAutoReplyCheck(updatedEvent)
+          }
+        } catch (err) {
+          console.error('[InboundRouter] Growth processing failed:', err)
+        }
+      })()
     }
   }
 }

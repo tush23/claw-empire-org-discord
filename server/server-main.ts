@@ -151,6 +151,7 @@ const runtimeContext: Record<string, any> & BaseRuntimeContext = {
   sendMessengerReaction,
   sendMessengerSessionReaction,
 
+  WebSocket,
   WebSocketServer,
   express,
 

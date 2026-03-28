@@ -11,8 +11,11 @@ import { registerGracefulShutdownHandlers } from "./lifecycle/register-graceful-
 import { startLensCron } from "../connectors/lens-cron.js";
 import { startCalendarCron } from "../connectors/google-sheets/calendar-cron.js";
 import { createApprovalFlow } from "../connectors/approval-flow.js";
+import { createInboundRouter } from "../connectors/inbound-router.js";
 import { connectorRegistry, createConnector } from "../connectors/registry.js";
 import { createCredentialStore } from "../connectors/credential-store.js";
+import type { InboundEvent } from "../connectors/types.js";
+import type { SheetsConnector } from "../connectors/google-sheets/sheets-connector.js";
 
 export function startLifecycle(ctx: RuntimeContext): void {
   const {
@@ -425,9 +428,32 @@ export function startLifecycle(ctx: RuntimeContext): void {
   // Social Media Connectors: Lens Cron & Approval Flow
   // ---------------------------------------------------------------------------
   const mktDept = db.prepare("SELECT id FROM departments WHERE slug = 'marketing'").get() as { id: string } | undefined;
-  const lensAgent = db.prepare("SELECT id FROM agents WHERE name = 'Lens'").get() as { id: string } | undefined;
-  const scoutAgent = db.prepare("SELECT id FROM agents WHERE name = 'Scout'").get() as { id: string } | undefined;
-  const buzzAgent = db.prepare("SELECT id FROM agents WHERE name = 'Buzz'").get() as { id: string } | undefined;
+  const lensAgent = db.prepare("SELECT id FROM agents WHERE name LIKE 'Marketing Lead Agent%'").get() as { id: string } | undefined;
+  const scoutAgent = db.prepare("SELECT id FROM agents WHERE name LIKE 'Content Agent%'").get() as { id: string } | undefined;
+  const buzzAgent = db.prepare("SELECT id FROM agents WHERE name LIKE 'Content Agent%'").get() as { id: string } | undefined;
+
+  // Inbound Router: connect social events to the task system
+  const inboundRouter = createInboundRouter({
+    db,
+    broadcast: (type: string, payload: any) => broadcast(type, payload),
+    getMarketingDeptId: () => mktDept?.id ?? "marketing", // fallback to literal if null
+    getScoutAgentId: () => scoutAgent?.id ?? "scout",
+    getBuzzAgentId: () => buzzAgent?.id ?? "buzz",
+    onSheetsLog: async (event: InboundEvent, taskId: string) => {
+      if (connectorRegistry.isConnected('google-sheets')) {
+        const { SheetsConnector } = await import('../connectors/google-sheets/sheets-connector.js');
+        const sheets = connectorRegistry.get('google-sheets') as unknown as SheetsConnector;
+        sheets.getWriter().logInboundEvent(event, taskId);
+      }
+    }
+  });
+
+  // Wire all existing and future connector events to the router
+  connectorRegistry.onEvent((event: InboundEvent) => {
+    void inboundRouter.route(event).catch((err: any) => 
+      console.error('[Lifecycle] Inbound routing error:', err)
+    );
+  });
 
   // Lens weekly analytics cron (delay 10s to ensure agents are seeded)
   setTimeout(() => {
@@ -454,9 +480,48 @@ export function startLifecycle(ctx: RuntimeContext): void {
     db,
     broadcast: (type: string, payload: any) => broadcast(type, payload),
     sendDiscordApprovalNotification: async (draft: any) => {
-      // TODO: Implement actual Discord notification sending in Phase 3
-      console.log('[ApprovalFlow] Stub: Discord notification for draft', draft.id);
-      return null;
+      try {
+        const { sendMessengerReaction } = ctx;
+        const msgSettingsRow = db.prepare("SELECT value FROM settings WHERE key = 'messenger_settings'").get() as { value: string } | undefined;
+        if (!msgSettingsRow) return null;
+        const msgSettings = JSON.parse(msgSettingsRow.value);
+        const discordConfig = msgSettings.discord;
+        if (!discordConfig || !discordConfig.receiveEnabled || !discordConfig.token) return null;
+        
+        // Find a suitable channel for approvals (default to first active route)
+        const channelId = discordConfig.sessions?.[0]?.channelId;
+        if (!channelId) return null;
+
+        // Use sendMessengerReaction as a proxy for sending a message if no direct send exists
+        // Actually, we should probably have a sendMessage helper.
+        // For now, let's use a raw fetch to Discord API since we have the token.
+        const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bot ${discordConfig.token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            content: `📢 **Draft for Approval** (${draft.platform.toUpperCase()})\n\n${draft.content}\n\nReact with ✅ to approve or ❌ to reject.`,
+          }),
+        });
+
+        if (!response.ok) {
+          const detail = await response.text();
+          console.error('[ApprovalFlow] Discord post failed:', detail);
+          return null;
+        }
+
+        const msg = await response.json() as { id: string };
+        
+        // Also attach the channelId to the draft object so createDraft can save it
+        draft.discordChannelId = channelId;
+        
+        return msg.id;
+      } catch (err) {
+        console.error('[ApprovalFlow] Discord notification error:', err);
+        return null;
+      }
     },
     publishViaConnector: async (platform: any, draft: any) => {
       const encSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? ''
@@ -470,9 +535,29 @@ export function startLifecycle(ctx: RuntimeContext): void {
       if (!connector.publish) throw new Error(`Connector for ${platform} does not support publishing`)
       return connector.publish(draft)
     },
-    onSheetsLog: (draft: any, result: any) => {
-      // TODO: Log to Google Sheets (Phase 1 connector)
-      console.log('[ApprovalFlow] Stub: Logging to Sheets', result.platformPostUrl);
+    onSheetsLog: async (draft: any, result: any) => {
+      try {
+        if (!connectorRegistry.isConnected('google-sheets')) return;
+        const { SheetsConnector } = await import('../connectors/google-sheets/sheets-connector.js');
+        const sheets = connectorRegistry.get('google-sheets') as unknown as SheetsConnector;
+        
+        // 1. Log to platform-specific tab (X Posts, Reddit Posts, etc.)
+        sheets.getWriter().logPublishedPost(draft, result);
+
+        // 2. If draft has a taskId, check if it came from Content Calendar
+        if (draft.taskId) {
+          const task = db.prepare("SELECT source_event_id FROM tasks WHERE id = ?").get(draft.taskId) as { source_event_id: string } | undefined;
+          if (task?.source_event_id?.startsWith('calendar:')) {
+            const rowIndex = parseInt(task.source_event_id.split(':')[1], 10);
+            if (!isNaN(rowIndex)) {
+              console.log(`[ApprovalFlow] Closing loop: Marking calendar row ${rowIndex} as Completed`);
+              await sheets.getWriter().updateCalendarRowStatus(rowIndex, 'Completed', result.platformPostUrl);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('[ApprovalFlow] Failed to close sheets loop:', err);
+      }
     }
   });
 
@@ -488,6 +573,18 @@ export function startLifecycle(ctx: RuntimeContext): void {
   // Process publish queue every hour
   setInterval(() => void approvalFlow!.processPublishQueue(), 60 * 60 * 1000);
   setTimeout(() => void approvalFlow!.processPublishQueue(), 15_000); // Also run shortly after boot
+
+  // Background Engagement Scraping (every 6 hours)
+  setInterval(async () => {
+    try {
+      const { AnalyticsService } = await import('../connectors/analytics-service.js')
+      const analytics = new AnalyticsService(db)
+      const count = await analytics.scrapeAllActiveMetrics()
+      console.info(`[Lifecycle] Background metrics scraped for ${count} posts.`)
+    } catch (err) {
+      console.error('[Lifecycle] Background metric scraping failed:', err)
+    }
+  }, 6 * 60 * 60 * 1000);
 
   // ---------------------------------------------------------------------------
   // Start HTTP server + WebSocket

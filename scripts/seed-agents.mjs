@@ -351,12 +351,12 @@ try {
   // ── Upsert departments ───────────────────────────────────────────────────────
   const selectDept = db.prepare("SELECT id FROM departments WHERE id = ?");
   const insertDept = db.prepare(`
-    INSERT INTO departments (id, name, name_ko, name_ja, name_zh, icon, color, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO departments (id, slug, name, name_ko, name_ja, name_zh, icon, color, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const updateDept = db.prepare(`
     UPDATE departments
-    SET name = ?, name_ko = ?, name_ja = ?, name_zh = ?, icon = ?, color = ?
+    SET slug = ?, name = ?, name_ko = ?, name_ja = ?, name_zh = ?, icon = ?, color = ?
     WHERE id = ?
   `);
 
@@ -367,14 +367,15 @@ try {
   console.log("Upserting departments...");
   for (const dept of Object.keys(byDept)) {
     const m = DEPT_META[dept] ?? autoDeptMeta(dept);
+    const slug = dept === 'growth' ? 'marketing' : dept; // Map growth to marketing slug
     const existing = selectDept.get(dept);
     if (existing) {
-      updateDept.run(m.name, m.name_ko, m.name_ja, m.name_zh, m.icon, m.color, dept);
+      updateDept.run(slug, m.name, m.name_ko, m.name_ja, m.name_zh, m.icon, m.color, dept);
       console.log(`  ${m.icon} ${m.name} (${dept}) — updated`);
     } else {
       // Use explicit sort_order from DEPT_META if available, otherwise auto-increment
       const order = m.sort_order ?? nextSortOrder;
-      insertDept.run(dept, m.name, m.name_ko, m.name_ja, m.name_zh, m.icon, m.color, order);
+      insertDept.run(dept, slug, m.name, m.name_ko, m.name_ja, m.name_zh, m.icon, m.color, order);
       if (m.sort_order == null) nextSortOrder += 10;
       console.log(`  ${m.icon} ${m.name} (${dept}) — created`);
     }

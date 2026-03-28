@@ -308,7 +308,14 @@ export function initializeCollabLanguagePolicy(deps: LanguagePolicyDeps) {
         /\?|何|どこ|いつ|なぜ|どう/i,
         /\?|什么|哪里|什么时候|为什么|怎么/i,
       ],
-    };
+      marketing: [
+        /트위터|트윗|리트윗|레딧|소셜|게시물|드래프트|콘텐츠|마케팅/i,
+        /twitter|tweet|x\.com|reddit|social|post|draft|content|marketing/i,
+        /ツイッター|ツイート|レディット|ソーシャル|投稿|下書き|コンテンツ|マーケティング/i,
+        /推特|推文|微博|社交|发布|草稿|内容|营销/i,
+      ],
+      };
+
 
     const langIdx = { ko: 0, en: 1, ja: 2, zh: 3 }[lang];
     void langIdx;

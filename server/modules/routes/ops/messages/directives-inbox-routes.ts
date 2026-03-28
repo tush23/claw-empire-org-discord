@@ -32,7 +32,7 @@ type DirectiveAndInboxRouteDeps = {
   handleTaskDelegation: RuntimeContext["handleTaskDelegation"];
   scheduleAgentReply: RuntimeContext["scheduleAgentReply"];
   resetDirectChatState: RuntimeContext["resetDirectChatState"];
-  deleteMessengerMessage: RuntimeContext["deleteMessengerMessage"];
+  deleteMessengerMessage: (opts: any) => Promise<any>;
   sendMessengerReaction: RuntimeContext["sendMessengerReaction"];
   detectMentions: RuntimeContext["detectMentions"];
   tryHandleInboxDecisionReply?: (input: DecisionReplyBridgeInput) => Promise<DecisionReplyBridgeResult>;
@@ -501,7 +501,7 @@ export function registerDirectiveAndInboxRoutes(
       const options: DelegationOptions = {
         messengerChannel: channel as any,
         messengerTargetId: target_id,
-        messengerMessageId: originalMsg.messenger_message_id,
+        messengerMessageId: (originalMsg as any).messenger_message_id,
       };
       
       scheduleAgentReply(agentMsg.sender_id!, originalMsg.content, originalMsg.message_type, options);

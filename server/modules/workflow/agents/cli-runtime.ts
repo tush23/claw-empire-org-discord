@@ -18,6 +18,7 @@ type CliRuntimeDeps = {
   activeProcesses: Map<string, ChildProcess>;
   createSubtaskFromCli: (taskId: string, toolUseId: string, title: string) => void;
   completeSubtaskFromCli: (toolUseId: string) => void;
+  marketingToolRegistry: Map<string, any>;
 };
 
 export function createCliRuntimeTools(deps: CliRuntimeDeps) {
@@ -36,6 +37,7 @@ export function createCliRuntimeTools(deps: CliRuntimeDeps) {
     activeProcesses,
     createSubtaskFromCli,
     completeSubtaskFromCli,
+    marketingToolRegistry,
   } = deps;
 
   // Codex multi-agent: map thread_id → cli_tool_use_id (item.id from spawn_agent)
@@ -70,6 +72,34 @@ export function createCliRuntimeTools(deps: CliRuntimeDeps) {
           const toolUseId = j.id as string;
           if (!toolUseId) continue;
           completeSubtaskFromCli(toolUseId);
+        }
+
+        // Social Media Connectors: Tool call dispatching for marketing agents
+        if (j.type === "tool_use" && marketingToolRegistry.has(taskId)) {
+          const tools = marketingToolRegistry.get(taskId);
+          const toolName = j.tool as string;
+          if (toolName in tools) {
+            const toolUseId = j.id as string;
+            const input = (j.input as any) || {};
+            // Run tool asynchronously
+            void (async () => {
+              try {
+                const result = await tools[toolName](input);
+                // Broadcast tool result back to UI (so user sees what agent did)
+                broadcast("cli_output", { 
+                  task_id: taskId, 
+                  stream: "stdout", 
+                  data: `\n[Tool Result: ${toolName}] ${JSON.stringify(result)}\n` 
+                });
+              } catch (err) {
+                broadcast("cli_output", { 
+                  task_id: taskId, 
+                  stream: "stderr", 
+                  data: `\n[Tool Error: ${toolName}] ${String(err)}\n` 
+                });
+              }
+            })();
+          }
         }
 
         // Codex: spawn_agent started → create subtask

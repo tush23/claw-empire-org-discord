@@ -8,6 +8,7 @@ import SkillsLibrary from "../components/SkillsLibrary";
 import SettingsPanel from "../components/SettingsPanel";
 import ProjectManagerModal from "../components/ProjectManagerModal";
 import TerminalPanel from "../components/TerminalPanel";
+import ConnectorsPanel from "../components/ConnectorsPanel";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -364,6 +365,7 @@ export default function AppMainLayout({
             departments={officePresentation.departments}
             agents={officePresentation.agents}
             settings={settings}
+            stats={stats}
             connected={connected}
           />
         </div>
@@ -388,6 +390,7 @@ export default function AppMainLayout({
             departments={officePresentation.departments}
             agents={officePresentation.agents}
             settings={settings}
+            stats={stats}
             connected={connected}
           />
         </div>
@@ -575,6 +578,8 @@ export default function AppMainLayout({
             )}
 
             {view === "skills" && <SkillsLibrary agents={agents} />}
+
+            {view === "connectors" && <ConnectorsPanel />}
 
             {view === "settings" && (
               <SettingsPanel

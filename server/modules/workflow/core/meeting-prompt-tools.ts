@@ -1,5 +1,6 @@
 import type { AgentRow, MeetingPromptOptions } from "./conversation-types.ts";
 import type { Lang } from "../../../types/lang.ts";
+import type { DelegationOptions } from "../../routes/shared/types.ts";
 
 type CreateMeetingPromptToolsDeps = {
   getDeptName: (departmentId: string, workflowPackKey?: string | null) => string;
@@ -11,7 +12,7 @@ type CreateMeetingPromptToolsDeps = {
   normalizeMeetingLang: (value: unknown) => Lang;
   localeInstruction: (lang: string) => string;
   resolveLang: (text: string) => string;
-  getEnrichedContext: (params: { agentId: string; query?: string; memoryLimit?: number; convLimit?: number }) => string;
+  getEnrichedContext: (params: { agentId: string; projectId?: string; query?: string; memoryLimit?: number; convLimit?: number; messengerChannel?: string | null; messengerTargetId?: string | null; }) => string;
 };
 
 export function createMeetingPromptTools(deps: CreateMeetingPromptToolsDeps) {

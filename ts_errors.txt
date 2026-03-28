@@ -1,0 +1,79 @@
+server/connectors/approval-flow.ts(80,17): error TS2352: Conversion of type 'Record<string, SQLOutputValue> | undefined' to type 'StoredDraftRow' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'Record<string, SQLOutputValue>' is missing the following properties from type 'StoredDraftRow': id, task_id, agent_id, platform, and 7 more.
+server/connectors/approval-flow.ts(148,17): error TS2352: Conversion of type 'Record<string, SQLOutputValue>[]' to type '(StoredDraftRow & { queue_id: number; })[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'Record<string, SQLOutputValue>' is not comparable to type 'StoredDraftRow & { queue_id: number; }'.
+    Type 'Record<string, SQLOutputValue>' is missing the following properties from type 'StoredDraftRow': id, task_id, agent_id, platform, and 7 more.
+server/connectors/google-sheets/sheets-auth.ts(3,35): error TS2307: Cannot find module 'googleapis/build/src/auth/oauth2client.js' or its corresponding type declarations.
+server/connectors/google-sheets/sheets-reader.test.ts(34,31): error TS2352: Conversion of type '{ data: { values: string[][]; }; }' to type 'void' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+server/connectors/google-sheets/sheets-reader.test.ts(50,31): error TS2352: Conversion of type '{ data: { values: string[][]; }; }' to type 'void' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+server/connectors/google-sheets/sheets-reader.test.ts(72,31): error TS2352: Conversion of type '{ data: { values: string[][]; }; }' to type 'void' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+server/connectors/google-sheets/sheets-writer.test.ts(68,22): error TS2352: Conversion of type 'BodyResponseCallback<Schema$AppendValuesResponse>' to type '{ range: string; requestBody: { values: string[][]; }; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+server/connectors/google-sheets/sheets-writer.test.ts(86,22): error TS2352: Conversion of type 'BodyResponseCallback<Schema$AppendValuesResponse>' to type '{ requestBody: { values: string[][]; }; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+server/messenger/discord-reaction-trigger.test.ts(114,50): error TS2353: Object literal may only specify known properties, and 'status' does not exist in type 'StartDiscordReceiverOptions'.
+server/messenger/discord-receiver.ts(639,19): error TS2304: Cannot find name 'checkDraftReactions'.
+server/modules/api-clients/google-sheets.ts(19,23): error TS18046: 'errorData' is of type 'unknown'.
+server/modules/api-clients/instagram.ts(24,23): error TS18046: 'errorData' is of type 'unknown'.
+server/modules/api-clients/threads.ts(24,23): error TS18046: 'errorData' is of type 'unknown'.
+server/modules/bootstrap/schema/oauth-runtime.ts(466,5): error TS2322: Type '(provider: string) => string | null' is not assignable to type '(provider: string) => "google_antigravity" | "github" | null'.
+  Type 'string | null' is not assignable to type '"google_antigravity" | "github" | null'.
+    Type 'string' is not assignable to type '"google_antigravity" | "github" | null'.
+server/modules/lifecycle.ts(429,5): error TS2304: Cannot find name 'startLensCron'.
+server/modules/lifecycle.ts(431,19): error TS7006: Parameter 'type' implicitly has an 'any' type.
+server/modules/lifecycle.ts(431,25): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+server/modules/lifecycle.ts(438,24): error TS2552: Cannot find name 'createApprovalFlow'. Did you mean 'approvalFlow'?
+server/modules/lifecycle.ts(440,17): error TS7006: Parameter 'type' implicitly has an 'any' type.
+server/modules/lifecycle.ts(440,23): error TS7006: Parameter 'payload' implicitly has an 'any' type.
+server/modules/lifecycle.ts(441,45): error TS7006: Parameter 'draft' implicitly has an 'any' type.
+server/modules/lifecycle.ts(446,33): error TS7006: Parameter 'platform' implicitly has an 'any' type.
+server/modules/lifecycle.ts(446,43): error TS7006: Parameter 'draft' implicitly has an 'any' type.
+server/modules/lifecycle.ts(447,25): error TS2304: Cannot find name 'createConnector'.
+server/modules/lifecycle.ts(464,19): error TS7006: Parameter 'draft' implicitly has an 'any' type.
+server/modules/lifecycle.ts(464,26): error TS7006: Parameter 'result' implicitly has an 'any' type.
+server/modules/routes/collab/direct-chat-handlers.ts(640,11): error TS2322: Type '(options: DelegationOptions, agent: AgentRow, rawContent: string, context?: DiscordRelayContext) => Promise<{ messageId?: string | undefined; }>' is not assignable to type '(options: DelegationOptions, agent: AgentRow, rawContent: string, context?: { messageType?: string | undefined; scenario?: string | undefined; formatHint?: DiscordRelayFormatHint | undefined; } | undefined) => Promise<...>'.
+  Type 'Promise<{ messageId?: string | undefined; }>' is not assignable to type 'Promise<void>'.
+    Type '{ messageId?: string | undefined; }' is not assignable to type 'void'.
+server/modules/routes/collab/direct-chat-handlers.ts(668,13): error TS2322: Type '(options: DelegationOptions, agent: AgentRow, rawContent: string, context?: DiscordRelayContext) => Promise<{ messageId?: string | undefined; }>' is not assignable to type '(options: DelegationOptions, agent: AgentRow, rawContent: string, context?: { messageType?: string | undefined; scenario?: string | undefined; formatHint?: DiscordRelayFormatHint | undefined; } | undefined) => Promise<...>'.
+  Type 'Promise<{ messageId?: string | undefined; }>' is not assignable to type 'Promise<void>'.
+    Type '{ messageId?: string | undefined; }' is not assignable to type 'void'.
+server/modules/routes/collab/direct-chat-runtime-reply.ts(770,17): error TS2554: Expected 2-8 arguments, but got 9.
+server/modules/routes/collab/discord-threading.test.ts(185,17): error TS2339: Property 'replyRuntime' does not exist on type 'DirectChatDeps'.
+server/modules/routes/connectors.ts(155,40): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SQLInputValue'.
+server/modules/routes/connectors.ts(223,12): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'SQLInputValue'.
+  Overload 2 of 2, '(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type 'string' is not assignable to parameter of type 'Record<string, SQLInputValue>'.
+server/modules/routes/connectors.ts(226,14): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type '{}' is not assignable to parameter of type 'SQLInputValue'.
+  Overload 2 of 2, '(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type 'string' is not assignable to parameter of type 'Record<string, SQLInputValue>'.
+server/modules/routes/connectors.ts(228,109): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...anonymousParameters: SQLInputValue[]): Record<string, SQLOutputValue> | undefined', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'SQLInputValue'.
+  Overload 2 of 2, '(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): Record<string, SQLOutputValue> | undefined', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'Record<string, SQLInputValue>'.
+server/modules/routes/connectors.ts(231,98): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'SQLInputValue'.
+  Overload 2 of 2, '(namedParameters: Record<string, SQLInputValue>, ...anonymousParameters: SQLInputValue[]): StatementResultingChanges', gave the following error.
+    Argument of type 'number' is not assignable to parameter of type 'Record<string, SQLInputValue>'.
+server/modules/routes/connectors.ts(268,34): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SQLInputValue'.
+server/modules/routes/ops.ts(44,40): error TS2339: Property 'deleteMessengerMessage' does not exist on type 'RuntimeContext'.
+server/modules/routes/ops/messages.ts(36,40): error TS2339: Property 'deleteMessengerMessage' does not exist on type 'RuntimeContext'.
+server/modules/routes/ops/messages/directives-inbox-routes.ts(35,42): error TS2339: Property 'deleteMessengerMessage' does not exist on type 'RuntimeContext'.
+server/modules/routes/ops/messages/directives-inbox-routes.ts(504,9): error TS2561: Object literal may only specify known properties, but 'messengerMessageId' does not exist in type 'DelegationOptions'. Did you mean to write 'messengerTargetId'?
+server/modules/routes/ops/messages/directives-inbox-routes.ts(504,41): error TS2339: Property 'messenger_message_id' does not exist on type 'StoredMessage'.
+server/modules/routes/ops/messages/directives-inbox-routes.ts(726,9): error TS2353: Object literal may only specify known properties, and 'messengerChannel' does not exist in type 'MessageInsertInput'.
+server/modules/routes/ops/messages/directives-inbox-routes.ts(843,9): error TS2561: Object literal may only specify known properties, but 'messengerMessageId' does not exist in type 'DelegationOptions'. Did you mean to write 'messengerTargetId'?
+server/modules/routes/ops/messages/directives-inbox-routes.ts(882,7): error TS2561: Object literal may only specify known properties, but 'messengerMessageId' does not exist in type 'DelegationOptions'. Did you mean to write 'messengerTargetId'?
+server/modules/routes/ops/oauth/helpers.ts(562,27): error TS2345: Argument of type '{ provider: string; source: string; scope: any; access_token: any; refresh_token: any; expires_at: number | null; }' is not assignable to parameter of type '{ provider: string; source: string; email: string | null; scope: string | null; access_token: string; refresh_token: string | null; expires_at: number | null; label?: string | null | undefined; model_override?: string | ... 1 more ... | undefined; make_active?: boolean | undefined; }'.
+  Property 'email' is missing in type '{ provider: string; source: string; scope: any; access_token: any; refresh_token: any; expires_at: number | null; }' but required in type '{ provider: string; source: string; email: string | null; scope: string | null; access_token: string; refresh_token: string | null; expires_at: number | null; label?: string | null | undefined; model_override?: string | ... 1 more ... | undefined; make_active?: boolean | undefined; }'.
+server/modules/routes/ops/oauth/helpers.ts(617,7): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type '{ provider: string; source: string; email: string | null; scope: string | null; access_token: string; refresh_token: string | null; expires_at: number | null; label?: string | null | undefined; model_override?: string | ... 1 more ... | undefined; make_active?: boolean | undefined; }'.
+server/modules/routes/ops/oauth/helpers.ts(719,7): error TS2353: Object literal may only specify known properties, and 'id' does not exist in type '{ provider: string; source: string; email: string | null; scope: string | null; access_token: string; refresh_token: string | null; expires_at: number | null; label?: string | null | undefined; model_override?: string | ... 1 more ... | undefined; make_active?: boolean | undefined; }'.
+server/modules/workflow/core/meeting-prompt-tools.ts(40,7): error TS2353: Object literal may only specify known properties, and 'projectId' does not exist in type '{ agentId: string; query?: string | undefined; memoryLimit?: number | undefined; convLimit?: number | undefined; }'.
+server/modules/workflow/core/meeting-prompt-tools.ts(108,14): error TS2304: Cannot find name 'DelegationOptions'.
+server/modules/workflow/core/meeting-prompt-tools.ts(118,7): error TS2353: Object literal may only specify known properties, and 'projectId' does not exist in type '{ agentId: string; query?: string | undefined; memoryLimit?: number | undefined; convLimit?: number | undefined; }'.
+server/modules/workflow/core/prompt-enrichment-tools.ts(143,70): error TS2554: Expected 1-2 arguments, but got 4.
+server/server-main.ts(114,7): error TS2322: Type '{ app: Express; db: DatabaseSync; dbPath: string; logsDir: string; distDir: string; isProduction: boolean; nowMs: () => number; runInTransaction: (fn: () => void) => void; ... 30 more ...; persistenceService: { ...; }; }' is not assignable to type 'Record<string, any> & BaseRuntimeContext'.
+  Property 'WebSocket' is missing in type '{ app: Express; db: DatabaseSync; dbPath: string; logsDir: string; distDir: string; isProduction: boolean; nowMs: () => number; runInTransaction: (fn: () => void) => void; ... 30 more ...; persistenceService: { ...; }; }' but required in type 'BaseRuntimeContext'.

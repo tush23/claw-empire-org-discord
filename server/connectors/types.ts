@@ -5,6 +5,7 @@ export type ConnectorPlatform =
   | 'instagram'
   | 'linkedin'
   | 'threads'
+  | 'research'
 
 export type ConnectorCapability =
   | 'publish'
@@ -13,6 +14,8 @@ export type ConnectorCapability =
   | 'listen_keyword'
   | 'read'
   | 'write'
+  | 'search'
+  | 'trends'
 
 export interface ConnectorCredentials {
   accessToken: string
@@ -60,6 +63,13 @@ export interface PublishResult {
   metadata: Record<string, unknown>
 }
 
+export interface MetricSnapshot {
+  likes: number
+  shares: number
+  comments: number
+  impressions?: number
+}
+
 export interface ListenConfig {
   enableDMs: boolean
   enableMentions: boolean
@@ -102,6 +112,7 @@ export interface IConnector {
   healthCheck(): Promise<ConnectorHealth>
 
   publish?(draft: ContentDraft): Promise<PublishResult>
+  getMetrics?(platformPostId: string): Promise<MetricSnapshot>
 
   startListening?(config: ListenConfig): Promise<void>
   stopListening?(): Promise<void>
@@ -109,6 +120,9 @@ export interface IConnector {
 
   read?(query: ReadQuery): Promise<ReadResult>
   write?(payload: WritePayload): Promise<WriteResult>
+
+  search?(query: string, options?: Record<string, unknown>): Promise<any>
+  getTrends?(category?: string): Promise<string[]>
 }
 
 // StoredDraft — DB row shape returned from connector_drafts

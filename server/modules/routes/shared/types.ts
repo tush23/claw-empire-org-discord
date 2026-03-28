@@ -27,6 +27,7 @@ export type DelegationOptions = {
   messengerChannel?: MessengerChannel;
   messengerTargetId?: string | null;
   messengerSessionKey?: string | null;
+  messengerMessageId?: string | null;
 };
 
 export type MeetingReviewDecision = "reviewing" | "approved" | "hold";

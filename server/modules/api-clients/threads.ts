@@ -20,7 +20,7 @@ export class ThreadsApiClient {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      const errorData = (await response.json().catch(() => ({}))) as any;
       const message = errorData.error?.message || "Unknown Threads API error";
       throw new Error(`Threads API error (${response.status}): ${message}`);
     }

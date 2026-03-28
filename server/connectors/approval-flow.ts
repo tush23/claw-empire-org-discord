@@ -21,6 +21,7 @@ export interface StoredDraftInput {
   scheduledAt?: Date
   mediaUrls?: string[]
   metadata: Record<string, unknown>
+  discordChannelId?: string
 }
 
 interface StoredDraftRow {
@@ -31,6 +32,7 @@ interface StoredDraftRow {
   content: string
   status: string
   discord_message_id: string | null
+  discord_channel_id: string | null
   scheduled_at: number | null
   rejection_reason: string | null
   platform_post_id: string | null
@@ -43,13 +45,14 @@ export function createApprovalFlow(deps: ApprovalFlowDeps) {
     const nowMs = Date.now()
     deps.db.prepare(`
       INSERT INTO connector_drafts
-        (id, task_id, agent_id, platform, content, media_urls_json, reply_to_id, scheduled_at, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?)
+        (id, task_id, agent_id, platform, content, media_urls_json, reply_to_id, scheduled_at, status, discord_channel_id, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?, ?)
     `).run(
       id, input.taskId, input.agentId, input.platform, input.content,
       JSON.stringify(input.mediaUrls ?? []),
       input.replyTo ?? null,
       input.scheduledAt ? input.scheduledAt.getTime() : null,
+      input.discordChannelId ?? null,
       nowMs, nowMs,
     )
 

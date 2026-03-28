@@ -30,7 +30,6 @@ export type StoredMessage = {
   idempotency_key: string | null;
   created_at: number;
 };
-
 export type MessageInsertInput = {
   senderType: string;
   senderId: string | null;
@@ -39,10 +38,10 @@ export type MessageInsertInput = {
   content: string;
   messageType: string;
   taskId?: string | null;
+  idempotencyKey?: string | null;
   messengerChannel?: string | null;
   messengerTargetId?: string | null;
   messengerMessageId?: string | null;
-  idempotencyKey?: string | null;
 };
 
 export class IdempotencyConflictError extends Error {

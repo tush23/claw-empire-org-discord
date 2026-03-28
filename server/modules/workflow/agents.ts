@@ -80,6 +80,7 @@ export function initializeWorkflowPartB(ctx: RuntimeContext): WorkflowAgentExpor
     activeProcesses,
     createSubtaskFromCli,
     completeSubtaskFromCli,
+    marketingToolRegistry: __ctx.marketingToolRegistry,
   });
 
   const workflowAgentProviders = initializeWorkflowAgentProviders(

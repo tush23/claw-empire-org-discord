@@ -1,6 +1,5 @@
 // server/connectors/google-sheets/sheets-auth.ts
 import { google } from 'googleapis'
-import type { OAuth2Client } from 'googleapis/build/src/auth/oauth2client.js'
 import type { SheetsAuthMode } from './sheets-types.js'
 
 export interface SheetsAuthConfig {
@@ -15,7 +14,7 @@ export interface SheetsAuthConfig {
 }
 
 export interface SheetsAuthResult {
-  auth: OAuth2Client | InstanceType<typeof google.auth.GoogleAuth>
+  auth: any | InstanceType<typeof google.auth.GoogleAuth>
   serviceAccountEmail?: string
 }
 
@@ -31,7 +30,7 @@ export async function buildSheetsAuth(config: SheetsAuthConfig): Promise<SheetsA
       credentials: JSON.parse(config.serviceAccountJson),
       scopes: ['https://www.googleapis.com/auth/spreadsheets'],
     })
-    return { auth: auth as unknown as OAuth2Client, serviceAccountEmail: keyfile.client_email }
+    return { auth: auth as any, serviceAccountEmail: keyfile.client_email }
   }
 
   // Personal OAuth mode
@@ -62,3 +61,4 @@ export function validateServiceAccountJson(json: string): { clientEmail: string 
   }
   return { clientEmail: parsed.client_email as string }
 }
+

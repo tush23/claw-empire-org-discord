@@ -64,7 +64,15 @@ export class SheetsWriter {
   }
 
   logPublishedPost(draft: ContentDraft, result: PublishResult): void {
-    const tabName = draft.platform === 'x' ? 'X Posts' : 'Reddit Posts'
+    const platformNames: Record<string, string> = {
+      'x': 'X',
+      'reddit': 'Reddit',
+      'instagram': 'Instagram',
+      'linkedin': 'LinkedIn',
+    }
+    const platformName = platformNames[draft.platform] || draft.platform
+    const tabName = `${platformName} Posts`
+    
     this.queueRow(tabName, [
       new Date().toISOString(),
       draft.agentId,
@@ -73,6 +81,15 @@ export class SheetsWriter {
       result.platformPostUrl,
       '', '', '', '', // engagement metrics — filled later by Lens
       'Published',
+    ])
+  }
+
+  logSystemEvent(subsystem: string, action: string, details: string): void {
+    this.queueRow('System Logs', [
+      new Date().toISOString(),
+      subsystem,
+      action,
+      details,
     ])
   }
 
@@ -102,6 +119,17 @@ export class SheetsWriter {
       '', // assigned agent
       notes,
       '', // outcome
+    ])
+  }
+
+  logMetricSnapshot(platform: string, metrics: { likes: number; shares: number; comments: number; impressions?: number }): void {
+    this.queueRow('Analytics Hub', [
+      new Date().toISOString(),
+      platform,
+      String(metrics.likes),
+      String(metrics.shares),
+      String(metrics.comments),
+      String(metrics.impressions ?? 0),
     ])
   }
 

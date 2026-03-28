@@ -182,7 +182,7 @@ describe("Discord Threading Logic", () => {
 
     // Check if relayReplyToMessenger was called with meta.task_title (for thread name)
     // and meta.discord_thread_key (to check for existing thread or create one)
-    expect(deps.replyRuntime.relayReplyToMessenger).toHaveBeenCalledWith(
+    expect((deps as any).replyRuntime.relayReplyToMessenger).toHaveBeenCalledWith(
       expect.objectContaining({
         task_title: "Support: Account Access Help",
         discord_thread_key: "discord:channel-123:msg-456",

@@ -16,7 +16,7 @@ export type OAuthRuntimeHelpers = {
   setOAuthActiveAccounts: (provider: string, accountIds: string[]) => void;
   removeActiveOAuthAccount: (provider: string, accountId: string) => void;
   oauthProviderPrefix: (provider: string) => string;
-  normalizeOAuthProvider: (provider: string) => "github" | "google_antigravity" | null;
+  normalizeOAuthProvider: (provider: string) => string | null;
   getNextOAuthLabel: (provider: string) => string;
 };
 

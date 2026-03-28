@@ -232,6 +232,45 @@ export function applyTaskSchemaMigrations(db: DbLike): void {
   try { db.exec("ALTER TABLE tasks ADD COLUMN source_platform TEXT") } catch { /* already exists */ }
   try { db.exec("ALTER TABLE tasks ADD COLUMN source_event_id TEXT") } catch { /* already exists */ }
   try { db.exec("ALTER TABLE tasks ADD COLUMN source_url TEXT") } catch { /* already exists */ }
+
+  // Departments
+  try { db.exec("ALTER TABLE departments ADD COLUMN slug TEXT") } catch { /* already exists */ }
+  try {
+    db.prepare("UPDATE departments SET slug = 'marketing' WHERE id = 'growth' AND (slug IS NULL OR slug = '')").run();
+    db.prepare("UPDATE departments SET slug = id WHERE (slug IS NULL OR slug = '')").run();
+  } catch { /* ignore if update fails */ }
+
+  // Social Media Connectors
+  try { db.exec("ALTER TABLE connector_drafts ADD COLUMN discord_channel_id TEXT") } catch { /* already exists */ }
+
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS connector_metrics_history (
+        id TEXT PRIMARY KEY,
+        draft_id TEXT REFERENCES connector_drafts(id),
+        platform_post_id TEXT,
+        likes INTEGER DEFAULT 0,
+        shares INTEGER DEFAULT 0,
+        comments INTEGER DEFAULT 0,
+        impressions INTEGER DEFAULT 0,
+        captured_at INTEGER DEFAULT (unixepoch()*1000)
+      )
+    `);
+  } catch { /* already exists */ }
+
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS connector_leads (
+        handle TEXT NOT NULL,
+        platform TEXT NOT NULL,
+        first_contact_at INTEGER,
+        source_event_id TEXT,
+        status TEXT DEFAULT 'new',
+        score INTEGER DEFAULT 0,
+        PRIMARY KEY (handle, platform)
+      )
+    `);
+  } catch { /* already exists */ }
 }
 
 function safeJsonParse(raw: string): unknown {

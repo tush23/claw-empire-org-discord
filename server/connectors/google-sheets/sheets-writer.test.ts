@@ -65,7 +65,7 @@ describe('SheetsWriter', () => {
     await vi.advanceTimersByTimeAsync(5100)
 
     expect(mockAppend).toHaveBeenCalledOnce()
-    const callArgs = mockAppend.mock.calls[0][0] as { range: string; requestBody: { values: string[][] } }
+    const callArgs = mockAppend.mock.calls[0][0] as any
     expect(callArgs.range).toContain('Inbound Events')
     expect(callArgs.requestBody.values[0]).toContain('task_42')
   })
@@ -83,7 +83,8 @@ describe('SheetsWriter', () => {
 
     // Two rows to same tab → one API call with 2 rows
     expect(mockAppend).toHaveBeenCalledOnce()
-    const callArgs = mockAppend.mock.calls[0][0] as { requestBody: { values: string[][] } }
+    const callArgs = mockAppend.mock.calls[0][0] as unknown as { requestBody: { values: string[][] } }
     expect(callArgs.requestBody.values).toHaveLength(2)
   })
 })
+

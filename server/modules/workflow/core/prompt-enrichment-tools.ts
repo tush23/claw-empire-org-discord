@@ -5,7 +5,7 @@ import path from "node:path";
 
 type PromptEnrichmentDeps = {
   db: RuntimeContext["db"];
-  getRecentConversationContext: (agentId: string, limit?: number) => string;
+  getRecentConversationContext: (agentId: string, limit?: number, messengerChannel?: string | null, messengerTargetId?: string | null) => string;
   persistenceService: any;
 };
 

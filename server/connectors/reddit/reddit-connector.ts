@@ -11,7 +11,7 @@ import { RedditListener } from './reddit-listener.js'
 
 export class RedditConnector implements IConnector {
   readonly platform: ConnectorPlatform = 'reddit'
-  readonly capabilities: ConnectorCapability[] = ['publish', 'listen_dm', 'listen_mention', 'listen_keyword']
+  readonly capabilities: ConnectorCapability[] = ['publish', 'listen_dm', 'listen_mention', 'listen_keyword', 'metrics' as any]
 
   private publisher: RedditPublisher | null = null
   private listener: RedditListener | null = null
@@ -74,6 +74,30 @@ export class RedditConnector implements IConnector {
   async publish(draft: ContentDraft): Promise<PublishResult> {
     if (!this.publisher) throw new Error('RedditConnector: not connected')
     return this.publisher.publish(draft)
+  }
+
+  async getMetrics(platformPostId: string): Promise<import('../types.js').MetricSnapshot> {
+    if (!this.credentials) throw new Error('RedditConnector: not connected')
+    // Reddit ID format: t3_id
+    const id = platformPostId.startsWith('t3_') ? platformPostId : `t3_${platformPostId}`
+    const res = await fetch(`https://oauth.reddit.com/api/info?id=${id}`, {
+      headers: {
+        Authorization: `Bearer ${this.credentials.accessToken}`,
+        'User-Agent': 'Claw-Empire/1.0',
+      },
+    })
+    if (!res.ok) {
+      const text = await res.text()
+      throw new Error(`Reddit metrics fetch failed: ${text}`)
+    }
+    const json = await res.json() as { data: { children: Array<{ data: { score: number; num_comments: number } }> } }
+    const post = json.data.children[0]?.data
+    if (!post) throw new Error(`Reddit post not found: ${platformPostId}`)
+    return {
+      likes: post.score,
+      shares: 0, // Reddit doesn't easily expose "shares" via info API
+      comments: post.num_comments,
+    }
   }
 
   async startListening(config: ListenConfig): Promise<void> {

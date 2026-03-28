@@ -1,13 +1,29 @@
 // server/connectors/registry.ts
-import type { IConnector, ConnectorPlatform } from './types.js'
+import type { IConnector, ConnectorPlatform, InboundEvent } from './types.js'
 import type { CredentialStore } from './credential-store.js'
 import { SheetsConnector } from './google-sheets/sheets-connector.js'
 
 export class ConnectorRegistry {
   private connectors = new Map<ConnectorPlatform, IConnector>()
+  private eventHandlers = new Set<(event: InboundEvent) => void>()
 
   register(connector: IConnector): void {
     this.connectors.set(connector.platform, connector)
+    if (connector.onEvent) {
+      connector.onEvent((event) => {
+        for (const handler of this.eventHandlers) {
+          handler(event)
+        }
+      })
+    }
+  }
+
+  onEvent(handler: (event: InboundEvent) => void): void {
+    this.eventHandlers.add(handler)
+    // Also wire up already registered connectors
+    for (const connector of this.connectors.values()) {
+      connector.onEvent?.(handler)
+    }
   }
 
   get(platform: ConnectorPlatform): IConnector {
@@ -68,6 +84,18 @@ export async function createConnector(platform: ConnectorPlatform): Promise<ICon
     case 'reddit': {
       const { RedditConnector } = await import('./reddit/reddit-connector.js')
       return new RedditConnector()
+    }
+    case 'research': {
+      const { SearchConnector } = await import('./research/search-connector.js')
+      return new SearchConnector()
+    }
+    case 'instagram': {
+      const { InstagramConnector } = await import('./instagram/instagram-connector.js')
+      return new InstagramConnector()
+    }
+    case 'linkedin': {
+      const { LinkedInConnector } = await import('./linkedin/linkedin-connector.js')
+      return new LinkedInConnector()
     }
     default:
       throw new Error(`Connector not yet implemented: ${platform}`)

@@ -111,7 +111,7 @@ describe("Discord Receiver Reaction Triggers", () => {
     const db = new DatabaseSync(dbPath);
 
     // Run poll
-    await receiver.pollDiscordReceiverOnce({ db, status, fetchImpl: fetchMock as any });
+    await receiver.pollDiscordReceiverOnce({ db, fetchImpl: fetchMock as any });
 
     // Check if reaction was forwarded
     expect(fetchMock).toHaveBeenCalledWith(

@@ -11,7 +11,7 @@ import { XListener } from './x-listener.js'
 
 export class XConnector implements IConnector {
   readonly platform: ConnectorPlatform = 'x'
-  readonly capabilities: ConnectorCapability[] = ['publish', 'listen_dm', 'listen_mention', 'listen_keyword']
+  readonly capabilities: ConnectorCapability[] = ['publish', 'listen_dm', 'listen_mention', 'listen_keyword', 'metrics' as any]
 
   private publisher: XPublisher | null = null
   private listener: XListener | null = null
@@ -72,6 +72,25 @@ export class XConnector implements IConnector {
   async publish(draft: ContentDraft): Promise<PublishResult> {
     if (!this.publisher) throw new Error('XConnector: not connected')
     return this.publisher.publish(draft)
+  }
+
+  async getMetrics(platformPostId: string): Promise<import('../types.js').MetricSnapshot> {
+    if (!this.credentials) throw new Error('XConnector: not connected')
+    const res = await fetch(`https://api.twitter.com/2/tweets/${platformPostId}?tweet.fields=public_metrics`, {
+      headers: { Authorization: `Bearer ${this.credentials.accessToken}` },
+    })
+    if (!res.ok) {
+      const text = await res.text()
+      throw new Error(`X metrics fetch failed: ${text}`)
+    }
+    const json = await res.json() as { data: { public_metrics: { like_count: number; retweet_count: number; reply_count: number; impression_count?: number } } }
+    const m = json.data.public_metrics
+    return {
+      likes: m.like_count,
+      shares: m.retweet_count,
+      comments: m.reply_count,
+      impressions: m.impression_count,
+    }
   }
 
   async startListening(config: ListenConfig): Promise<void> {

@@ -9,6 +9,7 @@ import {
   consumeInterruptPrompts,
   loadPendingInterruptPrompts,
 } from "../core/interrupt-injection-tools.ts";
+import { RecentHistoryService, ContextSlicer } from "../../../connectors/history-service.js";
 
 type CreateExecutionStartTaskToolsDeps = {
   nowMs: RuntimeContext["nowMs"];
@@ -46,9 +47,10 @@ type CreateExecutionStartTaskToolsDeps = {
   handleTaskRunComplete: RuntimeContext["handleTaskRunComplete"];
   notifyCeo: RuntimeContext["notifyCeo"];
   startProgressTimer: RuntimeContext["startProgressTimer"];
-};
+  marketingToolRegistry: RuntimeContext["marketingToolRegistry"];
+  };
 
-export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskToolsDeps) {
+  export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskToolsDeps) {
   const {
     nowMs,
     db,
@@ -77,9 +79,15 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
     handleTaskRunComplete,
     notifyCeo,
     startProgressTimer,
+    marketingToolRegistry,
   } = deps;
 
-  function startTaskExecutionForAgent(taskId: string, execAgent: any, deptId: string | null, deptName: string): void {
+  async function startTaskExecutionForAgent(
+    taskId: string,
+    execAgent: any,
+    deptId: string | null,
+    deptName: string,
+  ): Promise<void> {
     const execName = execAgent.name_ko || execAgent.name;
     const t = nowMs();
     db.prepare(
@@ -109,6 +117,42 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
       }
       | undefined;
     if (!taskData) return;
+
+    // Social Media Connectors: Inject marketing tools for marketing department agents
+    const deptRow = taskData.department_id 
+      ? db.prepare('SELECT slug FROM departments WHERE id = ?').get(taskData.department_id) as { slug: string } | undefined
+      : undefined;
+
+    let socialHistoryContext = "";
+    if (deptRow?.slug === 'marketing') {
+      const historyService = new RecentHistoryService(db as any);
+      const history = await historyService.getCombinedHistory(10);
+      socialHistoryContext = ContextSlicer.format(history);
+
+      const { buildConnectorTools } = await import('../../../connectors/agent-tools.js');
+      const { createCredentialStore } = await import('../../../connectors/credential-store.js');
+      const { createConnector } = await import('../../../connectors/registry.js');
+      
+      const connectorTools = buildConnectorTools(execAgent.id, {
+        db: db as any,
+        broadcast,
+        sendDiscordApprovalNotification: async (draft: any) => {
+          console.log('[Workflow] Marketing agent creating draft for approval:', draft.id);
+          return null;
+        },
+        publishViaConnector: async (platform: any, draft: any) => {
+          const connector = await createConnector(platform);
+          const encSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? '';
+          const credStore = createCredentialStore(db, encSecret);
+          const creds = credStore.load(platform);
+          if (!creds) throw new Error(`No credentials for ${platform}`);
+          await connector.connect(creds);
+          if (!connector.publish) throw new Error(`Connector for ${platform} does not support publishing`);
+          return connector.publish(draft);
+        }
+      });
+      marketingToolRegistry.set(taskId, connectorTools);
+    }
     ensureVideoPreprodRemotionBestPracticesSkill({
       db: db as any,
       nowMs,
@@ -244,6 +288,7 @@ export function createExecutionStartTaskTools(deps: CreateExecutionStartTaskTool
         `[Task] ${taskData.title}`,
         taskData.description ? `\n${taskData.description}` : "",
         workflowPackGuidance ? `\n[Workflow Pack Execution Rules]\n${workflowPackGuidance}` : "",
+        socialHistoryContext,
         continuationCtx,
         enrichedCtx,
         `\n---`,

@@ -38,7 +38,7 @@ describe('SheetsReader', () => {
           ['approved_hashtags', '#legaltech #lawtech', 'Approved hashtags'],
         ],
       },
-    } as Awaited<ReturnType<typeof mockGet>>)
+    } as any)
 
     const config = await reader.getConfig()
     expect(config['brand_voice']).toBe('Professional yet approachable')
@@ -58,7 +58,7 @@ describe('SheetsReader', () => {
           ['2026-03-20', 'reddit', 'Old post', 'lawtech', 'Devs', 'Buzz', 'Published', 'https://...', ''],
         ],
       },
-    } as Awaited<ReturnType<typeof mockGet>>)
+    } as any)
 
     const calendar = await reader.getContentCalendar()
     expect(calendar).toHaveLength(1)
@@ -71,7 +71,7 @@ describe('SheetsReader', () => {
     const mockGet = vi.mocked(google.sheets({} as Parameters<typeof google.sheets>[0]).spreadsheets.values.get)
     mockGet.mockResolvedValue({
       data: { values: [['a', 'b'], ['c', 'd']] },
-    } as Awaited<ReturnType<typeof mockGet>>)
+    } as any)
 
     const result = await reader.getRange('X Posts', 'A1:B2')
     expect(result.rows).toEqual([['c', 'd']])   // first row treated as header

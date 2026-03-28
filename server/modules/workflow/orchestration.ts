@@ -294,6 +294,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
   }
 
   const taskExecutionSessions = new Map<string, TaskExecutionSessionState>();
+  const marketingToolRegistry = new Map<string, any>();
 
   type ReviewRoundMode = "parallel_remediation" | "merge_synthesis" | "final_decision";
 
@@ -473,6 +474,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     handleTaskRunComplete,
     notifyCeo,
     startProgressTimer,
+    marketingToolRegistry,
   });
 
   const workflowMeetingTools = initializeWorkflowMeetingTools(
@@ -720,6 +722,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     meetingTaskIdByAgent,
     meetingReviewDecisionByAgent,
     taskExecutionSessions,
+    marketingToolRegistry,
     ensureTaskExecutionSession,
     endTaskExecutionSession,
     isTaskWorkflowInterrupted,

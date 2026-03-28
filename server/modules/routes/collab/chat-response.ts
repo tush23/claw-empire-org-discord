@@ -146,6 +146,25 @@ export function createChatReplyGenerator(deps: ChatResponseDeps): {
           ),
           lang,
         );
+      if (intent.marketing) {
+        // Special case for marketing related inquiries
+        return pickL(
+          l(
+            [
+              `네, 소셜 미디어 관련해서 말씀하시는군요! 드래프트 생성이나 상태 확인이 필요하시면 말씀해주세요.`,
+              `마케팅 업무 말씀이시죠? 현재 작업 중인 내용을 정리해서 드래프트로 올려드릴게요.`,
+            ],
+            [
+              `Ah, sounds like we're talking about social media! Let me know if you need to create a draft or check post status.`,
+              `Marketing tasks? I can prepare some drafts for you to review in the Connectors dashboard.`,
+            ],
+            [`はい、ソーシャルメディアのことですね！下書きの作成や状況確認が必要な場合は教えてください。`],
+            [`是的，是关于社交媒体的事！如果您需要创建草稿或检查发布状态，请告诉我。`],
+          ),
+          lang,
+        );
+      }
+
       if (intent.whatDoing)
         return pickL(
           l(
