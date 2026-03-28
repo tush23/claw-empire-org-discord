@@ -210,7 +210,14 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
 
     const estimated_hours = typeof (body as any).estimated_hours === "number" ? (body as any).estimated_hours : null;
     const story_points = typeof (body as any).story_points === "number" ? (body as any).story_points : null;
-    const parent_task_id = typeof (body as any).parent_task_id === "string" ? (body as any).parent_task_id : null;
+    const parent_task_id_raw = (body as any).parent_task_id;
+    const parent_task_id = typeof parent_task_id_raw === "string" && parent_task_id_raw.trim() !== "" ? parent_task_id_raw : null;
+
+    const department_id_raw = (body as any).department_id;
+    const department_id = typeof department_id_raw === "string" && department_id_raw.trim() !== "" ? department_id_raw : null;
+
+    const assigned_agent_id_raw = (body as any).assigned_agent_id;
+    const assigned_agent_id = typeof assigned_agent_id_raw === "string" && assigned_agent_id_raw.trim() !== "" ? assigned_agent_id_raw : null;
 
     const requestedProjectId = normalizeTextField((body as any).project_id);
     let resolvedProjectId: string | null = null;
@@ -250,8 +257,8 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
       id,
       title,
       (body as any).description ?? null,
-      (body as any).department_id ?? null,
-      (body as any).assigned_agent_id ?? null,
+      department_id,
+      assigned_agent_id,
       resolvedProjectId,
       (body as any).status ?? "inbox",
       (body as any).priority ?? 0,
@@ -479,8 +486,12 @@ export function registerTaskCrudRoutes(deps: TaskCrudRouteDeps): void {
 
     for (const field of allowedFields) {
       if (field in body) {
+        let value = body[field];
+        if ((field === "parent_task_id" || field === "department_id" || field === "assigned_agent_id") && typeof value === "string" && value.trim() === "") {
+          value = null;
+        }
         updates.push(`${field} = ?`);
-        params.push(body[field]);
+        params.push(value);
       }
     }
 
