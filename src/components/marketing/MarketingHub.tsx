@@ -46,9 +46,14 @@ export const MarketingHub: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full bg-[var(--th-bg-main)] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--th-card-border)" }}>
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
+      
       {/* Internal Sub-navigation Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b bg-[var(--th-bg-surface)]" style={{ borderColor: "var(--th-card-border)" }}>
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+      <div className="flex items-center gap-4 px-6 py-4 border-b bg-[var(--th-bg-surface)]" style={{ borderColor: "var(--th-card-border)" }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -65,16 +70,16 @@ export const MarketingHub: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex-shrink-0 flex items-center gap-3 ml-auto border-l pl-4" style={{ borderColor: "var(--th-card-border)" }}>
           {syncResult && (
-            <div className="hidden md:flex items-center gap-2 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20 animate-in fade-in zoom-in-95">
+            <div className="hidden lg:flex items-center gap-2 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20 animate-in fade-in zoom-in-95">
               ✨ Synced {syncResult.calendar} cal, {syncResult.leads} leads
             </div>
           )}
           <button 
             onClick={handleSync}
             disabled={syncing}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-lg active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-lg active:scale-95 whitespace-nowrap"
           >
             <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
             {syncing ? 'Syncing...' : 'Sync from Sheets'}
