@@ -1,105 +1,206 @@
 # AION UI/UX Design Guide
 
-> **Theme:** "Emerald-SaaS"
-> **Goal:** High-performance AI Organizational Management.
+> **Brand:** AION — Autonomous Intelligent Organizational Network
+> **Theme:** Emerald-SaaS Command Center
+> **Stack:** React 19, Tailwind CSS v4, Radix UI (Shadcn), `lucide-react`
 
 ---
 
 ## 1. Design Philosophy
 
-AION is built on the **Emerald-SaaS** aesthetic, combining the power of a modern Command Center with the clarity of professional enterprise software. The system prioritizes data density, visual hierarchy, and structural symmetry.
+AION is built on the **Emerald-SaaS** aesthetic — a professional enterprise command center for AI organizational management. The interface prioritizes data density, visual hierarchy, and structural symmetry over decoration.
 
--   **High Contrast & Precision:** Clean white or deep charcoal backgrounds with emerald accents to highlight critical actions and data points.
--   **Atomic Structure:** Every UI element is built from standardized primitives (Shadcn/UI), ensuring a predictable and symmetrical user experience.
--   **Responsive Command Shell:** A persistent, collapsible sidebar and dynamic header with breadcrumb navigation provide constant organizational context.
+- **High Contrast & Precision:** Clean white (light) or deep charcoal (dark) surfaces with emerald accents on critical actions and live data.
+- **Atomic Structure:** UI built from standardized primitives (`src/components/ui/`) using Radix UI for accessibility and Tailwind for styling.
+- **Command Shell:** Collapsible sidebar with section grouping and a contextual header with breadcrumb navigation and Cmd+K omni-search.
+- **Professional Icons:** `lucide-react` throughout — no emoji in structural UI. Emojis permitted only in user-generated content (agent names, department slugs).
 
 ---
 
 ## 2. Color System (HSL Tokens)
 
-AION utilizes a semantic HSL token system, enabling perfect Light and Dark mode synchronization.
+Defined in `src/styles/theme.css`. Full light/dark mode via `.dark` class on `<html>`.
 
 ### Core Surface Tokens
-| Token | Role | Visual Meaning |
-| :--- | :--- | :--- |
-| `--background` | Main Surface | The foundation of the current view. |
-| `--card` | Container | Elevated surfaces for grouping information. |
-| `--muted` | Secondary | Neutral backgrounds for less critical elements. |
-| `--sidebar` | Navigation | Dedicated surface for the primary sidebar. |
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `--background` | `0 0% 100%` | `240 10% 4%` | Main workspace surface |
+| `--foreground` | `240 10% 4%` | `0 0% 98%` | Primary text |
+| `--card` | `0 0% 100%` | `240 10% 4%` | Elevated container surface |
+| `--muted` | `240 5% 96%` | `240 4% 16%` | Secondary backgrounds |
+| `--sidebar` | `240 5% 98%` | `240 10% 2%` | Navigation surface |
 
 ### Brand & Status Tokens
-| Token | Color | Usage |
-| :--- | :--- | :--- |
-| `--primary` | Emerald | Primary actions, success states, and brand marks. |
-| `--accent` | Varied | Contextual highlights (e.g., Amber for pending tasks). |
-| `--destructive` | Red | Critical errors, process termination, and destructive actions. |
-| `--border` | Gray | Symmetrical separators and container outlines. |
+| Token | Value | Usage |
+|---|---|---|
+| `--primary` | `142 70% 45%` (Emerald) | Primary CTAs, active states, brand marks |
+| `--destructive` | `0 84% 60%` (Red) | Errors, stop actions, destructive ops |
+| `--border` | `240 6% 90%` (L) / `240 4% 16%` (D) | Container outlines, separators |
+| `--ring` | `142 70% 45%` | Focus rings (same as primary) |
 
 ---
 
-## 3. UI Architecture (Atomic Primitives)
+## 3. Typography
 
-AION UI is composed of small, reusable atoms located in `src/components/ui/`.
+Loaded via Google Fonts in `index.html`.
 
-### Button System
--   **Primary:** High-impact brand color (`--primary`). Used for main CTA (e.g., "Create Task").
--   **Outline/Ghost:** Subtle interactions that maintain the grid without adding visual weight.
--   **Destructive:** High-visibility red for stopping processes or deleting data.
+| Font | Weight | Role |
+|---|---|---|
+| `Sora` | 400, 600, 700, 800 | Headings, sidebar labels, brand marks, card titles |
+| `Inter` / system-ui | 400, 500 | Body text, form labels, descriptions |
+| `JetBrains Mono` | 400, 500 | Terminal output, CLI logs, code blocks, task IDs |
 
-### Card Architecture
-Cards are the primary container for all AION data.
--   **Symmetry:** Standardized 1rem padding and 0.75rem (12px) border radius.
--   **Structure:** Header (Title + Icons), Content, and Footer (Actions).
-
-### Status Badges
--   **Semantic Variants:** Primary (Working), Secondary (Idle), Amber (Pending), Destructive (Failed).
--   **Typography:** Bold, uppercase, tracked text for rapid scanning.
+**Scale:** 8px grid alignment. Body `text-sm` (14px) baseline.
 
 ---
 
-## 4. Typography & Grid
+## 4. Icon System
 
--   **Scale:** 8px grid alignment throughout the system.
--   **Body:** `Inter` or system-sans for maximum legibility.
--   **Monospace:** `JetBrains Mono` for terminal logs and raw system data.
--   **Headings:** Bold tracking with tight letter-spacing for an enterprise feel.
+**Library:** `lucide-react` v0.511.0 (MIT, tree-shakeable, 1400+ icons)
+
+All structural UI icons must use `lucide-react`. Emoji are only acceptable in user-configurable fields (e.g. agent emoji picker, department color emoji).
+
+### Sidebar Navigation Icons
+| View | Icon | Component |
+|---|---|---|
+| Office | `LayoutGrid` | `lucide-react` |
+| Dashboard | `BarChart3` | `lucide-react` |
+| Tasks | `CheckSquare` | `lucide-react` |
+| Agents | `Users` | `lucide-react` |
+| Library (Skills) | `BookOpen` | `lucide-react` |
+| Marketing Hub | `Megaphone` | `lucide-react` |
+| Connectors | `Plug` | `lucide-react` |
+| Org Guide | `Map` | `lucide-react` |
+| Docs | `FileText` | `lucide-react` |
+| System Console | `Terminal` | `lucide-react` |
+| Settings | `Settings2` | `lucide-react` |
+
+### Settings Tab Icons
+| Tab | Icon |
+|---|---|
+| General | `SlidersHorizontal` |
+| CLI | `Terminal` |
+| OAuth | `KeyRound` |
+| API | `Cpu` |
+| Gateway | `Globe` |
+| Workflow Packs | `Package` |
+
+### Global UI Icons
+| Role | Icon |
+|---|---|
+| Search / Cmd+K | `Search` |
+| Notifications | `Bell` |
+| Theme (light) | `Sun` |
+| Theme (dark) | `Moon` |
+| Sidebar expand | `PanelLeftOpen` |
+| Sidebar collapse | `PanelLeftClose` |
+| Breadcrumb sep | `ChevronRight` |
+| Close | `X` |
+| Connected | `Wifi` |
+| Disconnected | `WifiOff` |
+| Agent/Bot | `Bot` |
+| Mobile menu | `Menu` |
 
 ---
 
-## 5. Animation & Feedback
+## 5. UI Architecture (Component Inventory)
 
-Animations are used functionally to indicate system state rather than for decoration.
+Components live in `src/components/ui/`. Two tiers:
 
-| Animation | Usage | Intent |
-| :--- | :--- | :--- |
-| `pulse` | Status Dots | Indicates an active background process or connection. |
-| `shimmer` | Loading | Provides perceived performance during data fetching. |
-| `scale-active` | Buttons | Immediate tactile feedback on user click. |
-| `drift-slow` | Background | Subtle depth in the Command Center dashboard. |
+### Tier 1 — Custom Tailwind Primitives (keep as-is)
+These are well-built, don't replace them:
+| Component | File | Notes |
+|---|---|---|
+| `Button` | `ui/Button.tsx` | 6 variants, 4 sizes, `active:scale-95` |
+| `Card` | `ui/Card.tsx` | Header/Content/Footer slots |
+| `Badge` | `ui/Badge.tsx` | 5 semantic variants |
+| `Input` | `ui/Input.tsx` | Theme-aware |
+| `Breadcrumbs` | `ui/Breadcrumbs.tsx` | View-aware, i18n |
+
+### Tier 2 — Radix UI (Shadcn-style, to be scaffolded)
+These use `@radix-ui/*` for accessibility and composability:
+| Component | File | Radix Base | Replaces |
+|---|---|---|---|
+| `Dialog` | `ui/Dialog.tsx` | `@radix-ui/react-dialog` | Custom `fixed inset-0` overlays |
+| `Tabs` | `ui/Tabs.tsx` | `@radix-ui/react-tabs` | Custom button tab arrays |
+| `Tooltip` | `ui/Tooltip.tsx` | `@radix-ui/react-tooltip` | None (new) |
+| `DropdownMenu` | `ui/DropdownMenu.tsx` | `@radix-ui/react-dropdown-menu` | Custom divs |
+| `ScrollArea` | `ui/ScrollArea.tsx` | `@radix-ui/react-scroll-area` | Native overflow |
+| `Progress` | `ui/Progress.tsx` | `@radix-ui/react-progress` | None (new) |
+| `Select` | `ui/Select.tsx` | `@radix-ui/react-select` | Native `<select>` |
+| `Separator` | `ui/Separator.tsx` | `@radix-ui/react-separator` | Border utilities |
+| `Command` | `ui/Command.tsx` | `cmdk` | None (new — Cmd+K) |
 
 ---
 
 ## 6. Layout Shell
 
-The **AION Shell** provides the structural framework for the application.
-
 ### Sidebar (Collapsible)
--   **Width:** 224px (Expanded) / 64px (Collapsed).
--   **Logic:** Stores `collapsed` state in LocalStorage for persistence.
--   **Contents:** Brand Logo, Navigation Items, Node Status, and Connection Sync.
+- **Expanded:** 240px — Logo, section labels, icon + label nav items, status bar
+- **Collapsed:** 64px — Logo icon, icons only with `Tooltip` labels on hover
+- **Sections:** `WORKSPACE` | `PERSONNEL` | `OPERATIONS` | `SYSTEM`
+- **Section label style:** `text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground/40`
+- **Active item:** `bg-primary/10 text-primary border-l-2 border-primary rounded-r-lg`
+- **Persistence:** `collapsed` state in `localStorage`
+- **Bottom bar:** `Wifi`/`WifiOff` icon + working agent count + pending drafts badge
 
 ### Header (Contextual)
--   **Breadcrumbs:** Shows the path `AION / {View}`.
--   **Global Actions:** Persistent access to the Decision Inbox and Task Creation.
--   **Theme Engine:** Seamlessly toggles the `.dark` class on the root element.
+- **Breadcrumbs:** `AION` `›` `{Current View}` using `ChevronRight`
+- **Search trigger:** `Search` icon + `⌘K` label — opens `CommandPalette`
+- **Inbox bell:** `Bell` icon with animated pulse badge when decisions pending
+- **Theme toggle:** `Sun` / `Moon` icons
+- **Mobile:** `Menu` icon hamburger
+
+### Command Palette (Cmd+K)
+- **Trigger:** `Cmd+K` global shortcut + header search button
+- **Component:** `src/components/CommandPalette.tsx` (cmdk + Dialog)
+- **Commands:** Navigate to any view, create task, open settings, search agents by name
 
 ---
 
-## 7. Tone & Nomenclature
+## 7. Animation & Feedback
 
-AION communicates with the user as a **Professional AI Infrastructure**.
+CSS-only — no JS animation libraries. Tailwind transition utilities only.
 
--   **User Role:** Director / System Lead.
--   **Environment:** Organization / Network.
--   **AI Units:** Network Nodes / Autonomous Agents.
--   **Directives:** Efficient, command-driven communication.
+| Animation | Usage | CSS |
+|---|---|---|
+| `pulse` | Status dots, pending badges | `animate-pulse` |
+| `shimmer` | Loading states | `animate-pulse` on skeleton divs |
+| `scale-active` | Button clicks | `active:scale-95` |
+| Slide transitions | Sidebar collapse | `transition-all duration-300` |
+| Fade | Modal overlays | `animate-in fade-in` (Radix built-in) |
+
+---
+
+## 8. Tone & Nomenclature
+
+AION communicates as a **Professional AI Infrastructure Platform**.
+
+| Old (Claw-Empire) | New (AION) |
+|---|---|
+| CEO / Boss | Director / System Lead |
+| Empire / Company | Organization / Network |
+| Agents | Autonomous Units / Network Nodes |
+| Tasks / Jobs | Missions / Directives |
+| Office | Command Center |
+| Workers | Network Nodes |
+
+---
+
+## 9. Component Status Reference
+
+Quick reference for developers: what's done, what's Radix, what needs work.
+
+| Component | Status | Notes |
+|---|---|---|
+| Sidebar | ⚠️ Icons need migration | Lucide icons replacing emoji — see Phase 2 |
+| AppHeaderBar | ⚠️ Minor polish | Emoji → Lucide, add Cmd+K trigger |
+| Dashboard | ✅ High polish | 10+ widgets, leave alone |
+| TaskBoard | ✅ Complete | Kanban, filters, modals |
+| AgentDetail | ⚠️ Tabs migration | Switch to Radix Tabs |
+| SettingsPanel | ⚠️ Tabs + icons | Radix Tabs + Lucide icons |
+| ConnectorsPanel | ⚠️ Tabs migration | Radix Tabs |
+| DecisionInboxModal | ⚠️ Dialog migration | Radix Dialog + ScrollArea |
+| OrgFlowWalkthrough | ⚠️ Step redesign | Numbered step indicator |
+| CommandPalette | ❌ Not built | New — cmdk + Dialog |
+| MarketingHub | ✅ Done | Leave alone |
