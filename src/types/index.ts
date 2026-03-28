@@ -256,6 +256,9 @@ export interface CompanyStats {
     cancelled: number;
     completion_rate: number;
   };
+  connectors?: {
+    pending_drafts: number;
+  };
   agents: {
     total: number;
     working: number;
@@ -314,7 +317,14 @@ export type WSEventType =
   | "chat_stream"
   | "task_report"
   | "notification"
-  | "connected";
+  | "connected"
+  | "connector_status"
+  | "connector_event"
+  | "draft_created"
+  | "draft_published"
+  | "draft_rejected"
+  | "draft_failed"
+  | "calendar_task_created";
 
 export interface WSEvent {
   type: WSEventType;

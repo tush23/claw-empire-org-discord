@@ -21,6 +21,13 @@ export function startLensCron(deps: LensCronDeps): void {
     }
 
     const weekOf = new Date().toISOString().slice(0, 10)
+
+    // Skip if a weekly analytics task already exists for this week
+    const existing = deps.db.prepare(
+      "SELECT id FROM tasks WHERE source = 'connector' AND title LIKE ? LIMIT 1"
+    ).get(`%week of ${weekOf}%`) as { id: string } | undefined
+    if (existing) return
+
     const taskId = randomUUID()
     const nowMs = Date.now()
 
