@@ -5,24 +5,24 @@ export const calendarSchema = z.object({
   date: z.string(),
   platform: z.enum(['x', 'reddit', 'instagram', 'linkedin', 'threads']),
   brief: z.string(),
-  keywords: z.string().optional(),
-  audience: z.string().optional(),
-  agent_id: z.string().optional(),
+  keywords: z.string().nullish(),
+  audience: z.string().nullish(),
+  agent_id: z.string().nullish(),
   status: z.enum(['pending', 'in_progress', 'completed', 'failed']).default('pending'),
-  post_url: z.string().url().optional().or(z.literal('')),
-  notes: z.string().optional(),
-  created_at: z.number().optional(),
-  updated_at: z.number().optional(),
+  post_url: z.string().url().nullish().or(z.literal('')).or(z.literal(null)),
+  notes: z.string().nullish(),
+  created_at: z.number().nullish(),
+  updated_at: z.number().nullish(),
 });
 
 export const bulkStagingSchema = z.object({
   id: z.string().uuid().optional(),
   platform: z.enum(['x', 'reddit', 'instagram', 'linkedin', 'threads']),
   content: z.string(),
-  scheduled_at: z.string().optional(),
-  media_url: z.string().url().optional().or(z.literal('')),
+  scheduled_at: z.string().nullish(),
+  media_url: z.string().url().nullish().or(z.literal('')).or(z.literal(null)),
   status: z.enum(['pending', 'imported', 'failed']).default('pending'),
-  created_at: z.number().optional(),
+  created_at: z.number().nullish(),
 });
 
 export const analyticsSchema = z.object({
@@ -32,9 +32,9 @@ export const analyticsSchema = z.object({
   likes: z.number().int().nonnegative().default(0),
   shares: z.number().int().nonnegative().default(0),
   comments: z.number().int().nonnegative().default(0),
-  impressions: z.number().int().nonnegative().optional().default(0),
-  post_id: z.string().optional(),
-  created_at: z.number().optional(),
+  impressions: z.number().int().nonnegative().nullish().default(0),
+  post_id: z.string().nullish(),
+  created_at: z.number().nullish(),
 });
 
 export const postArchiveSchema = z.object({
@@ -44,9 +44,9 @@ export const postArchiveSchema = z.object({
   task_id: z.string(),
   platform: z.enum(['x', 'reddit', 'instagram', 'linkedin', 'threads']),
   content: z.string(),
-  url: z.string().url().or(z.literal('')),
+  url: z.string().url().or(z.literal('')).or(z.literal(null)),
   status: z.string().default('published'),
-  created_at: z.number().optional(),
+  created_at: z.number().nullish(),
 });
 
 export const inboundEventSchema = z.object({
@@ -56,8 +56,8 @@ export const inboundEventSchema = z.object({
   type: z.enum(['dm', 'mention', 'keyword_match', 'reply']),
   author: z.string(),
   content: z.string(),
-  task_id: z.string().optional(),
-  created_at: z.number().optional(),
+  task_id: z.string().nullish(),
+  created_at: z.number().nullish(),
 });
 
 export const leadCrmSchema = z.object({
@@ -68,11 +68,11 @@ export const leadCrmSchema = z.object({
   content: z.string(),
   score: z.number().int().min(0).max(100).default(0),
   status: z.enum(['new', 'contacted', 'converted', 'ignored']).default('new'),
-  created_at: z.number().optional(),
+  created_at: z.number().nullish(),
 });
 
 export const marketingConfigSchema = z.object({
   key: z.string(),
   value: z.string(),
-  updated_at: z.number().optional(),
+  updated_at: z.number().nullish(),
 });

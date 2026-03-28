@@ -165,6 +165,31 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
 
         <div>
           <label className="block text-xs mb-1" style={{ color: "var(--th-text-secondary)" }}>
+            {t({
+              ko: "마케팅 데이터 저장 모드",
+              en: "Marketing Storage Mode",
+              ja: "マーケティング保存モード",
+              zh: "营销数据存储模式",
+            })}
+          </label>
+          <select
+            value={form.marketing_storage_mode || 'sheets'}
+            onChange={(e) => setForm({ ...form, marketing_storage_mode: e.target.value })}
+            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+            style={{
+              background: "var(--th-input-bg)",
+              borderColor: "var(--th-input-border)",
+              color: "var(--th-text-primary)",
+            }}
+          >
+            <option value="sheets">Google Sheets Only</option>
+            <option value="hybrid">Hybrid (Local + Sheets Sync)</option>
+            <option value="local">Local Database Only</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs mb-1" style={{ color: "var(--th-text-secondary)" }}>
             {t({ ko: "언어", en: "Language", ja: "言語", zh: "语言" })}
           </label>
           <select

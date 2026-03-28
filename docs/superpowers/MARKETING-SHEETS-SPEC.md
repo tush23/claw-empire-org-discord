@@ -46,8 +46,8 @@ This document defines the exact structure required for your Google Sheet. The sy
 
 ---
 
-## 4. Tab: `X Posts` / `Reddit Posts`
-**Purpose:** Permanent archive of every post sent by an agent.
+## 4. Tab: `[Platform] Posts` (e.g., `X Posts`, `LinkedIn Posts`)
+**Purpose:** Permanent archive of every post sent by an agent. Create a separate tab for each platform you use (`X Posts`, `Reddit Posts`, `Instagram Posts`, `LinkedIn Posts`).
 | Column | Name | Description |
 |:---:|:---|:---|
 | **A** | Timestamp | Date of publishing. |
@@ -85,7 +85,18 @@ This document defines the exact structure required for your Google Sheet. The sy
 
 ---
 
-## 7. Tab: `Config`
+## 7. Tab: `System Logs`
+**Purpose:** Master "black box" tracking of all system-level autonomous actions.
+| Column | Name | Description |
+|:---:|:---|:---|
+| **A** | Timestamp | Exact time of action. |
+| **B** | Subsystem | e.g. `ApprovalFlow`, `InboundRouter`, `CalendarCron`. |
+| **C** | Action | e.g. `PUBLISH_SUCCESS_X`, `TASK_CREATED`. |
+| **D** | Details | Human-readable log string and URLs. |
+
+---
+
+## 8. Tab: `Config`
 **Purpose:** High-level system settings (Global).
 | Column | Key | Value |
 |:---:|:---|:---|
@@ -93,4 +104,4 @@ This document defines the exact structure required for your Google Sheet. The sy
 | **B** | `target_timezone` | UTC, EST, KST, etc. |
 
 **Signed:** Gemini CLI
-**Version:** 1.0.2
+**Version:** 1.1.0

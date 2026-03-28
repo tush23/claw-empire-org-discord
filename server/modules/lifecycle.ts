@@ -543,8 +543,15 @@ export function startLifecycle(ctx: RuntimeContext): void {
         
         // 1. Log to platform-specific tab (X Posts, Reddit Posts, etc.)
         sheets.getWriter().logPublishedPost(draft, result);
+        
+        // 2. Log publishing success to master system log
+        sheets.getWriter().logSystemEvent(
+          'ApprovalFlow', 
+          `PUBLISH_SUCCESS_${draft.platform.toUpperCase()}`, 
+          `Published draft ${draft.id} for task ${draft.taskId || 'none'}. URL: ${result.platformPostUrl}`
+        );
 
-        // 2. If draft has a taskId, check if it came from Content Calendar
+        // 3. If draft has a taskId, check if it came from Content Calendar
         if (draft.taskId) {
           const task = db.prepare("SELECT source_event_id FROM tasks WHERE id = ?").get(draft.taskId) as { source_event_id: string } | undefined;
           if (task?.source_event_id?.startsWith('calendar:')) {

@@ -4,6 +4,7 @@ import { connectorRegistry } from './registry.js'
 import { createApprovalFlow } from './approval-flow.js'
 import type { ConnectorPlatform } from './types.js'
 import type { SheetsConnector } from './google-sheets/sheets-connector.js'
+import { createMarketingRepository } from '../modules/marketing/repository.ts'
 
 export interface ConnectorToolDeps {
   db: DatabaseSync
@@ -11,6 +12,7 @@ export interface ConnectorToolDeps {
   sendDiscordApprovalNotification: (draft: Record<string, unknown>) => Promise<string | null>
   publishViaConnector: (platform: ConnectorPlatform, draft: any) => Promise<any>
   onSheetsLog?: (draft: any, result: any) => void
+  readSettingString?: (key: string, fallback: string) => string
 }
 
 /**
@@ -19,6 +21,7 @@ export interface ConnectorToolDeps {
  */
 export function buildConnectorTools(agentId: string, deps: ConnectorToolDeps) {
   const { db, broadcast } = deps
+  const marketingRepo = createMarketingRepository(db)
   const approvalFlow = createApprovalFlow({
     db: deps.db,
     broadcast: deps.broadcast as (type: string, payload: any) => void,
@@ -83,9 +86,27 @@ export function buildConnectorTools(agentId: string, deps: ConnectorToolDeps) {
     },
 
     /**
-     * read_sheet — Read data from the LawUnbox Google Sheet.
+     * read_sheet — Read data from the LawUnbox Google Sheet or Local Hub.
      */
     async read_sheet(params: { tabName: string; range?: string }): Promise<{ rows: string[][]; headers: string[]; totalRows: number }> {
+      const mode = deps.readSettingString ? deps.readSettingString('marketing_storage_mode', 'sheets') : 'sheets'
+      
+      // Local Mode Redirect
+      if (mode === 'local' || mode === 'hybrid') {
+        if (params.tabName === 'Content Calendar') {
+          const entries = marketingRepo.getCalendarEntries({ status: 'pending' })
+          const rows = entries.map(e => [
+            e.date, e.platform, e.brief, e.keywords || '', e.audience || '', e.agent_id || '', e.status, e.post_url || '', e.notes || ''
+          ])
+          return {
+            rows,
+            headers: ['Date', 'Platform', 'Brief', 'Keywords', 'Audience', 'Agent', 'Status', 'Post URL', 'Notes'],
+            totalRows: rows.length
+          }
+        }
+        // ... more local tab mapping can be added here
+      }
+
       if (!connectorRegistry.isConnected('google-sheets')) {
         throw new Error('Google Sheets not connected')
       }
@@ -94,9 +115,45 @@ export function buildConnectorTools(agentId: string, deps: ConnectorToolDeps) {
     },
 
     /**
-     * write_sheet — Append rows to the LawUnbox Google Sheet.
+     * write_sheet — Append rows to the LawUnbox Google Sheet or Local Hub.
      */
     async write_sheet(params: { tabName: string; rows: string[][] }): Promise<{ rowsWritten: number }> {
+      const mode = deps.readSettingString ? deps.readSettingString('marketing_storage_mode', 'sheets') : 'sheets'
+
+      // Local Mode Redirect
+      if (mode === 'local' || mode === 'hybrid') {
+        if (params.tabName === 'Leads & Outreach') {
+          for (const row of params.rows) {
+            await marketingRepo.saveLead({
+              timestamp: row[0] || new Date().toISOString(),
+              platform: (row[1] || 'unknown') as any,
+              handle: row[2],
+              content: row[3] || '',
+              score: parseInt(row[4] || '0', 10),
+              status: (row[5] || 'new') as any
+            })
+          }
+          return { rowsWritten: params.rows.length }
+        }
+
+        if (params.tabName === 'Content Calendar') {
+          for (const row of params.rows) {
+            await marketingRepo.saveCalendarEntry({
+              date: row[0],
+              platform: (row[1] || 'x').toLowerCase() as any,
+              brief: row[2],
+              keywords: row[3] || '',
+              audience: row[4] || '',
+              agent_id: row[5] || agentId,
+              status: (row[6] || 'pending').toLowerCase() as any,
+              post_url: row[7] || '',
+              notes: row[8] || ''
+            })
+          }
+          return { rowsWritten: params.rows.length }
+        }
+      }
+
       if (!connectorRegistry.isConnected('google-sheets')) {
         throw new Error('Google Sheets not connected')
       }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Department, Agent, CompanySettings } from "../types";
 import { useI18n, localeName } from "../i18n";
 
-type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors";
+type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors" | "marketing";
 
 interface SidebarProps {
   currentView: View;
@@ -19,6 +19,7 @@ const NAV_ITEMS: { view: View; icon: string; sprite?: string }[] = [
   { view: "agents", icon: "👥", sprite: "/sprites/3-D-1.png" },
   { view: "skills", icon: "📚" },
   { view: "dashboard", icon: "📊" },
+  { view: "marketing", icon: "🚀" },
   { view: "tasks", icon: "📋" },
   { view: "connectors", icon: "🔌" },
   { view: "system-console", icon: "🖥️" },
@@ -39,7 +40,9 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
     agents: tr("직원관리", "Agents", "社員管理", "员工管理"),
     skills: tr("문서고", "Library", "ライブラリ", "文档库"),
     dashboard: tr("대시보드", "Dashboard", "ダッシュボード", "仪表盘"),
-    tasks: tr("업무 관리", "Tasks", "タスク管理", "任务管理"),
+    marketing: tr("마케팅 허브", "Marketing Hub", "マーケティングハブ", "营销中心"),
+    tasks: tr("업무 관리", "Tasks", "タ스크 관리", "任务管理"),
+
     connectors: tr("커넥터", "Connectors", "コネクタ", "连接器"),
     "system-console": tr("시스템 콘솔", "System Console", "システムコンソール", "시스템终端"),
 
