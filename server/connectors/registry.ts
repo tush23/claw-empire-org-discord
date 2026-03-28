@@ -33,12 +33,12 @@ export class ConnectorRegistry {
    */
   async bootstrap(
     credentialStore: CredentialStore,
-    factory: (platform: ConnectorPlatform) => IConnector,
+    factory: (platform: ConnectorPlatform) => Promise<IConnector>,
   ): Promise<void> {
     const saved = credentialStore.loadAll()
     for (const { platform, credentials } of saved) {
       try {
-        const connector = factory(platform)
+        const connector = await factory(platform)
         await connector.connect(credentials)
         this.register(connector)
       } catch (err) {
@@ -57,16 +57,16 @@ export const connectorRegistry = new ConnectorRegistry()
  * Phase 1: google-sheets (Task 11)
  * Phase 2: x, reddit (Tasks 17, 18)
  */
-export function createConnector(platform: ConnectorPlatform): IConnector {
+export async function createConnector(platform: ConnectorPlatform): Promise<IConnector> {
   switch (platform) {
     case 'google-sheets':
       return new SheetsConnector()
     case 'x': {
-      const { XConnector } = require('./x/x-connector.js') as typeof import('./x/x-connector.js')
+      const { XConnector } = await import('./x/x-connector.js')
       return new XConnector()
     }
     case 'reddit': {
-      const { RedditConnector } = require('./reddit/reddit-connector.js') as typeof import('./reddit/reddit-connector.js')
+      const { RedditConnector } = await import('./reddit/reddit-connector.js')
       return new RedditConnector()
     }
     default:

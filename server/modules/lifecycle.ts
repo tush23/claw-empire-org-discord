@@ -8,6 +8,10 @@ import { notifyTaskStatus } from "../gateway/client.ts";
 import { startDiscordReceiver } from "../messenger/discord-receiver.ts";
 import { startTelegramReceiver } from "../messenger/telegram-receiver.ts";
 import { registerGracefulShutdownHandlers } from "./lifecycle/register-graceful-shutdown.ts";
+import { startLensCron } from "../connectors/lens-cron.js";
+import { createApprovalFlow } from "../connectors/approval-flow.js";
+import { connectorRegistry, createConnector } from "../connectors/registry.js";
+import { createCredentialStore } from "../connectors/credential-store.js";
 
 export function startLifecycle(ctx: RuntimeContext): void {
   const {
@@ -428,7 +432,7 @@ export function startLifecycle(ctx: RuntimeContext): void {
   setTimeout(() => {
     startLensCron({
       db,
-      broadcast: (type, payload) => broadcast(type, payload),
+      broadcast: (type: string, payload: any) => broadcast(type, payload),
       getMarketingDeptId: () => mktDept?.id ?? null,
       getLensAgentId: () => lensAgent?.id ?? null,
     });
@@ -437,39 +441,42 @@ export function startLifecycle(ctx: RuntimeContext): void {
   // Approval Flow & Publish Queue
   const approvalFlow = createApprovalFlow({
     db,
-    broadcast: (type, payload) => broadcast(type, payload),
-    sendDiscordApprovalNotification: async (draft) => {
+    broadcast: (type: string, payload: any) => broadcast(type, payload),
+    sendDiscordApprovalNotification: async (draft: any) => {
       // TODO: Implement actual Discord notification sending in Phase 3
       console.log('[ApprovalFlow] Stub: Discord notification for draft', draft.id);
       return null;
     },
-    publishViaConnector: async (platform, draft) => {
-      const connector = createConnector(platform);
-      // Note: This requires credentials to be fetched from credential_store
-      // For now, this is a bridge to the actual implementation in Task 22/Phase 3
-      console.log(`[ApprovalFlow] Publishing to ${platform}...`);
-      const creds = db.prepare("SELECT * FROM connector_credentials WHERE platform = ?").get(platform) as any;
-      if (!creds) throw new Error(`No credentials found for ${platform}`);
-      
-      await connector.connect({
-        accessToken: creds.access_token,
-        refreshToken: creds.refresh_token,
-        expiresAt: creds.expires_at ? new Date(creds.expires_at) : undefined,
-        accountHandle: creds.account_handle,
-        extra: JSON.parse(creds.extra_json || '{}')
-      });
-      
-      return connector.publish(draft);
+    publishViaConnector: async (platform: any, draft: any) => {
+      const encSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? ''
+      const credStore = createCredentialStore(db, encSecret)
+      const creds = credStore.load(platform)
+      if (!creds) throw new Error(`No credentials found for ${platform}`)
+
+      const connector = await createConnector(platform)
+      await connector.connect(creds)
+
+      if (!connector.publish) throw new Error(`Connector for ${platform} does not support publishing`)
+      return connector.publish(draft)
     },
-    onSheetsLog: (draft, result) => {
+    onSheetsLog: (draft: any, result: any) => {
       // TODO: Log to Google Sheets (Phase 1 connector)
       console.log('[ApprovalFlow] Stub: Logging to Sheets', result.platformPostUrl);
     }
   });
 
+  // Bootstrap connectors: reconnect all saved credentials on startup
+  const connectorEncSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? ''
+  if (connectorEncSecret.length >= 32) {
+    const credentialStore = createCredentialStore(db, connectorEncSecret)
+    void connectorRegistry.bootstrap(credentialStore, createConnector).catch(err =>
+      console.error('[Connectors] Bootstrap error:', err)
+    )
+  }
+
   // Process publish queue every hour
-  setInterval(() => void approvalFlow.processPublishQueue(), 60 * 60 * 1000);
-  setTimeout(() => void approvalFlow.processPublishQueue(), 15_000); // Also run shortly after boot
+  setInterval(() => void approvalFlow!.processPublishQueue(), 60 * 60 * 1000);
+  setTimeout(() => void approvalFlow!.processPublishQueue(), 15_000); // Also run shortly after boot
 
   // ---------------------------------------------------------------------------
   // Start HTTP server + WebSocket
@@ -553,3 +560,4 @@ export function startLifecycle(ctx: RuntimeContext): void {
     },
   });
 }
+
