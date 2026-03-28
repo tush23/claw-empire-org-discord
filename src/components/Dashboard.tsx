@@ -14,6 +14,7 @@ import { OrgHealthScore } from "./dashboard/OrgHealthScore";
 import { VelocityChart } from "./dashboard/VelocityChart";
 import { BottleneckRadar } from "./dashboard/BottleneckRadar";
 import { ConnectorStatusBar } from "./dashboard/ConnectorStatusBar";
+import { OrgActionTimeline } from "./dashboard/OrgActionTimeline";
 import { getVelocity, getBottlenecks } from "../api";
 
 interface DashboardProps {
@@ -222,6 +223,8 @@ export default function Dashboard({ stats, agents, tasks, companyName, onPrimary
       <div className="mb-4">
         <ConnectorStatusBar />
       </div>
+
+      <OrgActionTimeline />
 
       <DashboardRankingBoard
         topAgents={topAgents}
