@@ -42,9 +42,30 @@ describe("Discord Threading Logic", () => {
         project_path TEXT,
         default_pack_key TEXT NOT NULL DEFAULT 'development',
         last_used_at INTEGER,
-        updated_at INTEGER
+        updated_at INTEGER,
+        created_at INTEGER
       );
-      CREATE TABLE tasks (id TEXT PRIMARY KEY);
+      CREATE TABLE tasks (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT,
+        department_id TEXT,
+        assigned_agent_id TEXT,
+        project_id TEXT,
+        status TEXT NOT NULL DEFAULT 'inbox',
+        priority INTEGER DEFAULT 0,
+        task_type TEXT DEFAULT 'general',
+        workflow_pack_key TEXT NOT NULL DEFAULT 'development',
+        workflow_meta_json TEXT,
+        output_format TEXT,
+        project_path TEXT,
+        result TEXT,
+        started_at INTEGER,
+        completed_at INTEGER,
+        created_at INTEGER DEFAULT (unixepoch()*1000),
+        updated_at INTEGER DEFAULT (unixepoch()*1000),
+        source_task_id TEXT
+      );
       CREATE TABLE messages (
         id TEXT PRIMARY KEY,
         sender_type TEXT,
@@ -81,9 +102,13 @@ describe("Discord Threading Logic", () => {
       );
     `);
 
-    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run("messenger_channels", JSON.stringify({
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run("messengerChannels", JSON.stringify({
       discord: { token: "encrypted-token", receiveEnabled: true }
     }));
+
+    db.prepare("INSERT INTO projects (id, name, core_goal, project_path, default_pack_key, last_used_at, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+      "proj-1", "Test Project", "Core Goal", "/tmp", "development", Date.now(), Date.now(), Date.now()
+    );
 
     db.prepare(
       `
@@ -117,11 +142,14 @@ describe("Discord Threading Logic", () => {
     const mockedRun = vi.fn().mockImplementation((agent, message, messageType, options) => {
       mockedRelay(options, agent, "Mocked Response", { messageType });
     });
+    const mockedSendAuto = vi.fn().mockImplementation((params) => {
+      mockedRelay(params.options, params.agent, params.fallback, { messageType: params.messageType });
+    });
     vi.mocked(createDirectReplyRuntime).mockReturnValue({
       relayReplyToMessenger: mockedRelay,
       startMessengerTypingHeartbeat: vi.fn().mockReturnValue(() => {}),
       composeInCharacterAutoMessage: vi.fn(),
-      sendInCharacterAutoMessage: vi.fn(),
+      sendInCharacterAutoMessage: mockedSendAuto,
       runDirectReplyExecution: mockedRun,
     } as any);
 
@@ -129,6 +157,7 @@ describe("Discord Threading Logic", () => {
       db: db as any,
       logsDir: "/tmp",
       nowMs: () => Date.now(),
+      broadcast: vi.fn(),
       replyRuntime: {
         relayReplyToMessenger: mockedRelay,
         sendAgentMessage: vi.fn(),
@@ -154,6 +183,7 @@ describe("Discord Threading Logic", () => {
       randomDelay: () => 0,
       appendTaskLog: vi.fn(),
       recordTaskCreationAudit: vi.fn(),
+      registerTaskMessengerRoute: vi.fn(),
       buildDirectReplyPrompt: vi.fn().mockReturnValue({ prompt: "mock prompt", lang: "en" }),
       chooseSafeReply: vi.fn().mockReturnValue("mock reply"),
     } as any;
@@ -170,6 +200,9 @@ describe("Discord Threading Logic", () => {
     vi.mocked(deps.runAgentOneShot).mockImplementation(async (_agent, prompt) => {
       if (prompt.includes("Summarize the user's initial query")) {
         return { text: "Account Access Help" };
+      }
+      if (prompt.includes("Classify the CEO message")) {
+        return { text: "task_delegation" };
       }
       return { text: "casual_chat" };
     });

@@ -745,6 +745,16 @@ export function createDirectChatHandlers(deps: DirectChatDeps) {
       `[scheduleAgentReply] useTaskFlow=${useTaskFlow}, messageType=${messageType}, msg="${ceoMessage.slice(0, 50)}", taskMsg="${taskMessage.slice(0, 50)}"`,
     );
     if (useTaskFlow) {
+      if (resolvedOptions.messengerChannel === "discord" && !resolvedOptions.task_title) {
+        const summary = await runLLMSummary(agent, taskMessage);
+        if (summary) {
+          resolvedOptions.task_title = `Support: ${summary}`;
+          if (resolvedOptions.messengerTargetId && resolvedOptions.messengerMessageId) {
+            resolvedOptions.discord_thread_key = `discord:${resolvedOptions.messengerTargetId}:${resolvedOptions.messengerMessageId}`;
+          }
+        }
+      }
+
       if (
         !hasProjectBinding(
           {

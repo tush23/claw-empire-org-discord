@@ -7,16 +7,16 @@ import { buildMessengerTokenKey } from "./token-hint.ts";
 
 const ORIGINAL_ENV = { ...process.env };
 
-function createTestDb(options?: { messenger_channels?: unknown }): string {
+function createTestDb(options?: { messengerChannels?: unknown }): string {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "claw-empire-discord-debounce-test-"));
   const dbPath = path.join(tmpDir, "test.sqlite");
   const db = new DatabaseSync(dbPath);
   try {
     db.exec("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)");
-    if (options && Object.prototype.hasOwnProperty.call(options, "messenger_channels")) {
+    if (options && Object.prototype.hasOwnProperty.call(options, "messengerChannels")) {
       db.prepare(
         "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-      ).run("messenger_channels", JSON.stringify(options.messenger_channels ?? {}));
+      ).run("messengerChannels", JSON.stringify(options.messengerChannels ?? {}));
     }
   } finally {
     db.close();
@@ -55,7 +55,7 @@ describe("Discord Receiver Debounce (Burst Handling)", () => {
 
   it("should concatenate multiple messages from the same user within the debounce window", async () => {
     const dbPath = createTestDb({
-      messenger_channels: {
+      messengerChannels: {
         discord: {
           token: "dc-token",
           receiveEnabled: true,
@@ -141,7 +141,7 @@ describe("Discord Receiver Debounce (Burst Handling)", () => {
 
   it("should enforce a cooldown window after a burst is processed", async () => {
     const dbPath = createTestDb({
-      messenger_channels: {
+      messengerChannels: {
         discord: {
           token: "dc-token",
           receiveEnabled: true,

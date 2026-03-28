@@ -169,7 +169,7 @@ describe("gateway client", () => {
     });
 
     const calls = fetchMock.mock.calls as Array<[string, RequestInit | undefined]>;
-    const discordCall = calls.find(([url]) => url.includes("discord.com/api/v10/channels"));
+    const discordCall = calls.find(([url]) => url.endsWith("/messages"));
     expect(discordCall).toBeDefined();
     const body = JSON.parse(String(discordCall?.[1]?.body ?? "{}"));
     expect(body.message_reference).toEqual({ message_id: "orig-456" });
@@ -307,8 +307,9 @@ describe("gateway client", () => {
       text: "hello",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/typing");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
   });
 
   it("sendMessengerMessage는 구조화된 progress 텍스트를 Discord embed fields로 전송한다", async () => {
@@ -336,7 +337,9 @@ describe("gateway client", () => {
       sender_name: "ceo-agent",
     });
 
-    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? "{}")) as {
+    const calls = fetchMock.mock.calls as Array<[string, RequestInit | undefined]>;
+    const discordCall = calls.find(([url]) => url.endsWith("/messages"));
+    const body = JSON.parse(String(discordCall?.[1]?.body ?? "{}")) as {
       embeds?: Array<{ fields?: Array<{ name?: string; value?: string }> }>;
     };
     expect(body.embeds?.[0]?.fields).toEqual(
@@ -361,6 +364,7 @@ describe("gateway client", () => {
 
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "ok" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: "root-message-1" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: "thread-1" }), { status: 200 }))
       .mockResolvedValue(new Response(JSON.stringify({ id: "thread-message-1" }), { status: 200 }));
@@ -380,8 +384,9 @@ describe("gateway client", () => {
       prefer_threaded_overflow: true,
     });
 
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
-    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/123456/typing");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://discord.com/api/v10/channels/123456/messages");
+    expect(fetchMock.mock.calls[2]?.[0]).toBe(
       "https://discord.com/api/v10/channels/123456/messages/root-message-1/threads",
     );
     const threadMessageCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes("/channels/thread-1/messages"));
@@ -412,8 +417,9 @@ describe("gateway client", () => {
       text: "hello thread",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/998877/messages");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://discord.com/api/v10/channels/998877/typing");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://discord.com/api/v10/channels/998877/messages");
   });
 
   it("listDiscordChannelsByToken은 Bot 토큰으로 길드 채널 목록을 자동 조회한다", async () => {
@@ -518,8 +524,9 @@ describe("gateway client", () => {
       text: "hello",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendMessage");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendChatAction");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendMessage");
   });
 
   it("sendMessengerSessionMessage는 세션 전용 토큰을 사용한다", async () => {
@@ -546,8 +553,9 @@ describe("gateway client", () => {
 
     await gateway.sendMessengerSessionMessage("telegram:ops", "hello session");
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendMessage");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendChatAction");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("https://api.telegram.org/bottg-session-token/sendMessage");
   });
 
   it("sendMessengerMessage는 WhatsApp Cloud API로 전송한다", async () => {
@@ -641,8 +649,9 @@ describe("gateway client", () => {
       text: "hello signal",
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("http://127.0.0.1:8080/api/v1/rpc");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("http://127.0.0.1:8080/api/v1/rpc");
   });
 
   it("sendMessengerTyping은 Telegram typing 액션을 보낸다", async () => {

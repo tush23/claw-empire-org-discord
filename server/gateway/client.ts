@@ -972,6 +972,10 @@ async function sendTypingByChannel(
     await sendDiscordTyping(token, normalizedTarget, meta);
     return;
   }
+  if (channel === "telegram") {
+    await sendTelegramTyping(token, normalizedTarget);
+    return;
+  }
   if (channel === "signal") {
     await sendSignalTyping(token, normalizedTarget);
     return;

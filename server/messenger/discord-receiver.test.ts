@@ -16,7 +16,7 @@ function createTestDb(options?: { messengerChannels?: unknown; cursor?: Record<s
     if (options && Object.prototype.hasOwnProperty.call(options, "messengerChannels")) {
       db.prepare(
         "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-      ).run("messenger_channels", JSON.stringify(options.messengerChannels ?? {}));
+      ).run("messengerChannels", JSON.stringify(options.messengerChannels ?? {}));
     }
     if (options?.cursor && Object.keys(options.cursor).length > 0) {
       db.prepare(

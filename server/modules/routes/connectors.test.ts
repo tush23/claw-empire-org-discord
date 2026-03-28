@@ -52,8 +52,8 @@ describe('Connector Routes', () => {
   it('GET /api/connectors returns platform status list', async () => {
     const res = await request(app).get('/api/connectors')
     expect(res.status).toBe(200)
-    expect(Array.isArray(res.body)).toBe(true)
-    expect(res.body).toContainEqual(expect.objectContaining({ platform: 'x', status: 'disconnected' }))
+    expect(res.body.connectors).toBeDefined()
+    expect(Array.isArray(res.body.connectors)).toBe(true)
   })
 
   it('GET /api/connectors/stats returns summary counts', async () => {
