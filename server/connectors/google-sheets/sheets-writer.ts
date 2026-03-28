@@ -37,6 +37,10 @@ export class SheetsWriter {
   }
 
   async flushAll(): Promise<void> {
+    if (this.flushTimer) {
+      clearTimeout(this.flushTimer)
+      this.flushTimer = null
+    }
     const tabsToFlush = Array.from(this.writeQueue.keys())
     for (const tabName of tabsToFlush) {
       const rows = this.writeQueue.get(tabName)
@@ -116,13 +120,9 @@ export class SheetsWriter {
 
   async write(payload: WritePayload): Promise<WriteResult> {
     if (payload.mode === 'append') {
-      await this.getSheets().spreadsheets.values.append({
-        spreadsheetId: this.spreadsheetId,
-        range: `'${payload.tabName}'`,
-        valueInputOption: 'RAW',
-        insertDataOption: 'INSERT_ROWS',
-        requestBody: { values: payload.rows },
-      })
+      for (const row of payload.rows) {
+        this.queueRow(payload.tabName, row)
+      }
       return { rowsWritten: payload.rows.length, updatedRange: `'${payload.tabName}'` }
     }
     // update mode

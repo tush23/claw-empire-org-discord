@@ -77,7 +77,7 @@ export function createApprovalFlow(deps: ApprovalFlowDeps) {
 
     if ((result as { changes: number }).changes === 0) return // already actioned — no-op
 
-    const row = deps.db.prepare('SELECT * FROM connector_drafts WHERE id = ?').get(draftId) as StoredDraftRow
+    const row = deps.db.prepare('SELECT * FROM connector_drafts WHERE id = ?').get(draftId) as unknown as StoredDraftRow
     if (!row) return
 
     // Scheduled publish?
@@ -136,11 +136,13 @@ export function createApprovalFlow(deps: ApprovalFlowDeps) {
   }
 
   async function reject(draftId: string, reason: string): Promise<void> {
-    const row = deps.db.prepare('SELECT * FROM connector_drafts WHERE id = ?').get(draftId) as StoredDraftRow | undefined
-    if (!row || row.status !== 'pending_approval') return
     const nowMs = Date.now()
-    deps.db.prepare(`UPDATE connector_drafts SET status = 'rejected', rejection_reason = ?, updated_at = ? WHERE id = ?`)
-      .run(reason, nowMs, draftId)
+    const result = deps.db.prepare(`
+      UPDATE connector_drafts
+      SET status = 'rejected', rejection_reason = ?, updated_at = ?
+      WHERE id = ? AND status = 'pending_approval'
+    `).run(reason, nowMs, draftId)
+    if ((result as { changes: number }).changes === 0) return // already actioned
     deps.broadcast('draft_rejected', { draftId, reason })
   }
 
@@ -150,7 +152,7 @@ export function createApprovalFlow(deps: ApprovalFlowDeps) {
       FROM connector_publish_queue q
       JOIN connector_drafts d ON d.id = q.draft_id
       WHERE q.scheduled_after <= ?
-    `).all(Date.now()) as Array<StoredDraftRow & { queue_id: number }>
+    `).all(Date.now()) as unknown as Array<StoredDraftRow & { queue_id: number }>
 
     for (const item of due) {
       await publish(item)
