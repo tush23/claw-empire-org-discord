@@ -6,6 +6,8 @@ import {
 import { api } from '../../api';
 import { CalendarView } from './CalendarView';
 import { CrmView } from './CrmView';
+import { AnalyticsView } from './AnalyticsView';
+import { InboundFeedView } from './InboundFeedView';
 
 export const MarketingHub: React.FC = () => {
   const [activeTab, setActiveTab] = useState('calendar');
@@ -84,7 +86,9 @@ export const MarketingHub: React.FC = () => {
         <div className="max-w-6xl mx-auto">
           {activeTab === 'calendar' && <CalendarView />}
           {activeTab === 'crm' && <CrmView />}
-          {activeTab !== 'calendar' && activeTab !== 'crm' && (
+          {activeTab === 'analytics' && <AnalyticsView />}
+          {activeTab === 'inbound' && <InboundFeedView />}
+          {activeTab !== 'calendar' && activeTab !== 'crm' && activeTab !== 'analytics' && activeTab !== 'inbound' && (
             <div className="flex flex-col items-center justify-center py-32 text-slate-700 animate-in fade-in zoom-in-95 duration-500">
               <div className="w-20 h-20 rounded-full bg-slate-900 flex items-center justify-center mb-6 border border-slate-800 shadow-2xl">
                 <Database size={32} className="opacity-20" />

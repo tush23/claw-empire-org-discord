@@ -167,6 +167,44 @@ export function buildConnectorTools(agentId: string, deps: ConnectorToolDeps) {
     },
 
     /**
+     * get_marketing_calendar — Retrieve upcoming scheduled posts from the Social Hub.
+     */
+    async get_marketing_calendar(params: { platform?: string, status?: string } = {}) {
+      const entries = marketingRepo.getCalendarEntries(params)
+      return { entries, count: entries.length }
+    },
+
+    /**
+     * add_marketing_lead — Log a high-potential lead discovered on social media.
+     */
+    async add_marketing_lead(params: { platform: string, handle: string, content: string, score: number }) {
+      const lead = await marketingRepo.saveLead({
+        timestamp: new Date().toISOString(),
+        platform: params.platform as any,
+        handle: params.handle,
+        content: params.content,
+        score: params.score,
+        status: 'new'
+      })
+      return { success: true, leadId: lead.id }
+    },
+
+    /**
+     * log_marketing_analytics — Record engagement metrics for a post.
+     */
+    async log_marketing_analytics(params: { platform: string, likes: number, shares: number, comments: number, postId?: string }) {
+      const stats = await marketingRepo.logAnalytics({
+        timestamp: new Date().toISOString(),
+        platform: params.platform as any,
+        likes: params.likes,
+        shares: params.shares,
+        comments: params.comments,
+        post_id: params.postId
+      })
+      return { success: true, analyticsId: stats.id }
+    },
+
+    /**
      * search_platform — Research recent posts before drafting.
      */
     async search_platform(params: { platform: ConnectorPlatform; query: string }): Promise<{ results: Array<{ id: string; content: string; author: string; url?: string }> }> {

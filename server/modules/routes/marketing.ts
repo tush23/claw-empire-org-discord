@@ -28,6 +28,24 @@ export function registerMarketingRoutes(ctx: RuntimeContext) {
     }
   });
 
+  router.get('/analytics', async (req, res) => {
+    try {
+      const rows = repo.getAnalytics();
+      res.json({ rows });
+    } catch (err) {
+      res.status(500).json({ error: 'failed_to_fetch_analytics' });
+    }
+  });
+
+  router.get('/inbound', async (req, res) => {
+    try {
+      const rows = repo.getInboundEvents();
+      res.json({ rows });
+    } catch (err) {
+      res.status(500).json({ error: 'failed_to_fetch_inbound' });
+    }
+  });
+
   router.post('/sync', async (req, res) => {
     try {
       if (!connectorRegistry.isConnected('google-sheets')) {

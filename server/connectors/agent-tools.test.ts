@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { buildConnectorTools } from './agent-tools.js'
 import { connectorRegistry } from './registry.js'
+import { applyMarketingSchema } from '../modules/bootstrap/schema/marketing-schema.ts'
 
 function makeTestDb(): DatabaseSync {
   const db = new DatabaseSync(':memory:')
@@ -16,6 +17,7 @@ function makeTestDb(): DatabaseSync {
       created_at INTEGER DEFAULT (unixepoch()*1000), updated_at INTEGER DEFAULT (unixepoch()*1000)
     );
   `)
+  applyMarketingSchema(db)
   return db
 }
 
@@ -35,6 +37,10 @@ describe('Agent Tools', () => {
       sendDiscordApprovalNotification: mockDiscordNotify,
       publishViaConnector: vi.fn(),
       onSheetsLog: vi.fn(),
+      readSettingString: (key, fallback) => {
+        if (key === 'marketing_storage_mode') return 'local'
+        return fallback
+      }
     })
   })
 
@@ -52,8 +58,26 @@ describe('Agent Tools', () => {
     expect(mockDiscordNotify).toHaveBeenCalledOnce()
   })
 
-  it('read_sheet throws if google-sheets not connected', async () => {
-    vi.spyOn(connectorRegistry, 'isConnected').mockReturnValue(false)
-    await expect(tools.read_sheet({ tabName: 'Config' })).rejects.toThrow('Google Sheets not connected')
+  it('read_sheet redirects to local repository when in local mode', async () => {
+    // Insert a local calendar entry
+    db.prepare(`
+      INSERT INTO marketing_calendar (id, date, platform, brief, status)
+      VALUES ('550e8400-e29b-41d4-a716-446655440000', '2026-03-28', 'x', 'Local Post', 'pending')
+    `).run()
+
+    const res = await tools.read_sheet({ tabName: 'Content Calendar' })
+    expect(res.totalRows).toBe(1)
+    expect(res.rows[0][2]).toBe('Local Post')
+  })
+
+  it('write_sheet redirects to local repository when in local mode', async () => {
+    await tools.write_sheet({
+      tabName: 'Leads & Outreach',
+      rows: [['2026-03-28', 'reddit', '@user', 'Interseted!', '90', 'new']]
+    })
+
+    const row = db.prepare('SELECT * FROM marketing_leads_crm WHERE handle = ?').get('@user') as any
+    expect(row).toBeDefined()
+    expect(row.score).toBe(90)
   })
 })
