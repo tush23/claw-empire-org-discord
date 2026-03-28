@@ -306,6 +306,10 @@ export async function request<T>(url: string, init?: RequestInit, canRetryAuth =
   return r.json();
 }
 
+export function get<T = unknown>(url: string): Promise<T> {
+  return request<T>(url, { method: "GET" });
+}
+
 export function post<T = unknown>(url: string, body?: unknown): Promise<T> {
   return request<T>(url, {
     method: "POST",

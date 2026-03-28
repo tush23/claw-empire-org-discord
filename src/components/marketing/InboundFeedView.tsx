@@ -2,12 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Inbox, MessageCircle, AtSign, Search, RefreshCw } from 'lucide-react';
 import { api } from '../../api';
 
+interface InboundEntry {
+  id: string;
+  author: string;
+  type: string;
+  timestamp: string;
+  platform: string;
+  content: string;
+}
+
 export const InboundFeedView = () => {
-  const [events, setEvents] = useState([]);
+  const [events, setEvents] = useState<InboundEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ rows: any[] }>('/marketing/inbound').then(res => {
+    api.get<{ rows: InboundEntry[] }>('/marketing/inbound').then((res) => {
       setEvents(res.rows || []);
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -36,7 +45,7 @@ export const InboundFeedView = () => {
           <div className="py-20 text-center text-slate-600 italic border border-dashed border-slate-800 rounded-3xl">
             No inbound interactions recorded locally.
           </div>
-        ) : events.map((event: any) => (
+        ) : events.map((event) => (
           <div key={event.id} className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800 hover:border-indigo-500/30 transition-all group relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500/20 group-hover:bg-indigo-500 transition-colors" />
             <div className="flex justify-between items-start mb-3">

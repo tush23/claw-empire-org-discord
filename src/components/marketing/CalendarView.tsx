@@ -2,12 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle, RefreshCw } from 'lucide-react';
 import { api } from '../../api';
 
+interface CalendarEntry {
+  id: string;
+  date: string;
+  platform: string;
+  brief: string;
+  agent_id?: string | null;
+  status: string;
+}
+
 export const CalendarView = () => {
-  const [entries, setEntries] = useState([]);
+  const [entries, setEntries] = useState<CalendarEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ rows: any[] }>('/marketing/calendar').then(res => {
+    api.get<{ rows: CalendarEntry[] }>('/marketing/calendar').then((res) => {
       setEntries(res.rows || []);
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -34,7 +43,7 @@ export const CalendarView = () => {
           <tbody className="divide-y divide-slate-700/50">
             {entries.length === 0 ? (
               <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500 italic">No calendar entries found locally.</td></tr>
-            ) : entries.map((entry: any) => (
+            ) : entries.map((entry) => (
               <tr key={entry.id} className="hover:bg-slate-700/30 transition-colors">
                 <td className="px-4 py-3 font-mono text-xs">{entry.date}</td>
                 <td className="px-4 py-3"><span className="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-900/50 text-indigo-300 border border-indigo-700/50">{entry.platform}</span></td>

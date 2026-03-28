@@ -1,13 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, Heart, MessageSquare, Share2, RefreshCw } from 'lucide-react';
+import { Heart, MessageSquare, Share2, RefreshCw } from 'lucide-react';
 import { api } from '../../api';
 
+interface AnalyticsEntry {
+  id: string;
+  timestamp: string;
+  platform: string;
+  likes: number;
+  comments: number;
+  shares: number;
+  impressions?: number;
+}
+
 export const AnalyticsView = () => {
-  const [stats, setStats] = useState([]);
+  const [stats, setStats] = useState<AnalyticsEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ rows: any[] }>('/marketing/analytics').then(res => {
+    api.get<{ rows: AnalyticsEntry[] }>('/marketing/analytics').then((res) => {
       setStats(res.rows || []);
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -71,7 +81,7 @@ export const AnalyticsView = () => {
           <tbody className="divide-y divide-slate-700/50">
             {stats.length === 0 ? (
               <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-500 italic">No analytics data recorded yet.</td></tr>
-            ) : stats.map((s: any) => (
+            ) : stats.map((s) => (
               <tr key={s.id} className="hover:bg-slate-700/30 transition-colors">
                 <td className="px-6 py-4 text-xs font-mono text-slate-400">{new Date(s.timestamp).toLocaleString()}</td>
                 <td className="px-6 py-4"><span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-700 text-slate-200 border border-slate-600">{s.platform}</span></td>

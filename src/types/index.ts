@@ -417,6 +417,7 @@ export interface CompanySettings {
   messengerChannels?: MessengerChannelsConfig;
   officePackProfiles?: OfficePackProfiles;
   officePackHydratedPacks?: string[];
+  marketing_storage_mode?: string;
 }
 
 export const DEFAULT_SETTINGS: CompanySettings = {
@@ -431,6 +432,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   language: "en",
   defaultProvider: "claude",
   officeWorkflowPack: "development",
+  marketing_storage_mode: "sheets",
   providerModelConfig: {
     claude: { model: "claude-opus-4-6", subModel: "claude-sonnet-4-6" },
     codex: {

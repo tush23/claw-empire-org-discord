@@ -2,12 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { api } from '../../api';
 
+interface LeadEntry {
+  id: string;
+  handle: string;
+  platform: string;
+  timestamp: string;
+  score: number;
+  content: string;
+  status: string;
+}
+
 export const CrmView = () => {
-  const [leads, setLeads] = useState([]);
+  const [leads, setLeads] = useState<LeadEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ rows: any[] }>('/marketing/leads').then(res => {
+    api.get<{ rows: LeadEntry[] }>('/marketing/leads').then((res) => {
       setLeads(res.rows || []);
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -21,7 +31,7 @@ export const CrmView = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {leads.length === 0 ? (
           <div className="col-span-full py-12 text-center text-slate-500 italic border border-dashed border-slate-700 rounded-xl">No leads tracked locally.</div>
-        ) : leads.map((lead: any) => (
+        ) : leads.map((lead) => (
           <div key={lead.id} className="bg-slate-800/50 p-4 rounded-xl border border-slate-700 space-y-3 shadow-lg hover:border-indigo-500/50 transition-all group">
             <div className="flex justify-between items-start">
               <div>

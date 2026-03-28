@@ -9,10 +9,17 @@ import { CrmView } from './CrmView';
 import { AnalyticsView } from './AnalyticsView';
 import { InboundFeedView } from './InboundFeedView';
 
+interface SyncResult {
+  calendar: number;
+  leads: number;
+  analytics: number;
+  inbound: number;
+}
+
 export const MarketingHub: React.FC = () => {
   const [activeTab, setActiveTab] = useState('calendar');
   const [syncing, setSyncing] = useState(false);
-  const [syncResult, setSyncResult] = useState<{ calendar: number; leads: number } | null>(null);
+  const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
 
   const tabs = [
     { id: 'calendar', label: 'Calendar', icon: <Calendar size={16} /> },
@@ -27,7 +34,7 @@ export const MarketingHub: React.FC = () => {
     setSyncing(true);
     setSyncResult(null);
     try {
-      const res = await api.post<{ calendar: number; leads: number }>('/marketing/sync');
+      const res = await api.post<SyncResult>('/marketing/sync');
       setSyncResult(res);
       setTimeout(() => setSyncResult(null), 5000);
     } catch (err) {
@@ -75,7 +82,7 @@ export const MarketingHub: React.FC = () => {
           {syncResult && (
             <div className="mt-3 text-[10px] text-emerald-400 bg-emerald-900/10 p-3 rounded-xl border border-emerald-800/30 animate-in fade-in slide-in-from-bottom-2">
               <div className="font-bold mb-1 flex items-center gap-1">✨ Sync Complete</div>
-              Synced {syncResult.calendar} calendar entries, {syncResult.leads} leads.
+              Synced {syncResult.calendar} calendar, {syncResult.leads} leads.
             </div>
           )}
         </div>
