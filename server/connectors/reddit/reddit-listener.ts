@@ -165,8 +165,12 @@ export class RedditListener {
     const sinceId = this.getLastSeenId('keyword')
     const query = keywords.map(k => `"${k}"`).join(' OR ')
     
-    // Simplistic: search all of reddit or specific subreddits if provided
-    const url = new URL(`${REDDIT_OAUTH_BASE}/search`)
+    // If subreddits specified, search within them; otherwise search all of Reddit
+    const searchBase = subreddits && subreddits.length > 0
+      ? `${REDDIT_OAUTH_BASE}/r/${subreddits.join('+')}/search`
+      : `${REDDIT_OAUTH_BASE}/search`
+    const url = new URL(searchBase)
+    if (subreddits && subreddits.length > 0) url.searchParams.set('restrict_sr', 'true')
     url.searchParams.set('q', query)
     url.searchParams.set('sort', 'new')
     url.searchParams.set('limit', '25')

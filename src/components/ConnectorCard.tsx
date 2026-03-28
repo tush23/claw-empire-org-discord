@@ -1,0 +1,319 @@
+// src/components/ConnectorCard.tsx
+import { useState, useEffect } from 'react'
+import { connectorsApi, type ConnectorInfo, type ListenConfig } from '../api/connectors.js'
+
+interface ConnectorCardProps {
+  platform: 'x' | 'reddit' | 'google-sheets'
+  info: ConnectorInfo
+  onStatusChange: () => void
+}
+
+const PLATFORM_LABELS: Record<string, string> = {
+  'x': 'X (Twitter)',
+  'reddit': 'Reddit',
+  'google-sheets': 'Google Sheets',
+}
+
+const PLATFORM_DESCRIPTIONS: Record<string, string> = {
+  'x': 'Post threads, reply to mentions, track keywords',
+  'reddit': 'Post to subreddits, track mentions and keywords',
+  'google-sheets': 'Read/write content calendars, brand guidelines, analytics',
+}
+
+export default function ConnectorCard({ platform, info, onStatusChange }: ConnectorCardProps) {
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [isTesting, setIsTesting] = useState(false)
+  const [isDisconnecting, setIsDisconnecting] = useState(false)
+  const [testResult, setTestResult] = useState<{ status: string; errorMessage?: string } | null>(null)
+  const [showConfig, setShowConfig] = useState(false)
+  const [listenConfig, setListenConfig] = useState<ListenConfig | null>(null)
+  const [serviceAccountJson, setServiceAccountJson] = useState('')
+  const [spreadsheetUrl, setSpreadsheetUrl] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const isConnected = info.status === 'connected'
+  const label = PLATFORM_LABELS[platform]
+
+  useEffect(() => {
+    if (isConnected && showConfig) {
+      connectorsApi.getListenConfig(platform).then(setListenConfig).catch(console.error)
+    }
+  }, [isConnected, showConfig, platform])
+
+  const handleStartAuth = async () => {
+    setError(null)
+    setIsConnecting(true)
+    try {
+      const { authUrl } = await connectorsApi.startAuth(platform)
+      const width = 500
+      const height = 700
+      const left = window.screen.width / 2 - width / 2
+      const top = window.screen.height / 2 - height / 2
+      const popup = window.open(
+        authUrl,
+        `oauth-${platform}`,
+        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`
+      )
+
+      const checkClosed = setInterval(() => {
+        if (popup?.closed) {
+          clearInterval(checkClosed)
+          setIsConnecting(false)
+          onStatusChange()
+        }
+      }, 500)
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.data?.type === 'connector_connected' && event.data?.platform === platform) {
+          window.removeEventListener('message', handleMessage)
+          clearInterval(checkClosed)
+          popup?.close()
+          setIsConnecting(false)
+          onStatusChange()
+        }
+      }
+      window.addEventListener('message', handleMessage)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Connection failed')
+      setIsConnecting(false)
+    }
+  }
+
+  const handleConnectServiceAccount = async () => {
+    setError(null)
+    setIsConnecting(true)
+    try {
+      await connectorsApi.connectServiceAccount(serviceAccountJson, spreadsheetUrl)
+      setServiceAccountJson('')
+      setSpreadsheetUrl('')
+      onStatusChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Connection failed')
+    } finally {
+      setIsConnecting(false)
+    }
+  }
+
+  const handleTest = async () => {
+    setIsTesting(true)
+    setTestResult(null)
+    try {
+      const result = await connectorsApi.test(platform)
+      setTestResult(result)
+    } catch (err) {
+      setTestResult({ status: 'error', errorMessage: err instanceof Error ? err.message : 'Test failed' })
+    } finally {
+      setIsTesting(false)
+    }
+  }
+
+  const handleDisconnect = async () => {
+    if (!confirm(`Disconnect ${label}?`)) return
+    setIsDisconnecting(true)
+    try {
+      await connectorsApi.disconnect(platform)
+      onStatusChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Disconnect failed')
+    } finally {
+      setIsDisconnecting(false)
+    }
+  }
+
+  const handleUpdateListenConfig = async (config: Partial<ListenConfig>) => {
+    try {
+      await connectorsApi.updateListenConfig(platform, config)
+      setListenConfig(prev => prev ? { ...prev, ...config } : null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Update failed')
+    }
+  }
+
+  return (
+    <div className={`rounded-xl border p-4 transition-all ${
+      isConnected
+        ? 'bg-green-500/5 border-green-500/30'
+        : 'bg-slate-700/30 border-slate-600/50'
+    }`}>
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <h3 className="text-sm font-semibold text-white">{label}</h3>
+          <p className="text-xs text-slate-400 mt-0.5">{PLATFORM_DESCRIPTIONS[platform]}</p>
+          <div className="flex items-center gap-2 mt-2">
+            <span className={`text-[10px] px-2 py-0.5 rounded font-medium ${
+              isConnected
+                ? 'bg-green-500/20 text-green-400'
+                : 'bg-slate-500/20 text-slate-400'
+            }`}>
+              {isConnected ? 'Connected' : 'Disconnected'}
+            </span>
+            {info.accountHandle && (
+              <span className="text-[10px] text-slate-500">{info.accountHandle}</span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {!isConnected && platform === 'google-sheets' ? (
+            <button
+              onClick={() => setShowConfig(!showConfig)}
+              className="text-xs px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white transition-colors"
+            >
+              {showConfig ? 'Cancel' : 'Configure'}
+            </button>
+          ) : !isConnected ? (
+            <button
+              onClick={handleStartAuth}
+              disabled={isConnecting}
+              className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white transition-colors"
+            >
+              {isConnecting ? 'Connecting...' : 'Connect'}
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={handleTest}
+                disabled={isTesting}
+                className="text-xs px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-white transition-colors"
+              >
+                {isTesting ? 'Testing...' : 'Test'}
+              </button>
+              {info.capabilities?.some(c => c.startsWith('listen')) && (
+                <button
+                  onClick={() => setShowConfig(!showConfig)}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white transition-colors"
+                >
+                  {showConfig ? 'Hide Config' : 'Config'}
+                </button>
+              )}
+              <button
+                onClick={handleDisconnect}
+                disabled={isDisconnecting}
+                className="text-xs px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-500 disabled:opacity-50 text-white transition-colors"
+              >
+                {isDisconnecting ? '...' : 'Disconnect'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div className="mt-3 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2">
+          {error}
+        </div>
+      )}
+
+      {testResult && (
+        <div className={`mt-3 text-xs border rounded-lg p-2 ${
+          testResult.status === 'healthy'
+            ? 'text-green-400 bg-green-500/10 border-green-500/20'
+            : 'text-red-400 bg-red-500/10 border-red-500/20'
+        }`}>
+          Test: {testResult.status}
+          {testResult.errorMessage && <div className="mt-1 text-slate-400">{testResult.errorMessage}</div>}
+        </div>
+      )}
+
+      {showConfig && isConnected && listenConfig && info.capabilities?.some(c => c.startsWith('listen')) && (
+        <div className="mt-4 pt-4 border-t border-slate-600/50 space-y-4">
+          <h4 className="text-xs font-semibold text-slate-300">Listening Configuration</h4>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={listenConfig.enableDMs}
+                onChange={(e) => handleUpdateListenConfig({ enableDMs: e.target.checked })}
+                className="rounded border-slate-600 bg-slate-700 text-blue-600"
+              />
+              Direct Messages
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={listenConfig.enableMentions}
+                onChange={(e) => handleUpdateListenConfig({ enableMentions: e.target.checked })}
+                className="rounded border-slate-600 bg-slate-700 text-blue-600"
+              />
+              Mentions
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={listenConfig.enableKeywords}
+                onChange={(e) => handleUpdateListenConfig({ enableKeywords: e.target.checked })}
+                className="rounded border-slate-600 bg-slate-700 text-blue-600"
+              />
+              Keywords
+            </label>
+          </div>
+          {platform === 'reddit' && (
+            <div>
+              <label className="block text-xs text-slate-300 mb-1">Subreddits (comma-separated)</label>
+              <input
+                type="text"
+                value={listenConfig.subreddits.join(', ')}
+                onChange={(e) => handleUpdateListenConfig({ subreddits: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+                className="w-full text-xs px-2 py-1.5 rounded border border-slate-600 bg-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                placeholder="technology,programming"
+              />
+            </div>
+          )}
+          <div>
+            <label className="block text-xs text-slate-300 mb-1">Keywords (comma-separated)</label>
+            <input
+              type="text"
+              value={listenConfig.keywords.join(', ')}
+              onChange={(e) => handleUpdateListenConfig({ keywords: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+              className="w-full text-xs px-2 py-1.5 rounded border border-slate-600 bg-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              placeholder="AI,automation"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-slate-300 mb-1">Poll Interval (ms)</label>
+            <input
+              type="number"
+              value={listenConfig.pollIntervalMs}
+              onChange={(e) => handleUpdateListenConfig({ pollIntervalMs: Number(e.target.value) })}
+              className="w-full text-xs px-2 py-1.5 rounded border border-slate-600 bg-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              min={5000}
+              step={5000}
+            />
+          </div>
+        </div>
+      )}
+
+      {showConfig && !isConnected && platform === 'google-sheets' && (
+        <div className="mt-4 pt-4 border-t border-slate-600/50 space-y-3">
+          <h4 className="text-xs font-semibold text-slate-300">Google Sheets Service Account</h4>
+          <div>
+            <label className="block text-xs text-slate-300 mb-1">Service Account JSON</label>
+            <textarea
+              value={serviceAccountJson}
+              onChange={(e) => setServiceAccountJson(e.target.value)}
+              className="w-full text-xs px-2 py-1.5 rounded border border-slate-600 bg-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
+              rows={4}
+              placeholder='{"type":"service_account",...}'
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-slate-300 mb-1">Spreadsheet URL</label>
+            <input
+              type="text"
+              value={spreadsheetUrl}
+              onChange={(e) => setSpreadsheetUrl(e.target.value)}
+              className="w-full text-xs px-2 py-1.5 rounded border border-slate-600 bg-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              placeholder="https://docs.google.com/spreadsheets/d/..."
+            />
+          </div>
+          <button
+            onClick={handleConnectServiceAccount}
+            disabled={isConnecting || !serviceAccountJson || !spreadsheetUrl}
+            className="text-xs px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white transition-colors"
+          >
+            {isConnecting ? 'Connecting...' : 'Connect'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

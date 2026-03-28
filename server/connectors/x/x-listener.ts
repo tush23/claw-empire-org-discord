@@ -111,7 +111,9 @@ export class XListener {
 
   private async pollDMs(): Promise<void> {
     const sinceId = this.getLastSeenId('dm')
-    const url = new URL(`${X_API_BASE}/dm_conversations`)
+    const url = new URL(`${X_API_BASE}/dm_events`)
+    url.searchParams.set('event_types', 'MessageCreate')
+    url.searchParams.set('expansions', 'sender_id')
     url.searchParams.set('dm_event.fields', 'id,text,sender_id,created_at,dm_conversation_id')
     if (sinceId) url.searchParams.set('since_id', sinceId)
 

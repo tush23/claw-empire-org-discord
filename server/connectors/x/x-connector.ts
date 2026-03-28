@@ -18,12 +18,14 @@ export class XConnector implements IConnector {
   private db: DatabaseSync | null = null
   private connected = false
   private accountHandle = ''
+  private credentials: ConnectorCredentials | null = null
 
   constructor(opts?: { db?: DatabaseSync }) {
     this.db = opts?.db ?? null
   }
 
   async connect(credentials: ConnectorCredentials): Promise<void> {
+    this.credentials = credentials
     this.accountHandle = credentials.accountHandle
 
     // Check token expiry (within 5 min = needs refresh)
@@ -48,13 +50,23 @@ export class XConnector implements IConnector {
     this.publisher = null
     this.listener = null
     this.connected = false
+    this.credentials = null
   }
 
   async healthCheck(): Promise<ConnectorHealth> {
-    if (!this.connected) {
+    if (!this.connected || !this.credentials) {
       return { status: 'error', errorMessage: 'not connected', lastCheckedAt: new Date() }
     }
-    return { status: 'healthy', accountHandle: this.accountHandle, lastCheckedAt: new Date() }
+    try {
+      const res = await fetch('https://api.twitter.com/2/users/me', {
+        headers: { Authorization: `Bearer ${this.credentials.accessToken}` },
+      })
+      if (res.status === 401) return { status: 'auth_expired', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
+      if (!res.ok) return { status: 'error', lastCheckedAt: new Date() }
+      return { status: 'healthy', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
+    } catch {
+      return { status: 'error', lastCheckedAt: new Date() }
+    }
   }
 
   async publish(draft: ContentDraft): Promise<PublishResult> {
