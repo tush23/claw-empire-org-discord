@@ -1,6 +1,7 @@
 // server/modules/routes/org.ts
 import type { RuntimeContext } from '../../types/runtime-context.ts'
 import { connectorRegistry } from '../../connectors/registry.js'
+import { generateOrgDocs } from '../org-docs.js'
 
 export function registerOrgRoutes(ctx: RuntimeContext): void {
   const { app, db } = ctx
@@ -85,5 +86,15 @@ export function registerOrgRoutes(ctx: RuntimeContext): void {
       "SELECT * FROM org_action_log ORDER BY created_at DESC LIMIT ?"
     ).all(limit)
     res.json({ actions: rows, total: (db.prepare("SELECT COUNT(*) as cnt FROM org_action_log").get() as any).cnt })
+  })
+
+  // GET /api/org/docs — generated org documentation
+  app.get('/api/org/docs', (_req, res) => {
+    try {
+      const markdown = generateOrgDocs(db)
+      res.json({ markdown, generatedAt: new Date().toISOString() })
+    } catch (err) {
+      res.status(500).json({ error: String(err) })
+    }
   })
 }
