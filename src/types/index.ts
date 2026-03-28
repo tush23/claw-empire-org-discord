@@ -324,6 +324,7 @@ export type WSEventType =
   | "draft_published"
   | "draft_rejected"
   | "draft_failed"
+  | "org_action"
   | "calendar_task_created";
 
 export interface WSEvent {

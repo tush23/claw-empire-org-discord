@@ -77,4 +77,13 @@ export function registerOrgRoutes(ctx: RuntimeContext): void {
       },
     })
   })
+
+  // GET /api/org/actions — recent org-wide action log
+  app.get('/api/org/actions', (req, res) => {
+    const limit = Math.min(Number((req as any).query.limit ?? 50), 200)
+    const rows = db.prepare(
+      "SELECT * FROM org_action_log ORDER BY created_at DESC LIMIT ?"
+    ).all(limit)
+    res.json({ actions: rows, total: (db.prepare("SELECT COUNT(*) as cnt FROM org_action_log").get() as any).cnt })
+  })
 }
