@@ -77,6 +77,10 @@ export async function createConnector(platform: ConnectorPlatform): Promise<ICon
   switch (platform) {
     case 'google-sheets':
       return new SheetsConnector()
+    case 'github': {
+      const { GitHubConnector } = await import('./github/github-connector.js')
+      return new GitHubConnector()
+    }
     case 'x': {
       const { XConnector } = await import('./x/x-connector.js')
       return new XConnector()

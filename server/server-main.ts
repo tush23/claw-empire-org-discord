@@ -47,6 +47,7 @@ import { applyBaseSchema } from "./modules/bootstrap/schema/base-schema.ts";
 import { initializeOAuthRuntime } from "./modules/bootstrap/schema/oauth-runtime.ts";
 import { applyTaskSchemaMigrations } from "./modules/bootstrap/schema/task-schema-migrations.ts";
 import { applyOrgAuditSchema } from "./modules/bootstrap/schema/org-audit-schema.ts";
+import { applyDeptToolsSchema } from "./modules/bootstrap/schema/dept-tools-schema.ts";
 import { applyDefaultSeeds } from "./modules/bootstrap/schema/seeds.ts";
 import { createPersistenceService } from "./modules/services/persistence.ts";
 
@@ -94,6 +95,7 @@ applyBaseSchema(db);
 const oauthRuntime = initializeOAuthRuntime({ db, nowMs, runInTransaction });
 applyTaskSchemaMigrations(db);
 applyOrgAuditSchema(db);
+applyDeptToolsSchema(db);
 applyDefaultSeeds(db);
 
 const messageIdempotency = createMessageIdempotencyTools({
