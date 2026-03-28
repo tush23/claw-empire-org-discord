@@ -82,6 +82,24 @@ export default function TaskCard({
   const department = departments.find((d) => d.id === task.department_id);
   const typeBadge = getTaskTypeBadge(task.task_type, t);
 
+  const isMarketingTask = useMemo(() => {
+    const title = (task.title || "").toLowerCase();
+    const desc = (task.description || "").toLowerCase();
+    const dept = (department?.name || "").toLowerCase();
+    return title.includes("marketing") || title.includes("calendar") || title.includes("social") || 
+           desc.includes("marketing") || desc.includes("calendar") || 
+           dept.includes("growth") || dept.includes("marketing");
+  }, [task.title, task.description, department]);
+
+  const cleanDescription = useMemo(() => {
+    if (!task.description) return "";
+    return task.description
+      .replace(/\[CEO DIRECT\]/g, "🟢 [DIRECT]")
+      .replace(/<@&?\d+>/g, "")
+      .replace(/\[\[@.*?\]\]/g, "")
+      .trim();
+  }, [task.description]);
+
   const labels = useMemo(() => {
     if (!task.labels) return [];
     try {
@@ -103,14 +121,17 @@ export default function TaskCard({
     <div
       className={`group rounded-xl border p-3.5 shadow-sm transition hover:shadow-md ${isHiddenTask
         ? "border-cyan-700/80 bg-slate-800/80 hover:border-cyan-600"
-        : "border-slate-700 bg-slate-800 hover:border-slate-600"
+        : isMarketingTask 
+          ? "border-indigo-500/40 bg-slate-800/90 hover:border-indigo-400 shadow-indigo-900/10" 
+          : "border-slate-700 bg-slate-800 hover:border-slate-600"
         }`}
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         <button
           onClick={() => onOpenDetail ? onOpenDetail(task.id) : setExpanded((v) => !v)}
-          className="flex-1 text-left text-sm font-semibold leading-snug text-white hover:underline decoration-emerald-500 underline-offset-4"
+          className="flex-1 text-left text-sm font-bold leading-tight text-white hover:text-blue-400 transition-colors"
         >
+          {isMarketingTask && <span className="mr-1.5 text-indigo-400">🚀</span>}
           {task.title}
         </button>
         <span
@@ -121,21 +142,23 @@ export default function TaskCard({
         </span>
       </div>
 
-      {task.description && (
-        <p className={`mb-2 text-xs leading-relaxed text-slate-400 ${expanded ? "" : "line-clamp-2"}`}>
-          {task.description}
+      {cleanDescription && (
+        <p className={`mb-3 text-[11px] leading-relaxed text-slate-400 ${expanded ? "" : "line-clamp-2"}`}>
+          {cleanDescription}
         </p>
       )}
 
       <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${typeBadge.color}`}>{typeBadge.label}</span>
+        <span className={`rounded-lg border border-white/5 px-2 py-0.5 text-[10px] font-bold tracking-tight ${typeBadge.color}`}>{typeBadge.label}</span>
         {isHiddenTask && (
-          <span className="rounded-full bg-cyan-900/60 px-2 py-0.5 text-xs text-cyan-200">
+          <span className="rounded-lg bg-cyan-900/60 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
             🙈 {t({ ko: "숨김", en: "Hidden", ja: "非表示", zh: "隐藏" })}
           </span>
         )}
         {department && (
-          <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">
+          <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold border ${
+            isMarketingTask ? "bg-indigo-900/30 text-indigo-300 border-indigo-700/50" : "bg-slate-700 text-slate-300 border-slate-600"
+          }`}>
             {department.icon} {locale === "ko" ? department.name_ko : department.name}
           </span>
         )}

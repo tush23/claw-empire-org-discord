@@ -94,6 +94,14 @@ export function createTaskDelegationHandler(deps: TaskDelegationDeps) {
     return isWorkflowPackKey(candidate) ? candidate : null;
   }
 
+  function stripMentions(text: string): string {
+    return text
+      .replace(/<@&?\d+>/g, "") // Remove raw Discord mentions <@123> or <@&123>
+      .replace(/\[\[@.*?\]\]/g, "") // Remove processed mentions [[@name]]
+      .replace(/^\$/, "") // Remove directive prefix
+      .trim();
+  }
+
   const {
     db,
     nowMs,
@@ -155,7 +163,8 @@ export function createTaskDelegationHandler(deps: TaskDelegationDeps) {
 
       const taskId = randomUUID();
       const t = nowMs();
-      const taskTitle = ceoMessage.length > 60 ? ceoMessage.slice(0, 57) + "..." : ceoMessage;
+      const cleanMessage = stripMentions(ceoMessage);
+      const taskTitle = cleanMessage.length > 60 ? cleanMessage.slice(0, 57) + "..." : cleanMessage;
       const projectContextHint = normalizeTextField(options.projectContext) || selectedProject.coreGoal;
       const roundGoal = buildRoundGoal(selectedProject.coreGoal, ceoMessage);
       const { projectPath: detectedPathRaw, source: projectPathSource } = resolveDirectiveProjectPath(ceoMessage, {

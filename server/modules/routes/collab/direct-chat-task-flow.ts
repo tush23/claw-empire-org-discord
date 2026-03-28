@@ -50,11 +50,20 @@ export function createDirectTaskFlow(deps: TaskFlowDeps) {
     return isWorkflowPackKey(candidate) ? candidate : null;
   }
 
+  function stripMentions(text: string): string {
+    return text
+      .replace(/<@&?\d+>/g, "") // Remove raw Discord mentions <@123> or <@&123>
+      .replace(/\[\[@.*?\]\]/g, "") // Remove processed mentions [[@name]]
+      .replace(/^\$/, "") // Remove directive prefix
+      .trim();
+  }
+
   function createDirectAgentTaskAndRun(agent: AgentRow, ceoMessage: string, options: DelegationOptions = {}): void {
     const lang = deps.resolveLang(ceoMessage);
     const taskId = randomUUID();
     const t = deps.nowMs();
-    const taskTitle = ceoMessage.length > 60 ? `${ceoMessage.slice(0, 57)}...` : ceoMessage;
+    const cleanMessage = stripMentions(ceoMessage);
+    const taskTitle = cleanMessage.length > 60 ? `${cleanMessage.slice(0, 57)}...` : cleanMessage;
     const selectedProject = deps.resolveProjectFromOptions(options);
     const explicitPackKey = inferPackKeyFromAgentId(agent.id);
     const workflowPackKey = resolveWorkflowPackKeyForTask({
