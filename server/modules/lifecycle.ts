@@ -9,6 +9,7 @@ import { startDiscordReceiver } from "../messenger/discord-receiver.ts";
 import { startTelegramReceiver } from "../messenger/telegram-receiver.ts";
 import { registerGracefulShutdownHandlers } from "./lifecycle/register-graceful-shutdown.ts";
 import { startLensCron } from "../connectors/lens-cron.js";
+import { startCalendarCron } from "../connectors/google-sheets/calendar-cron.js";
 import { createApprovalFlow } from "../connectors/approval-flow.js";
 import { connectorRegistry, createConnector } from "../connectors/registry.js";
 import { createCredentialStore } from "../connectors/credential-store.js";
@@ -437,6 +438,16 @@ export function startLifecycle(ctx: RuntimeContext): void {
       getLensAgentId: () => lensAgent?.id ?? null,
     });
   }, 10_000);
+
+  // Content Calendar cron: create tasks from pending Google Sheets calendar rows
+  setTimeout(() => {
+    startCalendarCron({
+      db,
+      broadcast: (type: string, payload: any) => broadcast(type, payload),
+      getMarketingDeptId: () => mktDept?.id ?? null,
+      getBuzzAgentId: () => buzzAgent?.id ?? null,
+    })
+  }, 10_000)
 
   // Approval Flow & Publish Queue
   const approvalFlow = createApprovalFlow({
