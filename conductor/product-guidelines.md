@@ -1,7 +1,7 @@
 # Product Guidelines: AION
 
 ## Prose Style
-- **Professional:** The application uses a professional, direct, and efficient communication style, fitting for a CEO interacting with their top-tier AI agent team.
+- **Professional:** The application uses a professional, direct, and efficient communication style, fitting for a Director interacting with their top-tier AI agent team.
 
 ## Branding
 - **Pixel-Art Aesthetic:** A central theme of AION is its charming pixel-art visual identity, which makes AI orchestration engaging and fun.

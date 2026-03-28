@@ -1,134 +1,105 @@
 # AION UI/UX Design Guide
 
-> **Theme:** "Cute but Efficient Empire"
-> **Goal:** Manage a chaotic AI empire with a smile.
+> **Theme:** "Emerald-SaaS"
+> **Goal:** High-performance AI Organizational Management.
 
 ---
 
 ## 1. Design Philosophy
 
-AION combines the **seriousness of a CLI dashboard** with the **charm of a pixel-art simulation**.
-The interface should feel like a powerful command center ("The CEO's Desk") but populated by lively, autonomous agents.
+AION is built on the **Emerald-SaaS** aesthetic, combining the power of a modern Command Center with the clarity of professional enterprise software. The system prioritizes data density, visual hierarchy, and structural symmetry.
 
--   **Dark & Glassy:** Deep slate backgrounds (`slate-950`) with translucent glass panels (`backdrop-blur`).
--   **Pixel Perfect:** Agents are rendered with `image-rendering: pixelated` to maintain their retro charm.
--   **Alive:** The UI breathes with subtle animations (`agent-bounce`, `pulse-ring`) to show the system is active.
+-   **High Contrast & Precision:** Clean white or deep charcoal backgrounds with emerald accents to highlight critical actions and data points.
+-   **Atomic Structure:** Every UI element is built from standardized primitives (Shadcn/UI), ensuring a predictable and symmetrical user experience.
+-   **Responsive Command Shell:** A persistent, collapsible sidebar and dynamic header with breadcrumb navigation provide constant organizational context.
 
 ---
 
-## 2. Color System
+## 2. Color System (HSL Tokens)
 
-We use Tailwind v4 with a custom `empire` palette.
+AION utilizes a semantic HSL token system, enabling perfect Light and Dark mode synchronization.
 
-### Primary Interface
-| Color Name | Hex | Usage |
+### Core Surface Tokens
+| Token | Role | Visual Meaning |
 | :--- | :--- | :--- |
-| `empire-900` | `#0f172a` | Main Background (Deep Space) |
-| `empire-800` | `#1e293b` | Card Backgrounds |
-| `empire-700` | `#334155` | Borders, Separators |
-| `empire-500` | `#64748b` | Secondary Text |
-| `empire-300` | `#cbd5e1` | Primary Text |
+| `--background` | Main Surface | The foundation of the current view. |
+| `--card` | Container | Elevated surfaces for grouping information. |
+| `--muted` | Secondary | Neutral backgrounds for less critical elements. |
+| `--sidebar` | Navigation | Dedicated surface for the primary sidebar. |
 
-### Task Status (Semantic)
-| Status | Color | Visual Meaning |
+### Brand & Status Tokens
+| Token | Color | Usage |
 | :--- | :--- | :--- |
-| **Inbox** | `Slate` | Unsorted, raw input. |
-| **Planned** | `Blue` | Scheduled, ready to start. |
-| **In Progress** | `Amber` | Active work, high energy. |
-| **Review** | `Purple` | Needs wisdom/checking. |
-| **Done** | `Green` | Success, profit. |
-| **Pending** | `Orange` | Blocked, waiting. |
-| **Cancelled** | `Red` | Dead end. |
-
-### Department Coding
-Departments are color-coded to allow quick scanning of the board.
--   **Development**: Cyan/Blue
--   **Design**: Pink
--   **Analysis**: Indigo
--   **Presentation**: Orange
--   **Documentation**: Teal
+| `--primary` | Emerald | Primary actions, success states, and brand marks. |
+| `--accent` | Varied | Contextual highlights (e.g., Amber for pending tasks). |
+| `--destructive` | Red | Critical errors, process termination, and destructive actions. |
+| `--border` | Gray | Symmetrical separators and container outlines. |
 
 ---
 
-## 3. Components
+## 3. UI Architecture (Atomic Primitives)
 
-### Glass Panels (`.game-panel`)
-Used for the main game view and high-level dashboards.
--   **Background**: `rgba(255, 255, 255, 0.03)`
--   **Border**: `1px solid rgba(255, 255, 255, 0.06)`
--   **Effect**: `backdrop-filter: blur(12px)`
--   **Shadow**: Deep drop shadow for depth.
+AION UI is composed of small, reusable atoms located in `src/components/ui/`.
 
-### Task Cards (`.dash-card` variant)
-The core unit of work.
--   **Layout**: Header (Title + Priority), Badges, Status, Footer (Agent + Time).
--   **Interactivity**: Hover effects (`border-slate-600`), expand for details.
--   **Progress**: Subtask bars use a **Green-to-Emerald gradient**.
+### Button System
+-   **Primary:** High-impact brand color (`--primary`). Used for main CTA (e.g., "Create Task").
+-   **Outline/Ghost:** Subtle interactions that maintain the grid without adding visual weight.
+-   **Destructive:** High-visibility red for stopping processes or deleting data.
 
-### Agent Avatars
--   **Source**: `/public/sprites/{id}-D-1.png`
--   **Rendering**: Always `pixelated` to prevent blur.
--   **Animation**: Agents in the office view must `bounce` when walking or working.
--   **Fallback**: Robot Emoji 🤖 if sprite missing.
+### Card Architecture
+Cards are the primary container for all AION data.
+-   **Symmetry:** Standardized 1rem padding and 0.75rem (12px) border radius.
+-   **Structure:** Header (Title + Icons), Content, and Footer (Actions).
+
+### Status Badges
+-   **Semantic Variants:** Primary (Working), Secondary (Idle), Amber (Pending), Destructive (Failed).
+-   **Typography:** Bold, uppercase, tracked text for rapid scanning.
 
 ---
 
-## 4. Typography
+## 4. Typography & Grid
 
-We use a system font stack for maximum legibility and "native" feel.
-```css
-font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-```
--   **Headings**: Bold, often uppercase or tracked (letter-spacing) for "Dashboard" feel.
--   **Code/Logs**: Monospace (for Terminal panels).
+-   **Scale:** 8px grid alignment throughout the system.
+-   **Body:** `Inter` or system-sans for maximum legibility.
+-   **Monospace:** `JetBrains Mono` for terminal logs and raw system data.
+-   **Headings:** Bold tracking with tight letter-spacing for an enterprise feel.
 
 ---
 
-## 5. Animation & Motion
+## 5. Animation & Feedback
 
-Animations are critical for the "Alive" feel.
+Animations are used functionally to indicate system state rather than for decoration.
 
-| Animation | Usage | Description |
+| Animation | Usage | Intent |
 | :--- | :--- | :--- |
-| `agent-bounce` | Agents | Gentle up/down float. |
-| `kpi-pop` | Metrics | Scale up/down when numbers change. |
-| `sparkle-spin` | Awards/Shiny | Rotating sparkle effect. |
-| `shimmer` | Loading | Skeleton loading state. |
-| `xp-shine` | Progress | Shiny sweep across XP bars. |
+| `pulse` | Status Dots | Indicates an active background process or connection. |
+| `shimmer` | Loading | Provides perceived performance during data fetching. |
+| `scale-active` | Buttons | Immediate tactile feedback on user click. |
+| `drift-slow` | Background | Subtle depth in the Command Center dashboard. |
 
 ---
 
-## 6. Icons & Assets
+## 6. Layout Shell
 
--   **Icons**: [Lucide React](https://lucide.dev/) (v0.469+). Use thin strokes (1.5px or 2px) to match the UI.
--   **Sprites**: 12 unique agent sprites, 3 directions (Down, Left, Right).
--   **CEO**: `ceo-lobster.png` (The Boss).
+The **AION Shell** provides the structural framework for the application.
+
+### Sidebar (Collapsible)
+-   **Width:** 224px (Expanded) / 64px (Collapsed).
+-   **Logic:** Stores `collapsed` state in LocalStorage for persistence.
+-   **Contents:** Brand Logo, Navigation Items, Node Status, and Connection Sync.
+
+### Header (Contextual)
+-   **Breadcrumbs:** Shows the path `AION / {View}`.
+-   **Global Actions:** Persistent access to the Decision Inbox and Task Creation.
+-   **Theme Engine:** Seamlessly toggles the `.dark` class on the root element.
 
 ---
 
-## 7. Tone of Voice
+## 7. Tone & Nomenclature
 
--   **System Messages**: "Command accepted", "Deployment ready."
--   **Agent Dialogue**: Cute, slightly subservient but independent. "On it, Boss!", "Taking a coffee break."
--   **Error Messages**: Helpful but distinct. "Mission Failed" rather than "Error 500".
+AION communicates with the user as a **Professional AI Infrastructure**.
 
----
-
-## 8. Layout Structure
-
-The application uses a **Shell Layout** with a persistent sidebar and dynamic content area.
-
-### Sidebar (`Sidebar.tsx`)
--   **Fixed Left**: Navigation and status summary.
--   **Theme**: Darker contrast (`slate-950` or `slate-900`).
--   **Function**: Context switching (Office -> Dashboard -> Tasks).
-
-### Header (`App.tsx`)
--   **Sticky Top**: Always visible context.
--   **Style**: Glassmorphism (`bg-slate-900/80 backdrop-blur-sm`) to let content scroll "underneath".
--   **Elements**: Page Title, Global Actions (Announcements), Connectivity Status.
-
-### Panels & Modals
--   **ChatPanel**: Slide-in from right. Dedicated communication channel.
--   **TerminalPanel**: Slide-in overlay for technical logs and output.
--   **AgentDetail**: Center modal for focused information.
+-   **User Role:** Director / System Lead.
+-   **Environment:** Organization / Network.
+-   **AI Units:** Network Nodes / Autonomous Agents.
+-   **Directives:** Efficient, command-driven communication.
