@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import type { Agent, CompanyStats, Task } from "../types";
 import { localeName, useI18n } from "../i18n";
 import {
@@ -10,6 +10,11 @@ import {
 } from "./dashboard/HeroSections";
 import { DashboardDeptAndSquad, DashboardMissionLog, type DepartmentPerformance } from "./dashboard/OpsSections";
 import { DEPT_COLORS, useNow } from "./dashboard/model";
+import { OrgHealthScore } from "./dashboard/OrgHealthScore";
+import { VelocityChart } from "./dashboard/VelocityChart";
+import { BottleneckRadar } from "./dashboard/BottleneckRadar";
+import { ConnectorStatusBar } from "./dashboard/ConnectorStatusBar";
+import { getVelocity, getBottlenecks } from "../api";
 
 interface DashboardProps {
   stats: CompanyStats | null;
@@ -24,6 +29,18 @@ export default function Dashboard({ stats, agents, tasks, companyName, onPrimary
   const { date, time, briefing } = useNow(localeTag, t);
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents]);
   const numberFormatter = useMemo(() => new Intl.NumberFormat(localeTag), [localeTag]);
+
+  const [velocityDays, setVelocityDays] = useState<any[]>([]);
+  const [bottlenecks, setBottlenecks] = useState<any[]>([]);
+
+  useEffect(() => {
+    getVelocity()
+      .then((d) => setVelocityDays(d.days))
+      .catch(() => {});
+    getBottlenecks(4)
+      .then((d) => setBottlenecks(d.bottlenecks))
+      .catch(() => {});
+  }, []);
 
   const totalTasks = stats?.tasks?.total ?? tasks.length;
   const completedTasks = stats?.tasks?.done ?? tasks.filter((task) => task.status === "done").length;
@@ -190,6 +207,21 @@ export default function Dashboard({ stats, agents, tasks, companyName, onPrimary
       />
 
       <DashboardHudStats hudStats={hudStats} numberFormatter={numberFormatter} />
+
+      {/* Org Command Center Row */}
+      <div className="flex flex-wrap gap-3 mb-4">
+        <OrgHealthScore
+          completionRate={completionRate}
+          agentUtilization={activeRate}
+          pendingBottlenecks={bottlenecks.length}
+          pendingDrafts={stats?.connectors?.pending_drafts ?? 0}
+        />
+        <VelocityChart days={velocityDays} />
+        <BottleneckRadar bottlenecks={bottlenecks} />
+      </div>
+      <div className="mb-4">
+        <ConnectorStatusBar />
+      </div>
 
       <DashboardRankingBoard
         topAgents={topAgents}
