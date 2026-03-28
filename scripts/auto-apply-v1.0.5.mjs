@@ -177,10 +177,10 @@ function maybeAutoPatchEnv() {
 }
 
 function resolveWorkspaceDir() {
-  const aion-coreJson = path.join(os.homedir(), ".aion-core", "aion-core.json");
-  if (fs.existsSync(aion-coreJson)) {
+  const aionCoreJson = path.join(os.homedir(), ".aion-core", "aion-core.json");
+  if (fs.existsSync(aionCoreJson)) {
     try {
-      const cfg = JSON.parse(fs.readFileSync(aion-coreJson, "utf8"));
+      const cfg = JSON.parse(fs.readFileSync(aionCoreJson, "utf8"));
       const workspace = cfg?.agents?.defaults?.workspace?.trim();
       if (workspace) {
         const resolved = workspace.replace(/^~/, os.homedir());
