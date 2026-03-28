@@ -13,7 +13,7 @@ import type {
   MeetingPresence,
   SubAgent,
   CrossDeptDelivery,
-  CeoOfficeCall,
+  CommandCenterCall,
   OfficePackProfile,
   RoomTheme,
   WorkflowPackKey,
@@ -77,7 +77,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [unreadAgentIds, setUnreadAgentIds] = useState<Set<string>>(new Set());
   const [crossDeptDeliveries, setCrossDeptDeliveries] = useState<CrossDeptDelivery[]>([]);
-  const [ceoOfficeCalls, setCeoOfficeCalls] = useState<CeoOfficeCall[]>([]);
+  const [commandCenterCalls, setCommandCenterCalls] = useState<CommandCenterCall[]>([]);
   const [meetingPresence, setMeetingPresence] = useState<MeetingPresence[]>([]);
   const [oauthResult, setOauthResult] = useState<OAuthCallbackResult | null>(null);
   const [taskReport, setTaskReport] = useState<TaskReportDetail | null>(null);
@@ -321,7 +321,7 @@ export default function App() {
     setUnreadAgentIds,
     setTaskReport,
     setCrossDeptDeliveries,
-    setCeoOfficeCalls,
+    setCommandCenterCalls,
     setMeetingPresence,
     setSubtasks,
     setSubAgents,
@@ -417,11 +417,11 @@ export default function App() {
       activeMeetingTaskId={activeMeetingTaskId}
       unreadAgentIds={unreadAgentIds}
       crossDeptDeliveries={crossDeptDeliveries}
-      ceoOfficeCalls={ceoOfficeCalls}
+      commandCenterCalls={commandCenterCalls}
       customRoomThemes={customRoomThemes}
       activeRoomThemeTargetId={activeRoomThemeTargetId}
       onCrossDeptDeliveryProcessed={(id) => setCrossDeptDeliveries((prev) => prev.filter((d) => d.id !== id))}
-      onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
+      onCommandCenterCallProcessed={(id) => setCommandCenterCalls((prev) => prev.filter((d) => d.id !== id))}
       onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
       onSelectAgent={setSelectedAgent}
       onSelectDepartment={(department) => {

@@ -25,13 +25,17 @@ interface DashboardHeroHeaderProps {
   date: string;
   briefing: string;
   reviewQueue: number;
-  numberFormatter: Intl.NumberFormat;
+  numberFormatter: IntlFormat;
   primaryCtaEyebrow: string;
   primaryCtaDescription: string;
   primaryCtaLabel: string;
   onPrimaryCtaClick: () => void;
   t: TFunction;
 }
+
+type IntlFormat = {
+  format: (value: number) => string;
+};
 
 export function DashboardHeroHeader({
   companyName,
@@ -47,19 +51,19 @@ export function DashboardHeroHeader({
   t,
 }: DashboardHeroHeaderProps) {
   return (
-    <div className="game-panel relative overflow-hidden p-5">
-      <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.03)_2px,rgba(0,0,0,0.03)_4px)]" />
+    <div className="relative overflow-hidden rounded-2xl bg-card p-6 border border-border/50 shadow-sm">
+      <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,hsl(var(--foreground)/0.02)_2px,hsl(var(--foreground)/0.02)_4px)]" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-3">
-            <h1 className="dashboard-title-gradient text-2xl font-black tracking-tight sm:text-3xl">{companyName}</h1>
-            <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            <h1 className="text-2xl font-black tracking-tight sm:text-3xl text-foreground">{companyName}</h1>
+            <span className="flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               {t({ ko: "실시간", en: "LIVE", ja: "ライブ", zh: "实时" })}
             </span>
           </div>
-          <p className="text-xs" style={{ color: "var(--th-text-muted)" }}>
+          <p className="text-xs text-muted-foreground">
             {t({
               ko: "에이전트들이 실시간으로 미션을 수행 중입니다",
               en: "Agents are executing missions in real time",
@@ -70,20 +74,20 @@ export function DashboardHeroHeader({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.06] px-4 py-2">
-            <span className="text-xs text-cyan-400/60">⏰</span>
-            <span className="dashboard-time-display font-mono text-xl font-bold tracking-tight">{time}</span>
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2">
+            <span className="text-xs opacity-60">⏰</span>
+            <span className="font-mono text-xl font-bold tracking-tight text-foreground">{time}</span>
           </div>
           <div className="hidden flex-col gap-1 sm:flex">
-            <span className="rounded-md border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 text-[10px] text-slate-400">
+            <span className="rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground">
               {date}
             </span>
-            <span className="rounded-md border border-cyan-400/20 bg-cyan-500/[0.06] px-2 py-0.5 text-[10px] text-cyan-300">
+            <span className="rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[10px] text-primary">
               {briefing}
             </span>
           </div>
           {reviewQueue > 0 && (
-            <span className="flex items-center gap-1.5 rounded-lg border border-orange-400/30 bg-orange-500/15 px-3 py-1.5 text-xs font-bold text-orange-300 animate-neon-pulse-orange">
+            <span className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-500 animate-pulse">
               🔔 {t({ ko: "대기", en: "Queued", ja: "待機", zh: "待处理" })} {numberFormatter.format(reviewQueue)}
               {t({ ko: "건", en: "", ja: "件", zh: "项" })}
             </span>
@@ -91,23 +95,23 @@ export function DashboardHeroHeader({
         </div>
       </div>
 
-      <div className="relative mt-4 rounded-xl border border-cyan-400/40 bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-emerald-500/20 p-4 shadow-[0_0_20px_rgba(34,211,238,0.12)]">
+      <div className="relative mt-6 rounded-xl border border-primary/20 bg-primary/5 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200/85">{primaryCtaEyebrow}</p>
-            <p className="mt-1 text-xs sm:text-sm" style={{ color: "var(--th-text-primary)" }}>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary/80">{primaryCtaEyebrow}</p>
+            <p className="mt-1 text-xs sm:text-sm text-foreground/90">
               {primaryCtaDescription}
             </p>
           </div>
           <button
             type="button"
             onClick={onPrimaryCtaClick}
-            className="animate-cta-glow group inline-flex w-full items-center justify-center gap-2 rounded-xl border-0 bg-gradient-to-r from-cyan-500 to-blue-500 px-6 py-3 text-sm font-black tracking-tight text-white shadow-[0_4px_20px_rgba(34,211,238,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:from-cyan-400 hover:to-blue-400 hover:shadow-[0_8px_30px_rgba(34,211,238,0.5)] active:translate-y-0 sm:w-auto sm:min-w-[200px]"
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold tracking-tight text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-primary/30 active:translate-y-0 sm:w-auto sm:min-w-[200px]"
           >
-            <span aria-hidden="true">🚀</span>
+            <span>🚀</span>
             <span>{primaryCtaLabel}</span>
             <span
-              className="text-xs text-white/80 transition-transform duration-200 group-hover:translate-x-0.5"
+              className="text-xs opacity-80 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"
             >
               →
@@ -121,7 +125,7 @@ export function DashboardHeroHeader({
 
 interface DashboardHudStatsProps {
   hudStats: HudStat[];
-  numberFormatter: Intl.NumberFormat;
+  numberFormatter: IntlFormat;
 }
 
 export function DashboardHudStats({ hudStats, numberFormatter }: DashboardHudStatsProps) {
@@ -130,8 +134,7 @@ export function DashboardHudStats({ hudStats, numberFormatter }: DashboardHudSta
       {hudStats.map((stat) => (
         <div
           key={stat.id}
-          className="game-panel group relative overflow-hidden p-4 transition-all duration-300 hover:-translate-y-0.5"
-          style={{ borderColor: `${stat.color}25` }}
+          className="relative overflow-hidden rounded-2xl bg-card p-5 border border-border/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5"
         >
           <div
             className="absolute top-0 left-0 right-0 h-[2px] opacity-60"
@@ -139,22 +142,22 @@ export function DashboardHudStats({ hudStats, numberFormatter }: DashboardHudSta
           />
           <div className="relative flex items-center justify-between">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em]" style={{ color: "var(--th-text-muted)" }}>
+              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
                 {stat.label}
               </p>
               <p
                 className="mt-1 text-3xl font-black tracking-tight"
-                style={{ color: stat.color, textShadow: `0 0 20px ${stat.color}40` }}
+                style={{ color: stat.color, textShadow: `0 0 20px ${stat.color}66` }}
               >
                 {typeof stat.value === "number" ? numberFormatter.format(stat.value) : stat.value}
               </p>
-              <p className="mt-0.5 text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">
                 {stat.sub}
               </p>
             </div>
             <span
               className="text-3xl opacity-20 transition-all duration-300 group-hover:opacity-40 group-hover:scale-110"
-              style={{ filter: `drop-shadow(0 0 8px ${stat.color}40)` }}
+              style={{ filter: `drop-shadow(0 0 8px ${stat.color})` }}
             >
               {stat.icon}
             </span>
@@ -171,7 +174,7 @@ interface DashboardRankingBoardProps {
   agentMap: Map<string, Agent>;
   agents: Agent[];
   maxXp: number;
-  numberFormatter: Intl.NumberFormat;
+  numberFormatter: IntlFormat;
   t: TFunction;
 }
 
@@ -185,8 +188,8 @@ export function DashboardRankingBoard({
   t,
 }: DashboardRankingBoardProps) {
   return (
-    <div className="game-panel relative overflow-hidden p-5">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-amber-500/[0.03] via-transparent to-transparent" />
+    <div className="relative overflow-hidden rounded-2xl bg-card p-6 border border-border/50 shadow-sm">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/[0.03] via-transparent to-transparent" />
 
       <div className="relative mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -197,29 +200,26 @@ export function DashboardRankingBoard({
             🏆
           </span>
           <div>
-            <h2 className="dashboard-ranking-gradient text-lg font-black uppercase tracking-wider">
+            <h2 className="text-lg font-black uppercase tracking-wider text-foreground">
               {t({ ko: "랭킹 보드", en: "RANKING BOARD", ja: "ランキングボード", zh: "排行榜" })}
             </h2>
-            <p className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+            <p className="text-[10px] text-muted-foreground">
               {t({
                 ko: "XP 기준 에이전트 순위",
                 en: "Agent ranking by XP",
-                ja: "XP 基準のエージェント順位",
+                ja: "XP基準のエージェント順位",
                 zh: "按 XP 排名",
               })}
             </p>
           </div>
         </div>
-        <span className="rounded-md border border-white/[0.06] bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-slate-400">
+        <span className="rounded-md border border-border bg-muted/30 px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
           TOP {topAgents.length}
         </span>
       </div>
 
       {topAgents.length === 0 ? (
-        <div
-          className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-sm"
-          style={{ color: "var(--th-text-muted)" }}
-        >
+        <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
           <span className="text-4xl opacity-30">⚔️</span>
           <p>
             {t({
@@ -321,14 +321,14 @@ export function DashboardRankingBoard({
           )}
 
           {topAgents.length > 3 && (
-            <div className="space-y-2 border-t border-white/[0.06] pt-4">
+            <div className="space-y-2 border-t border-border/50 pt-4">
               {topAgents.slice(3).map((agent, idx) => {
                 const rank = idx + 4;
                 const tier = getRankTier(agent.xp);
                 return (
                   <div
                     key={agent.id}
-                    className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-all duration-200 hover:bg-white/[0.05] hover:translate-x-1"
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-muted/10 p-3 transition-all duration-200 hover:bg-muted/30 hover:translate-x-1"
                     style={{ borderLeftWidth: "3px", borderLeftColor: `${tier.color}60` }}
                   >
                     <span className="w-8 text-center font-mono text-sm font-black" style={{ color: `${tier.color}80` }}>
@@ -341,10 +341,10 @@ export function DashboardRankingBoard({
                       <AgentAvatar agent={agentMap.get(agent.id)} agents={agents} size={36} rounded="xl" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold" style={{ color: "var(--th-text-primary)" }}>
+                      <p className="truncate text-sm font-bold text-foreground">
                         {agent.name}
                       </p>
-                      <p className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+                      <p className="text-[10px] text-muted-foreground">
                         {agent.department || t({ ko: "미지정", en: "Unassigned", ja: "未指定", zh: "未指定" })}
                       </p>
                     </div>
@@ -369,10 +369,9 @@ export function DashboardRankingBoard({
               const tier = getRankTier(agent.xp);
               return (
                 <div
-                  className="flex items-center gap-4 rounded-xl p-4"
+                  className="flex items-center gap-4 rounded-xl p-4 border border-border/50 bg-muted/10 shadow-sm"
                   style={{
                     background: `linear-gradient(135deg, ${tier.color}15, transparent)`,
-                    border: `1px solid ${tier.color}30`,
                     boxShadow: `0 0 20px ${tier.glow}`,
                   }}
                 >
@@ -389,7 +388,7 @@ export function DashboardRankingBoard({
                     <p className="text-base font-black" style={{ color: tier.color }}>
                       {agent.name}
                     </p>
-                    <p className="text-xs" style={{ color: "var(--th-text-muted)" }}>
+                    <p className="text-xs text-muted-foreground">
                       {agent.department || t({ ko: "미지정", en: "Unassigned", ja: "未指定", zh: "未指定" })}
                     </p>
                   </div>

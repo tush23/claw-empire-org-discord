@@ -37,50 +37,35 @@ export function DashboardDeptAndSquad({
 }: DashboardDeptAndSquadProps) {
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]">
-      <div className="game-panel p-5">
-        <h2
-          className="mb-4 flex items-center gap-2 text-sm font-black uppercase tracking-wider"
-          style={{ color: "var(--th-text-primary)" }}
-        >
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/15 text-sm"
-            style={{ boxShadow: "0 0 8px rgba(59,130,246,0.3)" }}
-          >
+      <div className="bg-card rounded-2xl p-6 border border-border/50 shadow-sm">
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-black uppercase tracking-wider text-foreground">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-sm shadow-[0_0_8px_rgba(var(--primary),0.2)]">
             🏰
           </span>
           {t({ ko: "부서 성과", en: "DEPT. PERFORMANCE", ja: "部署パフォーマンス", zh: "部门绩效" })}
-          <span
-            className="ml-auto text-[9px] font-medium normal-case tracking-normal"
-            style={{ color: "var(--th-text-muted)" }}
-          >
+          <span className="ml-auto text-[9px] font-medium normal-case tracking-normal text-muted-foreground">
             {t({ ko: "부서별 성과", en: "by department", ja: "部署別", zh: "按部门" })}
           </span>
         </h2>
 
         {deptData.length === 0 ? (
-          <div
-            className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-sm"
-            style={{ color: "var(--th-text-muted)" }}
-          >
+          <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
             <span className="text-3xl opacity-30">🏰</span>
-            {t({ ko: "데이터가 없습니다", en: "No data available", ja: "データがありません", zh: "暂无数据" })}
+            {t({ ko: "데이터가 없습니다", en: "No data available", ja: "데이터가 없습니다", zh: "暂无数据" })}
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {deptData.map((dept) => (
               <article
                 key={dept.id}
-                className="group relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-all duration-200 hover:bg-white/[0.04] hover:translate-x-1"
+                className="group relative overflow-hidden rounded-xl border border-border bg-muted/10 p-3 transition-all duration-200 hover:bg-muted/20 hover:translate-x-1"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <span
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-base transition-transform duration-200 group-hover:scale-110"
-                      style={{ background: "var(--th-bg-surface)" }}
-                    >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg text-base bg-background transition-transform duration-200 group-hover:scale-110">
                       {dept.icon}
                     </span>
-                    <span className="text-sm font-bold" style={{ color: "var(--th-text-primary)" }}>
+                    <span className="text-sm font-bold text-foreground">
                       {dept.name}
                     </span>
                   </div>
@@ -89,17 +74,14 @@ export function DashboardDeptAndSquad({
                   </span>
                 </div>
 
-                <div className="mt-2.5 relative h-2 overflow-hidden rounded-full border border-white/[0.06] bg-white/[0.04]">
+                <div className="mt-2.5 relative h-2 overflow-hidden rounded-full border border-border bg-background">
                   <div
-                    className={`xp-bar-fill h-full rounded-full bg-gradient-to-r ${dept.color.bar} transition-all duration-700`}
+                    className={`h-full rounded-full bg-gradient-to-r ${dept.color.bar} transition-all duration-700`}
                     style={{ width: `${dept.ratio}%` }}
                   />
                 </div>
 
-                <div
-                  className="mt-1.5 flex justify-between text-[9px] font-semibold uppercase tracking-wider"
-                  style={{ color: "var(--th-text-muted)" }}
-                >
+                <div className="mt-1.5 flex justify-between text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <span>
                     {t({ ko: "클리어", en: "cleared", ja: "クリア", zh: "完成" })} {numberFormatter.format(dept.done)}
                   </span>
@@ -113,33 +95,20 @@ export function DashboardDeptAndSquad({
         )}
       </div>
 
-      <div className="game-panel p-5">
+      <div className="bg-card rounded-2xl p-6 border border-border/50 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h2
-            className="flex items-center gap-2 text-sm font-black uppercase tracking-wider"
-            style={{ color: "var(--th-text-primary)" }}
-          >
-            <span
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 text-sm"
-              style={{ boxShadow: "0 0 8px rgba(0,240,255,0.2)" }}
-            >
+          <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-foreground">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-sm shadow-[0_0_8px_rgba(var(--primary),0.2)]">
               🤖
             </span>
             {t({ ko: "스쿼드", en: "SQUAD", ja: "スクワッド", zh: "小队" })}
           </h2>
           <div className="flex items-center gap-2 text-[10px]">
-            <span className="flex items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            <span className="flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-bold text-primary">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               {t({ ko: "ON", en: "ON", ja: "ON", zh: "在线" })} {numberFormatter.format(workingAgents.length)}
             </span>
-            <span
-              className="flex items-center gap-1 rounded-md border px-2 py-0.5 font-bold"
-              style={{
-                borderColor: "var(--th-border)",
-                background: "var(--th-bg-surface)",
-                color: "var(--th-text-secondary)",
-              }}
-            >
+            <span className="flex items-center gap-1 rounded-md border border-border bg-muted/30 px-2 py-0.5 font-bold text-muted-foreground">
               {t({ ko: "OFF", en: "OFF", ja: "OFF", zh: "离线" })} {numberFormatter.format(idleAgentsList.length)}
             </span>
           </div>
@@ -166,22 +135,18 @@ export function DashboardDeptAndSquad({
                     className="overflow-hidden rounded-2xl transition-transform duration-200 group-hover:scale-110"
                     style={{
                       boxShadow: isWorking ? `0 0 12px ${tier.glow}` : "none",
-                      border: isWorking ? `2px solid ${tier.color}60` : "1px solid rgba(255,255,255,0.08)",
+                      border: isWorking ? `2px solid ${tier.color}60` : "1px solid hsl(var(--border)/0.3)",
                     }}
                   >
                     <AgentAvatar agent={agent} agents={agents} size={40} rounded="2xl" />
                   </div>
                   <span
-                    className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 ${
-                      isWorking ? "bg-emerald-400 animate-status-glow" : "bg-slate-600"
+                    className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${
+                      isWorking ? "bg-primary animate-status-glow" : "bg-muted-foreground/50"
                     }`}
-                    style={{ borderColor: "var(--th-bg-primary)" }}
                   />
                 </div>
-                <span
-                  className="max-w-[52px] truncate text-center text-[9px] font-bold leading-tight"
-                  style={{ color: isWorking ? "var(--th-text-primary)" : "var(--th-text-muted)" }}
-                >
+                <span className={`max-w-[52px] truncate text-center text-[9px] font-bold leading-tight ${isWorking ? "text-primary" : "text-muted-foreground"}`}>
                   {localeName(language, agent)}
                 </span>
               </div>
@@ -215,44 +180,25 @@ export function DashboardMissionLog({
   t,
 }: DashboardMissionLogProps) {
   return (
-    <div className="game-panel p-5">
+    <div className="bg-card rounded-2xl p-6 border border-border/50 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <h2
-          className="flex items-center gap-2 text-sm font-black uppercase tracking-wider"
-          style={{ color: "var(--th-text-primary)" }}
-        >
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/15 text-sm"
-            style={{ boxShadow: "0 0 8px rgba(139,92,246,0.2)" }}
-          >
+        <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-foreground">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-sm shadow-[0_0_8px_rgba(var(--primary),0.2)]">
             📡
           </span>
           {t({ ko: "미션 로그", en: "MISSION LOG", ja: "ミッションログ", zh: "任务日志" })}
-          <span
-            className="ml-2 text-[9px] font-medium normal-case tracking-normal"
-            style={{ color: "var(--th-text-muted)" }}
-          >
+          <span className="ml-2 text-[9px] font-medium normal-case tracking-normal text-muted-foreground">
             {t({ ko: "최근 활동", en: "Recent activity", ja: "最近の活動", zh: "最近活动" })}
           </span>
         </h2>
-        <span
-          className="flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-bold"
-          style={{
-            borderColor: "var(--th-border)",
-            background: "var(--th-bg-surface)",
-            color: "var(--th-text-secondary)",
-          }}
-        >
+        <span className="flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
           {t({ ko: "유휴", en: "Idle", ja: "待機", zh: "空闲" })} {numberFormatter.format(idleAgents)}
           {t({ ko: "명", en: "", ja: "人", zh: "人" })}
         </span>
       </div>
 
       {recentTasks.length === 0 ? (
-        <div
-          className="flex flex-col items-center justify-center gap-2 py-10 text-sm"
-          style={{ color: "var(--th-text-muted)" }}
-        >
+        <div className="flex flex-col items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
           <span className="text-3xl opacity-30">📡</span>
           {t({ ko: "로그 없음", en: "No logs", ja: "ログなし", zh: "暂无日志" })}
         </div>
@@ -260,41 +206,31 @@ export function DashboardMissionLog({
         <div className="space-y-2">
           {recentTasks.map((task) => {
             const statusInfo = STATUS_LABELS[task.status] ?? {
-              color: "bg-slate-600/20 text-slate-200 border-slate-500/30",
-              dot: "bg-slate-400",
+              color: "bg-muted/50 text-muted-foreground border-border",
+              dot: "bg-muted-foreground",
             };
             const assignedAgent =
               task.assigned_agent ?? (task.assigned_agent_id ? agentMap.get(task.assigned_agent_id) : undefined);
-            const leftBorder = STATUS_LEFT_BORDER[task.status] ?? "border-l-slate-500";
+            const leftBorder = STATUS_LEFT_BORDER[task.status] ?? "border-l-muted-foreground";
 
             return (
               <article
                 key={task.id}
-                className={`group grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-white/[0.06] border-l-[3px] ${leftBorder} bg-white/[0.02] p-3 transition-all duration-200 hover:bg-white/[0.04] hover:translate-x-1`}
+                className={`group grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-border border-l-[3px] ${leftBorder} bg-muted/5 p-3 transition-all duration-200 hover:bg-muted/10 hover:translate-x-1`}
               >
                 {assignedAgent ? (
                   <AgentAvatar agent={assignedAgent} agents={agents} size={36} rounded="xl" />
                 ) : (
-                  <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border text-base"
-                    style={{
-                      borderColor: "var(--th-border)",
-                      background: "var(--th-bg-surface)",
-                      color: "var(--th-text-muted)",
-                    }}
-                  >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-base text-muted-foreground">
                     📄
                   </div>
                 )}
 
                 <div className="min-w-0">
-                  <p
-                    className="truncate text-sm font-bold transition-colors group-hover:text-white"
-                    style={{ color: "var(--th-text-primary)" }}
-                  >
+                  <p className="truncate text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                     {task.title}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
                     <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${statusInfo.dot}`} />
                     {assignedAgent
                       ? localeName(language, assignedAgent)
@@ -303,12 +239,10 @@ export function DashboardMissionLog({
                 </div>
 
                 <div className="flex flex-col items-end gap-1">
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${statusInfo.color}`}
-                  >
+                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${statusInfo.color}`}>
                     {taskStatusLabel(task.status, t)}
                   </span>
-                  <span className="text-[9px] font-medium" style={{ color: "var(--th-text-muted)" }}>
+                  <span className="text-[9px] font-medium text-muted-foreground">
                     {timeAgo(task.updated_at, localeTag)}
                   </span>
                 </div>

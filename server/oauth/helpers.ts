@@ -42,7 +42,7 @@ export function decryptSecret(payload: string): string {
 // ---------------------------------------------------------------------------
 export const OAUTH_BASE_URL = process.env.OAUTH_BASE_URL || `http://${OAUTH_BASE_HOST}:${PORT}`;
 
-// Built-in OAuth client credentials (same as OpenClaw/Claw-Kanban built-in values)
+// Built-in OAuth client credentials (same as AION Core/Claw-Kanban built-in values)
 // Environment variables still take precedence when provided.
 export const BUILTIN_GITHUB_CLIENT_ID = process.env.OAUTH_GITHUB_CLIENT_ID ?? "Iv1.b507a08c87ecfe98";
 export const BUILTIN_GOOGLE_CLIENT_ID =

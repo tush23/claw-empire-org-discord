@@ -54,15 +54,15 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
 
   return (
     <aside
-      className={`flex h-full flex-col bg-slate-900 border-r border-slate-800 transition-all duration-300 ${collapsed ? "w-16" : "w-56"}`}
+      className={`flex h-full flex-col bg-sidebar border-r border-border transition-all duration-300 ${collapsed ? "w-16" : "w-56"}`}
     >
       {/* Logo */}
-      <div className="flex items-center gap-2 px-4 py-6 border-b border-slate-800/50">
+      <div className="flex items-center gap-2 px-4 py-6 border-b border-border/50">
         <button
           onClick={() => setCollapsed(!collapsed)}
           className="flex items-center gap-3 hover:opacity-80 transition-opacity overflow-hidden"
         >
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20 shadow-[0_0_15px_rgba(var(--primary),0.1)]">
             <img
               src="/aion-logo.svg"
               alt="AION"
@@ -71,8 +71,8 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
           </div>
           {!collapsed && (
             <div className="text-left">
-              <div className="text-sm font-bold text-slate-100 tracking-tight">AION</div>
-              <div className="text-[10px] text-emerald-500/70 font-medium uppercase tracking-widest">Command</div>
+              <div className="text-sm font-bold text-foreground tracking-tight">AION</div>
+              <div className="text-[10px] text-primary font-medium uppercase tracking-widest">Command</div>
             </div>
           )}
         </button>
@@ -87,8 +87,8 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
             title={collapsed ? navLabels[item.view] : ""}
             className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-all group ${
               currentView === item.view 
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.05)]" 
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent"
+                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(var(--primary),0.05)]" 
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
             }`}
           >
             <span className={`text-lg shrink-0 transition-transform group-hover:scale-110 ${currentView === item.view ? "scale-110" : ""}`}>
@@ -105,7 +105,7 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
             </span>
             {!collapsed && <span className="font-medium truncate">{navLabels[item.view]}</span>}
             {item.view === "connectors" && pendingDrafts > 0 && (
-              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
+              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
                 {pendingDrafts}
               </span>
             )}
@@ -113,30 +113,30 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
         ))}
       </nav>
 
-      {/* User Context (Replacing Department Stats for now or making it sleeker) */}
+      {/* User Context */}
       {!collapsed && (
-        <div className="px-4 py-4 border-t border-slate-800/50">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-800/30 border border-slate-700/30">
-            <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-emerald-400 border border-emerald-500/20">
+        <div className="px-4 py-4 border-t border-border/50">
+          <div className="flex items-center gap-3 p-2 rounded-xl bg-muted/30 border border-border/30">
+            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
               {settings.ceoName?.charAt(0) || "D"}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-semibold text-slate-200 truncate">{settings.ceoName || "Director"}</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-tighter">System Administrator</div>
+              <div className="text-[11px] font-semibold text-foreground truncate">{settings.ceoName || "Director"}</div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-tighter">System Administrator</div>
             </div>
           </div>
         </div>
       )}
 
       {/* Status bar */}
-      <div className="px-4 py-3 border-t border-slate-800/50 bg-slate-900/50">
+      <div className="px-4 py-3 border-t border-border/50 bg-sidebar/50">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse" : "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]"}`} />
+            <div className={`w-2 h-2 rounded-full ${connected ? "bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)] animate-pulse" : "bg-destructive shadow-[0_0_8px_rgba(var(--destructive),0.5)]"}`} />
           </div>
           {!collapsed && (
-            <div className="text-[10px] font-medium text-slate-500 flex flex-col">
-              <span className={connected ? "text-emerald-500/80" : "text-red-400/80"}>
+            <div className="text-[10px] font-medium text-muted-foreground flex flex-col">
+              <span className={connected ? "text-primary/80" : "text-destructive/80"}>
                 {connected ? tr("온라인", "Network Online") : tr("오프라인", "Network Offline")}
               </span>
               <span className="opacity-60">{workingCount}/{totalAgents} Active Nodes</span>

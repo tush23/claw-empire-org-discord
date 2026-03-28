@@ -54,36 +54,36 @@ const CLI_DISPLAY: Array<{ key: string; name: string; icon: ReactNode; color: st
     key: "claude",
     name: "Claude",
     icon: <ClaudeLogo />,
-    color: "text-violet-300",
-    bgColor: "bg-violet-500/15 border-violet-400/30",
+    color: "text-violet-400",
+    bgColor: "bg-violet-500/10 border-violet-500/20",
   },
   {
     key: "codex",
     name: "Codex",
     icon: <ChatGPTLogo />,
-    color: "text-emerald-300",
-    bgColor: "bg-emerald-500/15 border-emerald-400/30",
+    color: "text-emerald-400",
+    bgColor: "bg-emerald-500/10 border-emerald-500/20",
   },
   {
     key: "gemini",
     name: "Gemini",
     icon: <GeminiLogo />,
-    color: "text-blue-300",
-    bgColor: "bg-blue-500/15 border-blue-400/30",
+    color: "text-blue-400",
+    bgColor: "bg-blue-500/10 border-blue-500/20",
   },
   {
     key: "copilot",
     name: "Copilot",
     icon: "🚀",
-    color: "text-amber-300",
-    bgColor: "bg-amber-500/15 border-amber-400/30",
+    color: "text-amber-400",
+    bgColor: "bg-amber-500/10 border-amber-500/20",
   },
   {
     key: "antigravity",
     name: "Antigravity",
     icon: "🌌",
-    color: "text-pink-300",
-    bgColor: "bg-pink-500/15 border-pink-400/30",
+    color: "text-pink-400",
+    bgColor: "bg-pink-500/10 border-pink-500/20",
   },
 ];
 
@@ -104,10 +104,10 @@ export default function CliUsagePanel({
 
   return (
     <div className="mt-4 px-2">
-      <div className="rounded-2xl border border-slate-700/60 bg-slate-900/80 p-4 backdrop-blur-sm">
+      <div className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm shadow-sm">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/20">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10">
               <svg
                 width="14"
                 height="14"
@@ -116,7 +116,7 @@ export default function CliUsagePanel({
                 stroke="currentColor"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                className="text-cyan-400"
+                className="text-primary"
               >
                 <path d="M12 2a10 10 0 1 0 10 10" />
                 <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="0.3" />
@@ -126,13 +126,13 @@ export default function CliUsagePanel({
             {t(LOCALE_TEXT.cliUsageTitle)}
           </h3>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               {connectedClis.length} {t(LOCALE_TEXT.cliConnected)}
             </span>
             <button
               onClick={onRefreshUsage}
               disabled={refreshing}
-              className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-800 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-200 disabled:opacity-50"
+              className="flex h-6 w-6 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-all hover:bg-muted/80 hover:text-foreground disabled:opacity-50"
               title={t(LOCALE_TEXT.cliRefreshTitle)}
             >
               <svg
@@ -158,26 +158,26 @@ export default function CliUsagePanel({
             return (
               <div
                 key={cli.key}
-                className={`group rounded-xl border ${cli.bgColor} p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg`}
+                className={`group rounded-xl border ${cli.bgColor} p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md`}
               >
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="flex h-[18px] w-[18px] items-center justify-center text-base">{cli.icon}</span>
-                    <span className={`text-sm font-semibold ${cli.color}`}>{cli.name}</span>
+                    <span className={`text-sm font-bold ${cli.color}`}>{cli.name}</span>
                   </div>
                 </div>
 
                 {usage?.error === "unauthenticated" && (
-                  <p className="text-[11px] text-slate-500 italic">{t(LOCALE_TEXT.cliNotSignedIn)}</p>
+                  <p className="text-[11px] text-muted-foreground italic">{t(LOCALE_TEXT.cliNotSignedIn)}</p>
                 )}
                 {usage?.error === "not_implemented" && (
-                  <p className="text-[11px] text-slate-500 italic">{t(LOCALE_TEXT.cliNoApi)}</p>
+                  <p className="text-[11px] text-muted-foreground italic">{t(LOCALE_TEXT.cliNoApi)}</p>
                 )}
                 {usage?.error && usage.error !== "unauthenticated" && usage.error !== "not_implemented" && (
-                  <p className="text-[11px] text-slate-500 italic">{t(LOCALE_TEXT.cliUnavailable)}</p>
+                  <p className="text-[11px] text-muted-foreground italic">{t(LOCALE_TEXT.cliUnavailable)}</p>
                 )}
 
-                {!usage && <p className="text-[11px] text-slate-500 italic">{t(LOCALE_TEXT.cliLoading)}</p>}
+                {!usage && <p className="text-[11px] text-muted-foreground italic animate-pulse">{t(LOCALE_TEXT.cliLoading)}</p>}
 
                 {usage && !usage.error && usage.windows.length > 0 && (
                   <div
@@ -188,33 +188,33 @@ export default function CliUsagePanel({
                     {usage.windows.map((windowEntry: CliUsageWindow) => {
                       const percentage = Math.round(windowEntry.utilization * 100);
                       const barColor =
-                        percentage >= 80 ? "bg-red-500" : percentage >= 50 ? "bg-amber-400" : "bg-emerald-400";
+                        percentage >= 80 ? "bg-destructive" : percentage >= 50 ? "bg-amber-500" : "bg-primary";
                       return (
                         <div key={windowEntry.label}>
                           <div className="mb-0.5 flex items-center justify-between text-[10px]">
-                            <span className="text-slate-400">{windowEntry.label}</span>
+                            <span className="text-muted-foreground font-medium">{windowEntry.label}</span>
                             <span className="flex items-center gap-1.5">
                               <span
                                 className={
                                   percentage >= 80
-                                    ? "font-semibold text-red-400"
+                                    ? "font-bold text-destructive"
                                     : percentage >= 50
-                                      ? "text-amber-400"
-                                      : "text-slate-400"
+                                      ? "font-bold text-amber-500"
+                                      : "font-bold text-muted-foreground"
                                 }
                               >
                                 {percentage}%
                               </span>
                               {windowEntry.resetsAt && (
-                                <span className="text-slate-500">
+                                <span className="text-muted-foreground/60">
                                   {t(LOCALE_TEXT.cliResets)} {formatReset(windowEntry.resetsAt, language)}
                                 </span>
                               )}
                             </span>
                           </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-700/60">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-muted/50 border border-border/20">
                             <div
-                              className={`h-full rounded-full ${barColor} transition-all duration-700`}
+                              className={`h-full rounded-full ${barColor} transition-all duration-700 shadow-sm`}
                               style={{ width: `${Math.min(100, percentage)}%` }}
                             />
                           </div>
@@ -225,7 +225,7 @@ export default function CliUsagePanel({
                 )}
 
                 {usage && !usage.error && usage.windows.length === 0 && (
-                  <p className="text-[11px] text-slate-500 italic">{t(LOCALE_TEXT.cliNoData)}</p>
+                  <p className="text-[11px] text-muted-foreground italic">{t(LOCALE_TEXT.cliNoData)}</p>
                 )}
               </div>
             );

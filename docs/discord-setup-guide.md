@@ -9,14 +9,14 @@ All 28 channels are listed with their correct agent, workflow pack, and configur
 
 - Discord bot created and invited to your server with **Administrator** permission.
 - **Message Content Intent** enabled in the Discord Developer Portal.
-- All agents below must be registered in the Claw Empire dashboard before mapping.
+- All agents below must be registered in the AION dashboard before mapping.
 - Run `setup_bot.py` once to create all roles, channels, and webhooks.
 
 ---
 
 ## 2. Gateway Settings — How to Configure
 
-1. Open **Gateway Settings → Discord** in the Claw Empire dashboard.
+1. Open **Gateway Settings → Discord** in the AION dashboard.
 2. Enter your **Bot Token**.
 3. Click **Discover Channels** — this pulls all channels from your server.
 4. For each channel below, set:
@@ -178,7 +178,7 @@ Start from a single message in `#ceo-briefings` to trigger a full cross-departme
 
 ---
 
-## 7. Discord Step Notifications (Auto-posted by Claw Empire)
+## 7. Discord Step Notifications (Auto-posted by AION)
 
 The system automatically posts rich embed updates to the relevant channel at each step:
 

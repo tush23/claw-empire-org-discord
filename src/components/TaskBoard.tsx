@@ -145,12 +145,12 @@ export function TaskBoard({
   }, [tasks, hiddenTaskIds]);
 
   return (
-    <div className="taskboard-shell flex h-full flex-col gap-4 bg-slate-950 p-3 sm:p-4">
+    <div className="taskboard-shell flex h-full flex-col gap-4 bg-background p-3 sm:p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold text-foreground">
           {t({ ko: "업무 보드", en: "Task Board", ja: "タスクボード", zh: "任务看板" })}
         </h1>
-        <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-slate-400">
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
           {t({ ko: "총", en: "Total", ja: "合計", zh: "总计" })} {filteredTasks.length}
           {t({ ko: "개", en: "", ja: "件", zh: "项" })}
           {activeFilterCount > 0 &&
@@ -170,7 +170,7 @@ export function TaskBoard({
                 setFilterType("");
                 setSearch("");
               }}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               {t({ ko: "필터 초기화", en: "Reset Filters", ja: "フィルターをリセット", zh: "重置筛选" })}
             </button>
@@ -180,7 +180,7 @@ export function TaskBoard({
             className={`rounded-lg border px-3 py-1.5 text-xs transition ${
               showAllTasks
                 ? "border-cyan-600 bg-cyan-900/40 text-cyan-100 hover:bg-cyan-900/60"
-                : "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
             title={
               showAllTasks
@@ -198,14 +198,14 @@ export function TaskBoard({
                   })
             }
           >
-            <span className={showAllTasks ? "text-slate-400" : "text-emerald-200"}>
+            <span className={showAllTasks ? "text-muted-foreground" : "text-primary/80"}>
               {t({ ko: "진행중", en: "Active", ja: "進行中", zh: "进行中" })}
             </span>
-            <span className="mx-1 text-slate-500">/</span>
-            <span className={showAllTasks ? "text-cyan-100" : "text-slate-500"}>
+            <span className="mx-1 text-muted-foreground/50">/</span>
+            <span className={showAllTasks ? "text-cyan-100" : "text-muted-foreground/50"}>
               {t({ ko: "모두보기", en: "All", ja: "すべて", zh: "全部" })}
             </span>
-            <span className="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+            <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-foreground/70">
               {hiddenTaskCount}
             </span>
           </button>
@@ -263,12 +263,12 @@ export function TaskBoard({
           return (
             <div
               key={column.status}
-              className={`taskboard-column flex w-full flex-col rounded-xl border sm:w-72 sm:flex-shrink-0 ${column.borderColor} bg-slate-900`}
+              className={`taskboard-column flex w-full flex-col rounded-xl border sm:w-72 sm:flex-shrink-0 ${column.borderColor} bg-card`}
             >
               <div className={`flex items-center justify-between rounded-t-xl ${column.headerBg} px-3.5 py-2.5`}>
                 <div className="flex items-center gap-2">
                   <span className={`h-2 w-2 flex-shrink-0 rounded-full ${column.dotColor}`} />
-                  <span className="text-sm font-semibold text-white">
+                  <span className="text-sm font-semibold text-foreground">
                     {column.icon} {taskStatusLabel(column.status, t)}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export function TaskBoard({
 
               <div className="flex flex-col gap-2.5 p-2.5 sm:flex-1 sm:overflow-y-auto">
                 {columnTasks.length === 0 ? (
-                  <div className="flex min-h-24 items-center justify-center py-8 text-xs text-slate-600 sm:flex-1">
+                  <div className="flex min-h-24 items-center justify-center py-8 text-xs text-muted-foreground sm:flex-1">
                     {t({ ko: "업무 없음", en: "No tasks", ja: "タスクなし", zh: "暂无任务" })}
                   </div>
                 ) : (

@@ -97,14 +97,13 @@ export default function NotificationBell({ unreadCount, onCountChange }: Notific
     <div className="relative" ref={panelRef}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="header-action-btn header-action-btn-secondary mobile-hidden relative"
+        className="relative p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors mobile-hidden"
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
       >
         🔔
         {unreadCount > 0 && (
           <span
-            className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-0.5 text-[10px] font-bold leading-none text-white"
-            style={{ background: "var(--th-accent, #ef4444)" }}
+            className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground shadow-sm"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -113,21 +112,18 @@ export default function NotificationBell({ unreadCount, onCountChange }: Notific
 
       {open && (
         <div
-          className="absolute right-0 top-full z-50 mt-1 w-80 rounded-lg shadow-lg overflow-hidden"
-          style={{ border: "1px solid var(--th-border)", background: "var(--th-bg-surface)" }}
+          className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl bg-card border border-border shadow-2xl overflow-hidden"
         >
           <div
-            className="flex items-center justify-between px-3 py-2"
-            style={{ borderBottom: "1px solid var(--th-border)" }}
+            className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30"
           >
-            <span className="text-xs font-semibold" style={{ color: "var(--th-text-heading)" }}>
+            <span className="text-xs font-bold text-foreground">
               Notifications
             </span>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="text-[10px] transition hover:opacity-70"
-                style={{ color: "var(--th-text-muted)" }}
+                className="text-[10px] font-medium text-primary hover:underline transition-all"
               >
                 Mark all read
               </button>
@@ -136,12 +132,13 @@ export default function NotificationBell({ unreadCount, onCountChange }: Notific
 
           <div className="max-h-80 overflow-y-auto">
             {loading && (
-              <div className="py-6 text-center text-xs" style={{ color: "var(--th-text-muted)" }}>
-                Loading…
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                <span className="inline-block animate-spin mr-2">⏳</span> Loading…
               </div>
             )}
             {!loading && items.length === 0 && (
-              <div className="py-6 text-center text-xs" style={{ color: "var(--th-text-muted)" }}>
+              <div className="py-10 text-center text-xs text-muted-foreground flex flex-col items-center gap-2">
+                <span className="text-2xl opacity-20">📭</span>
                 No notifications
               </div>
             )}
@@ -149,41 +146,27 @@ export default function NotificationBell({ unreadCount, onCountChange }: Notific
               items.map((n) => (
                 <div
                   key={n.id}
-                  className="flex gap-2.5 px-3 py-2.5 transition hover:opacity-80"
-                  style={{
-                    borderBottom: "1px solid var(--th-border)",
-                    background: n.read ? undefined : "var(--th-bg-elevated)",
-                    cursor: n.read ? "default" : "pointer",
-                  }}
+                  className={`flex gap-3 px-4 py-3 transition hover:bg-muted/50 border-b border-border last:border-0 ${n.read ? "opacity-70" : "bg-primary/[0.02]"}`}
                   onClick={() => {
                     if (!n.read) void handleMarkRead(n.id);
                   }}
                 >
-                  <span className="mt-0.5 flex-shrink-0 text-base leading-none">{TYPE_ICON[n.type]}</span>
+                  <span className="mt-0.5 flex-shrink-0 text-lg leading-none">{TYPE_ICON[n.type]}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-1">
-                      <span
-                        className="truncate text-xs font-medium leading-snug"
-                        style={{ color: "var(--th-text-primary)" }}
-                      >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`truncate text-xs font-semibold leading-snug ${n.read ? "text-muted-foreground" : "text-foreground"}`}>
                         {n.title}
                       </span>
                       {!n.read && (
-                        <span
-                          className="ml-1 mt-0.5 h-1.5 w-1.5 flex-shrink-0 rounded-full"
-                          style={{ background: "var(--th-accent, #ef4444)" }}
-                        />
+                        <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary animate-pulse" />
                       )}
                     </div>
                     {n.body && (
-                      <p
-                        className="mt-0.5 line-clamp-2 text-[11px] leading-snug"
-                        style={{ color: "var(--th-text-muted)" }}
-                      >
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
                         {n.body}
                       </p>
                     )}
-                    <span className="mt-1 block text-[10px]" style={{ color: "var(--th-text-muted)" }}>
+                    <span className="mt-1.5 block text-[10px] font-medium text-muted-foreground/60 uppercase tracking-tighter">
                       {formatRelativeTime(n.created_at)}
                     </span>
                   </div>

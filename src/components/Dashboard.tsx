@@ -188,7 +188,7 @@ export default function Dashboard({ stats, agents, tasks, companyName, onPrimary
   ];
 
   return (
-    <section className="relative isolate space-y-4" style={{ color: "var(--th-text-primary)" }}>
+    <section className="relative isolate space-y-4 text-foreground">
       <div className="pointer-events-none absolute -left-40 -top-32 h-96 w-96 rounded-full bg-violet-600/10 blur-[100px] animate-drift-slow" />
       <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-cyan-500/10 blur-[100px] animate-drift-slow-rev" />
       <div className="pointer-events-none absolute left-1/3 bottom-32 h-72 w-72 rounded-full bg-amber-500/[0.05] blur-[80px]" />

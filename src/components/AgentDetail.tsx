@@ -354,17 +354,17 @@ export default function AgentDetail({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm">
+      <div className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden rounded-2xl border border-border bg-background shadow-2xl flex flex-col">
         <div
-          className="relative px-6 py-5 border-b border-slate-700"
+          className="relative px-6 py-5 border-b border-border shrink-0"
           style={{
-            background: department ? `linear-gradient(135deg, ${department.color}22, transparent)` : undefined,
+            background: department ? `linear-gradient(135deg, ${department.color}15, transparent)` : undefined,
           }}
         >
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-muted/50 hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
           >
             ✕
           </button>
@@ -379,29 +379,29 @@ export default function AgentDetail({
                 className={agent.status === "working" ? "animate-agent-work" : ""}
               />
               <div
-                className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-800 ${agent.status === "working"
-                    ? "bg-blue-500"
+                className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-background ${agent.status === "working"
+                    ? "bg-primary"
                     : agent.status === "idle"
-                      ? "bg-green-500"
+                      ? "bg-emerald-500"
                       : agent.status === "break"
-                        ? "bg-yellow-500"
-                        : "bg-slate-500"
+                        ? "bg-amber-500"
+                        : "bg-muted-foreground"
                   }`}
               />
             </div>
 
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white">{localeName(language, agent)}</h2>
-                <span className={`text-xs px-1.5 py-0.5 rounded ${statusCfg.bg} ${statusCfg.color}`}>
+                <h2 className="text-lg font-bold text-foreground">{localeName(language, agent)}</h2>
+                <span className={`text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded border border-primary/20 bg-primary/5 text-primary`}>
                   {statusLabel(statusCfg.label, t)}
                 </span>
               </div>
-              <div className="text-sm text-slate-400 mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5 font-medium">
                 {department?.icon} {department ? localeName(language, department) : ""} · {roleLabel(agent.role, t)}
               </div>
               {agent.role === "team_leader" && (
-                <label className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-300">
+                <label className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-primary/80 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={actsAsPlanningLead}
@@ -409,144 +409,28 @@ export default function AgentDetail({
                     onChange={(event) => {
                       void handlePlanningLeadToggle(event.target.checked);
                     }}
-                    className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-700 text-blue-500 focus:ring-blue-500/50 disabled:opacity-60"
+                    className="h-3.5 w-3.5 rounded border-border bg-muted text-primary focus:ring-primary/50 disabled:opacity-60"
                   />
                   <span>
                     {t({
-                      ko: "Lead (기획 리더)",
-                      en: "Lead (Planning lead)",
-                      ja: "Lead（企画リード）",
-                      zh: "Lead（企划负责人）",
+                      ko: "Planning Lead (기획 리더)",
+                      en: "Planning Lead",
+                      ja: "企画リード",
+                      zh: "企划负责人",
                     })}
                   </span>
                   {savingPlanningLead && (
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[9px] text-muted-foreground animate-pulse">
                       {t({ ko: "저장중...", en: "Saving...", ja: "保存中...", zh: "保存中..." })}
                     </span>
                   )}
                 </label>
               )}
-              <div className="text-xs text-slate-500 mt-0.5">
+              <div className="text-xs text-muted-foreground mt-1">
                 {editingCli ? (
-                  selectedCli === "codex" ? (
-                    <div className="space-y-1">
-                      <div className="flex w-full min-w-0 items-center gap-1 pb-0.5">
-                        <span className="shrink-0">🔧</span>
-                        <select
-                          value={selectedCli}
-                          onChange={(event) => {
-                            setSelectedCli(event.target.value as Agent["cli_provider"]);
-                            setSelectedCliModel("");
-                            setSelectedCliReasoningLevel("");
-                          }}
-                          className="w-[94px] shrink-0 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
-                        >
-                          {Object.entries(CLI_LABELS).map(([key, label]) => (
-                            <option key={key} value={key}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                        {cliModelsLoading ? (
-                          <span className="text-[10px] text-slate-400">
-                            {t({
-                              ko: "모델 로딩...",
-                              en: "Loading models...",
-                              ja: "モデル読み込み中...",
-                              zh: "正在加载模型...",
-                            })}
-                          </span>
-                        ) : selectedCliModelOptions.length > 0 ? (
-                          <>
-                            <select
-                              value={selectedCliModel}
-                              onChange={(event) => {
-                                const nextModel = event.target.value;
-                                setSelectedCliModel(nextModel);
-                                const nextMeta = selectedCliModelOptions.find((model) => model.slug === nextModel);
-                                setSelectedCliReasoningLevel(nextMeta?.defaultReasoningLevel || "");
-                              }}
-                              className="w-0 min-w-0 flex-1 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
-                            >
-                              <option value="">
-                                {t({
-                                  ko: "기본값(설정창 모델)",
-                                  en: "Default (Settings model)",
-                                  ja: "デフォルト（設定モデル）",
-                                  zh: "默认（设置中的模型）",
-                                })}
-                              </option>
-                              {selectedCliModelOptions.map((model) => (
-                                <option key={model.slug} value={model.slug}>
-                                  {model.displayName || model.slug}
-                                </option>
-                              ))}
-                            </select>
-                            {codexReasoningOptions.length > 0 && (
-                              <select
-                                value={selectedCliReasoningLevel}
-                                onChange={(event) => setSelectedCliReasoningLevel(event.target.value)}
-                                className="w-0 min-w-0 flex-1 bg-slate-700 text-slate-200 text-xs rounded px-1 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
-                              >
-                                <option value="">
-                                  {t({
-                                    ko: "기본값(설정창 추론)",
-                                    en: "Default (Settings reasoning)",
-                                    ja: "デフォルト（設定推論）",
-                                    zh: "默认（设置中的推理）",
-                                  })}
-                                </option>
-                                {codexReasoningOptions.map((level) => (
-                                  <option key={level.effort} value={level.effort}>
-                                    {level.effort}
-                                    {getReasoningDescription(level.effort, level.description)
-                                      ? ` (${getReasoningDescription(level.effort, level.description)})`
-                                      : ""}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-[10px] text-slate-400">
-                            {t({
-                              ko: "모델 목록이 없습니다",
-                              en: "No model list available",
-                              ja: "モデル一覧がありません",
-                              zh: "暂无模型列表",
-                            })}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className="text-[10px] text-slate-400">
-                          {t({
-                            ko: "알바생 모델은 설정창 값을 따릅니다",
-                            en: "Sub-agent model follows Settings",
-                            ja: "サブエージェントモデルは設定値を使用",
-                            zh: "子代理模型沿用设置值",
-                          })}
-                        </span>
-                        <button
-                          disabled={savingCli || !canSaveCli}
-                          onClick={() => {
-                            void handleSaveCli();
-                          }}
-                          className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
-                        >
-                          {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
-                        </button>
-                        <button
-                          onClick={handleCancelCliEdit}
-                          className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
-                        >
-                          {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span>🔧</span>
+                  <div className="space-y-2 p-2 rounded-lg bg-muted/30 border border-border/50 mt-1">
+                    <div className="flex w-full min-w-0 items-center gap-1.5 pb-0.5">
+                      <span className="shrink-0 opacity-60">🔧</span>
                       <select
                         value={selectedCli}
                         onChange={(event) => {
@@ -554,7 +438,7 @@ export default function AgentDetail({
                           setSelectedCliModel("");
                           setSelectedCliReasoningLevel("");
                         }}
-                        className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500"
+                        className="w-[94px] shrink-0 bg-background text-foreground text-[11px] font-medium rounded px-1.5 py-1 border border-border focus:outline-none focus:border-primary"
                       >
                         {Object.entries(CLI_LABELS).map(([key, label]) => (
                           <option key={key} value={key}>
@@ -562,122 +446,65 @@ export default function AgentDetail({
                           </option>
                         ))}
                       </select>
-                      {requiresOAuthAccount &&
-                        (oauthLoading ? (
-                          <span className="text-[10px] text-slate-400">
-                            {t({
-                              ko: "계정 로딩...",
-                              en: "Loading accounts...",
-                              ja: "アカウント読み込み中...",
-                              zh: "正在加载账号...",
-                            })}
-                          </span>
-                        ) : activeOAuthAccounts.length > 0 ? (
-                          <select
-                            value={selectedOAuthAccountId}
-                            onChange={(event) => setSelectedOAuthAccountId(event.target.value)}
-                            className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500 max-w-[170px]"
-                          >
-                            {activeOAuthAccounts.map((account) => (
-                              <option key={account.id} value={account.id}>
-                                {oauthAccountLabel(account)}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <span className="text-[10px] text-amber-300">
-                            {t({
-                              ko: "활성 OAuth 계정 없음",
-                              en: "No active OAuth account",
-                              ja: "有効な OAuth アカウントなし",
-                              zh: "没有可用的 OAuth 账号",
-                            })}
-                          </span>
-                        ))}
-                      {requiresApiProvider && (
-                        <span className="text-[10px] text-amber-300">
+                      {cliModelsLoading ? (
+                        <span className="text-[10px] text-muted-foreground animate-pulse">
                           {t({
-                            ko: "⚙️ 설정 > API 탭에서 모델을 배정하세요",
-                            en: "⚙️ Assign models in Settings > API tab",
-                            ja: "⚙️ 設定 > API タブでモデルを割り当ててください",
-                            zh: "⚙️ 请在设置 > API 标签页中分配模型",
+                            ko: "모델 로딩...",
+                            en: "Loading models...",
+                            ja: "モデル読み込み中...",
+                            zh: "正在加载模型...",
                           })}
                         </span>
-                      )}
-                      {supportsCliModelOverride &&
-                        (cliModelsLoading ? (
-                          <span className="text-[10px] text-slate-400">
+                      ) : selectedCliModelOptions.length > 0 ? (
+                        <select
+                          value={selectedCliModel}
+                          onChange={(event) => {
+                            const nextModel = event.target.value;
+                            setSelectedCliModel(nextModel);
+                            const nextMeta = selectedCliModelOptions.find((model) => model.slug === nextModel);
+                            setSelectedCliReasoningLevel(nextMeta?.defaultReasoningLevel || "");
+                          }}
+                          className="w-0 min-w-0 flex-1 bg-background text-foreground text-[11px] font-medium rounded px-1.5 py-1 border border-border focus:outline-none focus:border-primary"
+                        >
+                          <option value="">
                             {t({
-                              ko: "모델 로딩...",
-                              en: "Loading models...",
-                              ja: "モデル読み込み中...",
-                              zh: "正在加载模型...",
+                              ko: "기본값(설정창)",
+                              en: "Default",
+                              ja: "デフォルト",
+                              zh: "默认",
                             })}
-                          </span>
-                        ) : selectedCliModelOptions.length > 0 ? (
-                          <>
-                            <select
-                              value={selectedCliModel}
-                              onChange={(event) => {
-                                const nextModel = event.target.value;
-                                setSelectedCliModel(nextModel);
-                              }}
-                              className="bg-slate-700 text-slate-200 text-xs rounded px-1.5 py-0.5 border border-slate-600 focus:outline-none focus:border-blue-500 max-w-[210px]"
-                            >
-                              <option value="">
-                                {t({
-                                  ko: "기본값(설정창 모델)",
-                                  en: "Default (Settings model)",
-                                  ja: "デフォルト（設定モデル）",
-                                  zh: "默认（设置中的模型）",
-                                })}
-                              </option>
-                              {selectedCliModelOptions.map((model) => (
-                                <option key={model.slug} value={model.slug}>
-                                  {model.displayName || model.slug}
-                                </option>
-                              ))}
-                            </select>
-                            <span className="text-[10px] text-slate-400">
-                              {t({
-                                ko: "알바생 모델은 설정창 값을 따릅니다",
-                                en: "Sub-agent model follows Settings",
-                                ja: "サブエージェントモデルは設定値を使用",
-                                zh: "子代理模型沿用设置值",
-                              })}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-[10px] text-slate-400">
-                            {t({
-                              ko: "모델 목록이 없습니다",
-                              en: "No model list available",
-                              ja: "モデル一覧がありません",
-                              zh: "暂无模型列表",
-                            })}
-                          </span>
-                        ))}
+                          </option>
+                          {selectedCliModelOptions.map((model) => (
+                            <option key={model.slug} value={model.slug}>
+                              {model.displayName || model.slug}
+                            </option>
+                          ))}
+                        </select>
+                      ) : null}
+                    </div>
+                    
+                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/30">
                       <button
                         disabled={savingCli || !canSaveCli}
                         onClick={() => {
                           void handleSaveCli();
                         }}
-                        className="text-[10px] px-1.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors disabled:opacity-50"
+                        className="text-[10px] font-bold px-2.5 py-1 bg-primary text-primary-foreground rounded-md shadow-sm transition-all hover:bg-primary/90 disabled:opacity-50"
                       >
                         {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
                       </button>
                       <button
                         onClick={handleCancelCliEdit}
-                        className="text-[10px] px-1.5 py-0.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded transition-colors"
+                        className="text-[10px] font-bold px-2.5 py-1 bg-muted text-muted-foreground rounded-md transition-all hover:bg-muted/80"
                       >
                         {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
                       </button>
                     </div>
-                  )
+                  </div>
                 ) : (
                   <button
                     onClick={() => setEditingCli(true)}
-                    className="flex items-center gap-1 hover:text-slate-300 transition-colors"
+                    className="flex items-center gap-1.5 hover:text-primary transition-colors py-0.5 group"
                     title={t({
                       ko: "클릭하여 CLI 변경",
                       en: "Click to change CLI",
@@ -685,36 +512,38 @@ export default function AgentDetail({
                       zh: "点击更改 CLI",
                     })}
                   >
-                    🔧{" "}
-                    {agent.cli_provider === "api" && agent.api_model
-                      ? `API: ${agent.api_model}`
-                      : agent.cli_model &&
-                        CLI_MODEL_OVERRIDE_PROVIDERS.includes(agent.cli_provider) &&
-                        agent.cli_provider !== "api"
-                        ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · ${agent.cli_model}${agent.cli_provider === "codex" && agent.cli_reasoning_level ? ` (${agent.cli_reasoning_level})` : ""}`
-                        : agent.cli_provider === "codex" && agent.cli_reasoning_level
-                          ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · (${agent.cli_reasoning_level})`
-                          : (CLI_LABELS[agent.cli_provider] ?? agent.cli_provider)}
-                    <span className="text-[9px] text-slate-600 ml-0.5">✏️</span>
+                    <span className="opacity-60">🔧</span>
+                    <span className="font-medium">
+                      {agent.cli_provider === "api" && agent.api_model
+                        ? `API: ${agent.api_model}`
+                        : agent.cli_model &&
+                          CLI_MODEL_OVERRIDE_PROVIDERS.includes(agent.cli_provider) &&
+                          agent.cli_provider !== "api"
+                          ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · ${agent.cli_model}${agent.cli_provider === "codex" && agent.cli_reasoning_level ? ` (${agent.cli_reasoning_level})` : ""}`
+                          : agent.cli_provider === "codex" && agent.cli_reasoning_level
+                            ? `${CLI_LABELS[agent.cli_provider] ?? agent.cli_provider} · (${agent.cli_reasoning_level})`
+                            : (CLI_LABELS[agent.cli_provider] ?? agent.cli_provider)}
+                    </span>
+                    <span className="text-[9px] opacity-0 group-hover:opacity-100 ml-0.5 transition-opacity italic">✏️ edit</span>
                   </button>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
-            <span className="text-xs text-yellow-400 font-bold">Lv.{xpLevel}</span>
-            <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+          <div className="mt-4 flex items-center gap-2">
+            <span className="text-[10px] text-primary font-black tracking-tighter">LV.{xpLevel}</span>
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden border border-border/30">
               <div
-                className="h-full bg-gradient-to-r from-yellow-500 to-amber-400 rounded-full transition-all"
+                className="h-full bg-primary rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(var(--primary),0.4)]"
                 style={{ width: `${xpProgress}%` }}
               />
             </div>
-            <span className="text-[10px] text-slate-500">{agent.stats_xp} XP</span>
+            <span className="text-[10px] text-muted-foreground font-mono font-bold">{agent.stats_xp} XP</span>
           </div>
         </div>
 
-        <div className="flex border-b border-slate-700">
+        <div className="flex bg-muted/20 shrink-0">
           {[
             { key: "info", label: t({ ko: "정보", en: "Info", ja: "情報", zh: "信息" }) },
             {
@@ -729,7 +558,7 @@ export default function AgentDetail({
             <button
               key={tabItem.key}
               onClick={() => setTab(tabItem.key as typeof tab)}
-              className={`flex-1 py-2.5 text-sm font-medium transition-colors ${tab === tabItem.key ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400 hover:text-slate-200"
+              className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${tab === tabItem.key ? "text-primary border-primary bg-primary/5" : "text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/30"
                 }`}
             >
               {tabItem.label}
@@ -737,7 +566,7 @@ export default function AgentDetail({
           ))}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto max-h-[50vh]">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="p-4">
             <AgentDetailTabContent
               tab={tab}
@@ -757,17 +586,17 @@ export default function AgentDetail({
           </div>
         </div>
 
-        <div className="p-4 border-t border-slate-700 bg-slate-800/80 backdrop-blur-md">
-          <div className="flex gap-2">
+        <div className="p-5 border-t border-border bg-muted/30 backdrop-blur-md shrink-0">
+          <div className="flex gap-3">
             <button
               onClick={() => onChat(agent)}
-              className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-900/20"
+              className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-widest transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/20"
             >
               💬 {t({ ko: "대화하기", en: "Chat", ja: "チャット", zh: "对话" })}
             </button>
             <button
               onClick={() => onAssignTask(agent.id)}
-              className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-purple-900/20"
+              className="flex-1 py-2.5 rounded-xl bg-background border border-primary/30 text-primary text-xs font-bold uppercase tracking-widest transition-all hover:bg-primary/5 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-primary/5"
             >
               📋 {t({ ko: "업무 배정", en: "Assign Task", ja: "タスク割り当て", zh: "分配任务" })}
             </button>
@@ -775,7 +604,7 @@ export default function AgentDetail({
           {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
             <button
               onClick={() => onOpenTerminal(agent.current_task_id!)}
-              className="w-full mt-2 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+              className="w-full mt-3 py-2 rounded-lg bg-muted border border-border text-foreground text-[11px] font-bold uppercase tracking-wider transition-all hover:bg-muted/80 flex items-center justify-center gap-2"
             >
               &#128421; {t({ ko: "터미널 보기", en: "View Terminal", ja: "ターミナル表示", zh: "查看终端" })}
             </button>
