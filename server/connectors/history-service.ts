@@ -57,7 +57,11 @@ export class RecentHistoryService {
       // Table might not exist yet if migration hasn't run
     }
 
-    return items.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, limit)
+    return items.sort((a, b) => {
+      const timeA = new Date(a.publishedAt).getTime() || 0
+      const timeB = new Date(b.publishedAt).getTime() || 0
+      return timeB - timeA
+    }).slice(0, limit)
   }
 
   async getSheetsHistory(limit = 5): Promise<HistoryItem[]> {
@@ -86,7 +90,11 @@ export class RecentHistoryService {
         fetchTab('Reddit Posts', 'reddit')
       ])
 
-      return items.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, limit)
+      return items.sort((a, b) => {
+        const timeA = new Date(a.publishedAt).getTime() || 0
+        const timeB = new Date(b.publishedAt).getTime() || 0
+        return timeB - timeA
+      }).slice(0, limit)
     } catch (err) {
       console.warn('[RecentHistoryService] Sheets history fetch failed:', err)
       return []
@@ -99,7 +107,11 @@ export class RecentHistoryService {
       this.getSheetsHistory(limit)
     ])
     return [...local, ...sheets]
-      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+      .sort((a, b) => {
+        const timeA = new Date(a.publishedAt).getTime() || 0
+        const timeB = new Date(b.publishedAt).getTime() || 0
+        return timeB - timeA
+      })
       .slice(0, limit)
   }
 }
