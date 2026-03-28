@@ -9,6 +9,7 @@ import SettingsPanel from "../components/SettingsPanel";
 import ProjectManagerModal from "../components/ProjectManagerModal";
 import TerminalPanel from "../components/TerminalPanel";
 import ConnectorsPanel from "../components/ConnectorsPanel";
+import { MarketingHub } from "../components/marketing/MarketingHub";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -578,6 +579,8 @@ export default function AppMainLayout({
             )}
 
             {view === "skills" && <SkillsLibrary agents={agents} />}
+
+            {view === "marketing" && <MarketingHub />}
 
             {view === "connectors" && <ConnectorsPanel />}
 

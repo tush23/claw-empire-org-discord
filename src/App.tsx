@@ -32,7 +32,6 @@ import {
 import type { OAuthCallbackResult, RuntimeOs, RoomThemeMap, TaskPanelTab, View } from "./app/types";
 import { useRealtimeSync } from "./app/useRealtimeSync";
 import { useAppLabels } from "./app/useAppLabels";
-import { MarketingHub } from "./components/marketing/MarketingHub";
 import AppLoadingScreen from "./app/AppLoadingScreen";
 import AppMainLayout from "./app/AppMainLayout";
 import AppOverlays from "./app/AppOverlays";
@@ -467,7 +466,6 @@ export default function App() {
       }}
       officePackBootstrappingLabel={officePackBootstrappingLabel}
     >
-      {view === "marketing" && <MarketingHub />}
       <AppOverlays
         showChat={showChat}
         chatAgent={chatAgent}
