@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Department, Agent, CompanySettings } from "../types";
 import { useI18n, localeName } from "../i18n";
 
-type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors";
+type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors" | "org-guide" | "docs" | "marketing";
 
 interface SidebarProps {
   currentView: View;
@@ -20,7 +20,10 @@ const NAV_ITEMS: { view: View; icon: string; sprite?: string }[] = [
   { view: "skills", icon: "📚" },
   { view: "dashboard", icon: "📊" },
   { view: "tasks", icon: "📋" },
+  { view: "marketing", icon: "📣" },
   { view: "connectors", icon: "🔌" },
+  { view: "org-guide", icon: "🗺️" },
+  { view: "docs", icon: "📖" },
   { view: "system-console", icon: "🖥️" },
   { view: "settings", icon: "⚙️" },
 ];
@@ -40,7 +43,10 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
     skills: tr("문서고", "Library", "ライブラリ", "文档库"),
     dashboard: tr("대시보드", "Dashboard", "ダッシュボード", "仪表盘"),
     tasks: tr("업무 관리", "Tasks", "タスク管理", "任务管理"),
+    marketing: tr("마케팅 허브", "Marketing Hub", "マーケティング", "营销中心"),
     connectors: tr("커넥터", "Connectors", "コネクタ", "连接器"),
+    "org-guide": tr("조직 가이드", "Org Guide", "組織ガイド", "组织指南"),
+    docs: tr("문서", "Docs", "ドキュメント", "文档"),
     "system-console": tr("시스템 콘솔", "System Console", "システムコンソール", "시스템终端"),
 
     settings: tr("설정", "Settings", "設定", "设置"),
