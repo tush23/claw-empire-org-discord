@@ -10,6 +10,7 @@ import ProjectManagerModal from "../components/ProjectManagerModal";
 import TerminalPanel from "../components/TerminalPanel";
 import ConnectorsPanel from "../components/ConnectorsPanel";
 import { OrgGuidePanel } from "../components/OrgGuidePanel";
+import { OrgDocsPanel } from "../components/OrgDocsPanel";
 import { I18nProvider } from "../i18n";
 import type {
   Agent,
@@ -584,12 +585,7 @@ export default function AppMainLayout({
 
             {view === "org-guide" && <OrgGuidePanel />}
 
-            {view === "docs" && (
-              <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
-                <span className="text-4xl mb-2">📖</span>
-                <span className="text-sm font-medium">Docs View (Coming Soon)</span>
-              </div>
-            )}
+            {view === "docs" && <OrgDocsPanel />}
 
             {view === "marketing" && (
               <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
