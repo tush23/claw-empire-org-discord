@@ -33,7 +33,7 @@ export class RedditPublisher {
       headers: {
         Authorization: `Bearer ${this.accessToken}`,
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Claw-Empire/1.0',
+        'User-Agent': 'AION/1.0',
       },
       body: params.toString(),
     })

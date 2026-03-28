@@ -200,7 +200,7 @@ function readPersistedMessengerChannels(): PersistedMessengerChannels | null {
     }
     return parsed as PersistedMessengerChannels;
   } catch (err) {
-    console.warn(`[Claw-Empire] failed to load messenger channels settings: ${String(err)}`);
+    console.warn(`[AION] failed to load messenger channels settings: ${String(err)}`);
     return null;
   } finally {
     try {
@@ -624,7 +624,7 @@ async function sendDiscordMessage(
   }
 
   async function createDiscordThread(channelId: string, messageId: string, nameSeed: string): Promise<string> {
-    const threadName = nameSeed.trim().slice(0, 90) || "Claw Empire Reply";
+    const threadName = nameSeed.trim().slice(0, 90) || "AION Reply";
     const r = await fetchWithDiscordRetry(
       `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(messageId)}/threads`,
       {
@@ -695,7 +695,7 @@ async function sendDiscordMessage(
     return { messageId: lastId };
   }
 
-  const threadId = await createDiscordThread(target.id, rootMessageId, meta?.task_title || meta?.sender_name || "Claw Empire Reply");
+  const threadId = await createDiscordThread(target.id, rootMessageId, meta?.task_title || meta?.sender_name || "AION Reply");
   if (threadKey) {
     saveDiscordReplyThread({
       threadKey,
@@ -1419,7 +1419,7 @@ function queueWake(params: {
   }
 
   void sendMessengerWake(params.text, params.meta).catch((err) => {
-    console.warn(`[Claw-Empire] messenger notification failed (${params.key}): ${String(err)}`);
+    console.warn(`[AION] messenger notification failed (${params.key}): ${String(err)}`);
   });
 }
 
@@ -1498,5 +1498,5 @@ export async function gatewayHttpInvoke(_req: {
   action?: string;
   args?: Record<string, any>;
 }): Promise<any> {
-  throw new Error("openclaw gateway integration has been removed; use direct messenger transports");
+  throw new Error("AION Core gateway integration has been removed; use direct messenger transports");
 }

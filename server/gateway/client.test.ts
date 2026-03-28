@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const ORIGINAL_ENV = { ...process.env };
 
 function createTestDb(options?: { messengerChannels?: unknown }): string {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "claw-empire-messenger-test-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aion-messenger-test-"));
   const dbPath = path.join(tmpDir, "test.sqlite");
   const db = new DatabaseSync(dbPath);
   try {
@@ -814,7 +814,7 @@ describe("gateway client", () => {
     });
 
     await expect(gateway.gatewayHttpInvoke({ tool: "message" })).rejects.toThrow(
-      "openclaw gateway integration has been removed",
+      "AION Core gateway integration has been removed",
     );
   });
 });

@@ -19,7 +19,7 @@
  * Options:
  *   --clear-db    Delete all skill-seeded agents + their skills before re-seeding
  *   --dry-run     Preview what would be inserted without writing to the DB
- *   --db=<path>   Path to SQLite DB  (default: claw-empire.sqlite in repo root)
+ *   --db=<path>   Path to SQLite DB  (default: aion.sqlite in repo root)
  */
 
 import { DatabaseSync } from "node:sqlite";
@@ -32,7 +32,7 @@ import { randomUUID } from "node:crypto";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const skillsRoot = path.join(repoRoot, ".agents", "skills");
-const defaultDbPath = path.join(repoRoot, "claw-empire.sqlite");
+const defaultDbPath = path.join(repoRoot, "aion.sqlite");
 
 // ─── CLI args ─────────────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
@@ -44,7 +44,7 @@ const dbPath = dbArg ? dbArg.slice(5).trim() : (process.env.DB_PATH ?? defaultDb
 
 if (argSet.has("--help") || argSet.has("-h")) {
   console.log(`
-Claw-Empire agent seeder — generates agents from .agents/skills/**\/SKILL.md
+AION agent seeder — generates agents from .agents/skills/**\/SKILL.md
 
 Usage:
   node scripts/seed-agents.mjs [--clear-db] [--dry-run] [--db=PATH]
@@ -53,7 +53,7 @@ Options:
   --clear-db   Delete all previously seeded agents (IDs starting with "skill-seed-")
                and their skills before seeding. Leaves manually created agents alone.
   --dry-run    Show planned changes without writing to the database.
-  --db=PATH    Override DB path (default: claw-empire.sqlite)
+  --db=PATH    Override DB path (default: aion.sqlite)
 
 Folder layout:
   .agents/skills/<dept>/<role>/SKILL.md  →  dept folder = department, role folder = agent
@@ -279,7 +279,7 @@ function discoverSkills() {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 console.log("╔══════════════════════════════════════════════╗");
-console.log("║  Claw-Empire · Agent Seeder                  ║");
+console.log("║  AION · Agent Seeder                  ║");
 console.log("╚══════════════════════════════════════════════╝");
 console.log(`Skills: ${skillsRoot}`);
 console.log(`DB:     ${dbPath}`);

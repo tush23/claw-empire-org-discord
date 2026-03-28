@@ -28,8 +28,8 @@ export function registerModelRoutes(ctx: RuntimeContext): void {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/json",
-          "User-Agent": "climpire",
-          "Editor-Version": "climpire/1.0.0",
+          "User-Agent": "aion",
+          "Editor-Version": "aion/1.0.0",
           "Copilot-Integration-Id": "vscode-chat",
         },
         signal: AbortSignal.timeout(10_000),

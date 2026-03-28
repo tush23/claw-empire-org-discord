@@ -21,7 +21,7 @@ export default tseslint.config(
       "**/coverage/**",
       "**/test-results/**",
       "**/.tmp/**",
-      "**/.climpire/**",
+      "**/.aion/**",
       "**/logs/**",
       "**/custom-skills/**",
       "**/.agents/**",

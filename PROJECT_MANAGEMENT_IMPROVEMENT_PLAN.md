@@ -1,8 +1,8 @@
-# Claw-Empire: Project Management - Deep Analysis & Improvement Plan
+# AION: Project Management - Deep Analysis & Improvement Plan
 
 ## 📋 Executive Summary
 
-**Current State:** Project management in Claw-Empire v2.0.3 has several critical gaps affecting project selection, change tracking, worktree management, and overall project lifecycle.
+**Current State:** Project management in AION v2.0.3 has several critical gaps affecting project selection, change tracking, worktree management, and overall project lifecycle.
 
 **Impact:** Users struggle with:
 - Selecting the correct project for tasks
@@ -88,7 +88,7 @@ There's no suggestion like:
 **Current Worktree Flow:**
 ```
 1. Task created → project_path: /workspace/my-app
-2. Worktree created → /workspace/my-app/.climpire-worktrees/abc12345/
+2. Worktree created → /workspace/my-app/.aion-worktrees/abc12345/
 3. Agent makes changes in worktree
 4. ❌ NO visibility of what changed
 5. ❌ NO diff view before merge
@@ -103,7 +103,7 @@ There's no suggestion like:
 ```typescript
 function createWorktree(projectPath: string, taskId: string, agentName: string): string | null {
   // Creates worktree
-  const worktreePath = path.join(projectPath, ".climpire-worktrees", shortId);
+  const worktreePath = path.join(projectPath, ".aion-worktrees", shortId);
   
   // ❌ NO change tracking hooks
   // ❌ NO file watch system
@@ -399,7 +399,7 @@ interface PathSuggestion {
     hasPackageJson: boolean;
     hasPyprojectToml: boolean;
     estimatedProjectType: string;
-    existingProjects: string[];  // Other claw-empire projects here
+    existingProjects: string[];  // Other aion projects here
   };
 }
 ```
@@ -1519,4 +1519,4 @@ if (worktreeInfo) {
 ---
 
 *Generated: March 11, 2026*  
-*For: Claw-Empire v2.0.3 - Project Management Enhancement*
+*For: AION v2.0.3 - Project Management Enhancement*

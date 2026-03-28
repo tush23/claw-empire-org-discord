@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Migrate the current Google Sheets-based "Autonomous Marketing Ecosystem" to a local-first, modular database system within Claw-Empire, providing a unified internal UI for Social Media details, Analytics, and CRM.
+**Goal:** Migrate the current Google Sheets-based "Autonomous Marketing Ecosystem" to a local-first, modular database system within AION, providing a unified internal UI for Social Media details, Analytics, and CRM.
 
 **Architecture:**
 - **Modular Storage Driver:** Introduce a `MarketingRepository` that abstracts storage between SQLite (Local) and Google Sheets.

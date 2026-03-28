@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: oklch(0.7 0.18 160); /* Emerald-SaaS Primary */
+  --color-primary-foreground: oklch(0.98 0.01 160);
+  
+  --color-background: oklch(0.12 0.02 250); /* Dark Slate */
+  --color-foreground: oklch(0.98 0.01 250);
+  
+  --color-card: oklch(0.16 0.02 250);
+  --color-card-foreground: oklch(0.98 0.01 250);
+  
+  --color-popover: oklch(0.16 0.02 250);
+  --color-popover-foreground: oklch(0.98 0.01 250);
+  
+  --color-muted: oklch(0.25 0.02 250);
+  --color-muted-foreground: oklch(0.7 0.02 250);
+  
+  --color-accent: oklch(0.7 0.18 160);
+  --color-accent-foreground: oklch(0.98 0.01 160);
+  
+  --color-destructive: oklch(0.6 0.2 25);
+  --color-destructive-foreground: oklch(0.98 0.01 25);
+  
+  --color-border: oklch(0.25 0.02 250);
+  --color-input: oklch(0.25 0.02 250);
+  --color-ring: oklch(0.7 0.18 160);
+  
+  --radius-lg: 0.75rem;
+  --radius-md: calc(0.75rem - 2px);
+  --radius-sm: calc(0.75rem - 4px);
+}
+
+@layer base {
+  :root {
+    --background: 250 20% 12%;
+    --foreground: 250 5% 98%;
+    --card: 250 20% 16%;
+    --card-foreground: 250 5% 98%;
+    --popover: 250 20% 16%;
+    --popover-foreground: 250 5% 98%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 160 5% 98%;
+    --secondary: 250 20% 25%;
+    --secondary-foreground: 250 5% 98%;
+    --muted: 250 20% 25%;
+    --muted-foreground: 250 5% 70%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 160 5% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 250 5% 98%;
+    --border: 250 20% 25%;
+    --input: 250 20% 25%;
+    --ring: 160 84% 39%;
+  }
+}

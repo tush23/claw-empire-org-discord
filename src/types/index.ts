@@ -421,8 +421,8 @@ export interface CompanySettings {
 }
 
 export const DEFAULT_SETTINGS: CompanySettings = {
-  companyName: "Claw-Empire",
-  ceoName: "CEO",
+  companyName: "AION",
+  ceoName: "Director",
   autoAssign: true,
   yoloMode: false,
   autoUpdateEnabled: false,

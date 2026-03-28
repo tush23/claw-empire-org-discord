@@ -70,7 +70,7 @@ description: >
 
 # ${agent.name}
 
-You are the ${agent.name} at Claw Empire.
+You are the ${agent.name} at AION.
 ${agent.desc}
 `;
 

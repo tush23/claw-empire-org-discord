@@ -3,7 +3,7 @@ import { RedditApiClient } from "./reddit.ts";
 
 describe("RedditApiClient", () => {
   const mockToken = "test-token";
-  const mockUserAgent = "Claw-Empire/1.0";
+  const mockUserAgent = "AION/1.0";
   let client: RedditApiClient;
 
   beforeEach(() => {

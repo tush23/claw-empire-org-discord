@@ -226,7 +226,7 @@ export default function SkillsGrid({
                                 key={platform.name}
                                 className="text-[10px] px-2 py-0.5 bg-slate-800/80 border border-slate-700/50 rounded-md text-slate-400"
                               >
-                                {platform.name} <span className="text-empire-green">{platform.installs}</span>
+                                {platform.name} <span className="text-aion-green">{platform.installs}</span>
                               </span>
                             ))}
                           </div>

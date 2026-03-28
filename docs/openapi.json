@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Claw-Empire API",
+    "title": "AION API",
     "version": "1.2.4",
-    "description": "Baseline OpenAPI contract for commonly used Claw-Empire endpoints."
+    "description": "Baseline OpenAPI contract for commonly used AION endpoints."
   },
   "servers": [
     {
@@ -5346,9 +5346,9 @@
               },
               "example": {
                 "owner": "openai",
-                "repo": "climpire",
+                "repo": "aion",
                 "branch": "main",
-                "target_path": "/workspace/climpire"
+                "target_path": "/workspace/aion"
               }
             }
           }
@@ -5365,7 +5365,7 @@
                 },
                 "example": {
                   "clone_id": "clone_001",
-                  "target_path": "/workspace/climpire"
+                  "target_path": "/workspace/aion"
                 }
               }
             }
@@ -6156,8 +6156,8 @@
                 "example": {
                   "ok": true,
                   "version": "1.2.4",
-                  "app": "Claw-Empire",
-                  "dbPath": "/workspace/climpire.sqlite"
+                  "app": "AION",
+                  "dbPath": "/workspace/aion.sqlite"
                 }
               }
             }
@@ -8826,7 +8826,7 @@
                 "example": {
                   "openapi": "3.0.3",
                   "info": {
-                    "title": "Claw-Empire API"
+                    "title": "AION API"
                   }
                 }
               }

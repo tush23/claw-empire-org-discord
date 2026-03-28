@@ -41,7 +41,7 @@ describe("api client", () => {
   });
 
   it("저장된 csrf가 있어도 401 응답에서는 강제 bootstrap 후 재시도한다", async () => {
-    window.sessionStorage.setItem("claw_api_csrf_token", "stale-csrf-token");
+    window.sessionStorage.setItem("aion_api_csrf_token", "stale-csrf-token");
     const fetchMock = vi.fn();
     fetchMock
       .mockResolvedValueOnce(jsonResponse({ error: "unauthorized" }, 401))
@@ -56,7 +56,7 @@ describe("api client", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/departments");
     expect(fetchMock.mock.calls[1]?.[0]).toBe("/api/auth/session");
-    expect(window.sessionStorage.getItem("claw_api_csrf_token")).toBe("csrf-new");
+    expect(window.sessionStorage.getItem("aion_api_csrf_token")).toBe("csrf-new");
   });
 
   it("createDepartment가 JSON body로 POST 요청을 보낸다", async () => {
@@ -200,7 +200,7 @@ describe("api client", () => {
 
     expect(ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(window.sessionStorage.getItem("claw_api_auth_token")).toBe("refreshed-token");
+    expect(window.sessionStorage.getItem("aion_api_auth_token")).toBe("refreshed-token");
   });
 
   it("세션 부트스트랩 csrf 토큰을 저장하고 mutation 요청에 헤더를 붙인다", async () => {
@@ -223,7 +223,7 @@ describe("api client", () => {
   });
 
   it("bootstrapSession force 옵션은 저장된 csrf가 있어도 세션을 다시 확인한다", async () => {
-    window.sessionStorage.setItem("claw_api_csrf_token", "stale-csrf-token");
+    window.sessionStorage.setItem("aion_api_csrf_token", "stale-csrf-token");
     const fetchMock = vi.fn();
     fetchMock.mockResolvedValueOnce(jsonResponse({ ok: true, csrf_token: "csrf-fresh" }, 200));
     vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
@@ -234,6 +234,6 @@ describe("api client", () => {
     expect(ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/auth/session");
-    expect(window.sessionStorage.getItem("claw_api_csrf_token")).toBe("csrf-fresh");
+    expect(window.sessionStorage.getItem("aion_api_csrf_token")).toBe("csrf-fresh");
   });
 });

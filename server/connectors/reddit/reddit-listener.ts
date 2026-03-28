@@ -97,7 +97,7 @@ export class RedditListener {
     const res = await this.fetchImpl(url, {
       headers: { 
         Authorization: `Bearer ${this.accessToken}`,
-        'User-Agent': 'Claw-Empire/1.0'
+        'User-Agent': 'AION/1.0'
       },
     })
     if (!res.ok) {

@@ -104,7 +104,7 @@ export class RedditConnector implements IConnector {
     const doFetch = () => fetch(url, {
       ...options,
       headers: {
-        'User-Agent': 'Claw-Empire/1.0',
+        'User-Agent': 'AION/1.0',
         ...((options.headers as any) ?? {}),
         Authorization: `Bearer ${this.credentials!.accessToken}`,
       },

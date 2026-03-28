@@ -1,9 +1,9 @@
 # Implementation Plan: AION (Autonomous Intelligent Organizational Network)
 
-This plan outlines the complete professional rebranding and structural migration of "Claw-Empire" to **AION**.
+This plan outlines the complete professional rebranding and structural migration of "AION" to **AION**.
 
 ## Objective
-- **Complete Rebranding:** Replace all instances of "Claw-Empire" and "Climpire" with **AION**.
+- **Complete Rebranding:** Replace all instances of "AION" and "AION" with **AION**.
 - **Professional Aesthetic:** Implement the "Emerald-SaaS" design system.
 - **Structural Overhaul:** Transition to a "Command Center" layout with a collapsible sidebar and breadcrumb navigation.
 - **Tone Shift:** Update all UI labels, tooltips, and documentation to "Enterprise-grade."
@@ -11,9 +11,9 @@ This plan outlines the complete professional rebranding and structural migration
 ## Implementation Steps
 
 ### Phase 1: Global Brand Migration (The "AION" Pivot)
-1.  **Codebase Search & Replace:** Systematically replace "Claw-Empire" and "Climpire" (case-sensitive) in `src/`, `server/`, `scripts/`, and `package.json`.
-2.  **Storage Key Migration:** Update `localStorage` keys (e.g., `climpire_theme` -> `aion_theme`) with a migration script.
-3.  **Asset Replacement:** Swap `claw-empire.svg` and `ceo-lobster.png` with new minimalist AION logos.
+1.  **Codebase Search & Replace:** Systematically replace "AION" and "AION" (case-sensitive) in `src/`, `server/`, `scripts/`, and `package.json`.
+2.  **Storage Key Migration:** Update `localStorage` keys (e.g., `aion_theme` -> `aion_theme`) with a migration script.
+3.  **Asset Replacement:** Swap `aion.svg` and `ceo-lobster.png` with new minimalist AION logos.
 
 ### Phase 2: Design Foundation (Emerald-SaaS)
 1.  **CSS Tokens:** Initialize `src/styles/theme.css` with professional HSL semantic tokens.

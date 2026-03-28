@@ -1,7 +1,7 @@
 # Implementation Plan: AION Organizational Onboarding
 
 ## Objective
-Implement a guided onboarding flow in the Claw-Empire Web UI to connect a local folder as an AION organization, featuring automatic structural discovery and optional bootstrapping (scaffolding).
+Implement a guided onboarding flow in the AION Web UI to connect a local folder as an AION organization, featuring automatic structural discovery and optional bootstrapping (scaffolding).
 
 ---
 

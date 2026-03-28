@@ -54,51 +54,44 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
 
   return (
     <aside
-      className={`flex h-full flex-col backdrop-blur-sm transition-all duration-300 ${collapsed ? "w-16" : "w-48"}`}
-      style={{ background: "var(--th-bg-sidebar)", borderRight: "1px solid var(--th-border)" }}
+      className={`flex h-full flex-col bg-slate-900 border-r border-slate-800 transition-all duration-300 ${collapsed ? "w-16" : "w-56"}`}
     >
       {/* Logo */}
-      <div
-        className="flex items-center gap-2 px-3 py-4"
-        style={{ borderBottom: "1px solid var(--th-border)", boxShadow: "0 4px 12px rgba(59, 130, 246, 0.06)" }}
-      >
+      <div className="flex items-center gap-2 px-4 py-6 border-b border-slate-800/50">
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity overflow-hidden"
         >
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 relative overflow-visible">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
             <img
-              src="/sprites/ceo-lobster.png"
-              alt={tr("CEO", "CEO")}
-              className="w-8 h-8 object-contain"
-              style={{ imageRendering: "pixelated" }}
+              src="/aion-logo.svg"
+              alt="AION"
+              className="w-6 h-6 object-contain"
             />
-            <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 text-[10px] leading-none drop-shadow">👑</span>
           </div>
           {!collapsed && (
-            <div className="overflow-hidden">
-              <div className="text-sm font-bold truncate" style={{ color: "var(--th-text-heading)" }}>
-                {settings.companyName}
-              </div>
-              <div className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
-                👑 {settings.ceoName}
-              </div>
+            <div className="text-left">
+              <div className="text-sm font-bold text-slate-100 tracking-tight">AION</div>
+              <div className="text-[10px] text-emerald-500/70 font-medium uppercase tracking-widest">Command</div>
             </div>
           )}
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-2 space-y-0.5 px-2">
+      <nav className="flex-1 py-4 space-y-1 px-3 overflow-y-auto overflow-x-hidden">
         {NAV_ITEMS.map((item) => (
           <button
             key={item.view}
             onClick={() => onChangeView(item.view)}
-            className={`sidebar-nav-item ${
-              currentView === item.view ? "active font-semibold shadow-sm shadow-blue-500/10" : ""
+            title={collapsed ? navLabels[item.view] : ""}
+            className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-all group ${
+              currentView === item.view 
+                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.05)]" 
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent"
             }`}
           >
-            <span className="text-base shrink-0">
+            <span className={`text-lg shrink-0 transition-transform group-hover:scale-110 ${currentView === item.view ? "scale-110" : ""}`}>
               {item.sprite ? (
                 <img
                   src={item.sprite}
@@ -110,9 +103,9 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
                 item.icon
               )}
             </span>
-            {!collapsed && <span>{navLabels[item.view]}</span>}
+            {!collapsed && <span className="font-medium truncate">{navLabels[item.view]}</span>}
             {item.view === "connectors" && pendingDrafts > 0 && (
-              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white shadow-lg ${collapsed ? 'absolute top-1 right-1' : ''}`}>
+              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
                 {pendingDrafts}
               </span>
             )}
@@ -120,45 +113,33 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
         ))}
       </nav>
 
-      {/* Department quick stats */}
+      {/* User Context (Replacing Department Stats for now or making it sleeker) */}
       {!collapsed && (
-        <div className="px-3 py-2" style={{ borderTop: "1px solid var(--th-border)" }}>
-          <div
-            className="text-[10px] uppercase font-semibold mb-1.5 tracking-wider"
-            style={{ color: "var(--th-text-muted)" }}
-          >
-            {tr("부서 현황", "Department Status", "部門状況", "部门状态")}
+        <div className="px-4 py-4 border-t border-slate-800/50">
+          <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-800/30 border border-slate-700/30">
+            <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-emerald-400 border border-emerald-500/20">
+              {settings.ceoName?.charAt(0) || "D"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] font-semibold text-slate-200 truncate">{settings.ceoName || "Director"}</div>
+              <div className="text-[9px] text-slate-500 uppercase tracking-tighter">System Administrator</div>
+            </div>
           </div>
-          {departments.map((d) => {
-            const deptAgents = agents.filter((a) => a.department_id === d.id);
-            const working = deptAgents.filter((a) => a.status === "working").length;
-            return (
-              <div
-                key={d.id}
-                className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-[var(--th-bg-surface-hover)] transition-colors"
-                style={{ color: "var(--th-text-secondary)" }}
-              >
-                <span>{d.icon}</span>
-                <span className="flex-1 truncate">{localeName(locale, d)}</span>
-                <span className={working > 0 ? "text-blue-400 font-medium" : ""}>
-                  {working}/{deptAgents.length}
-                </span>
-              </div>
-            );
-          })}
         </div>
       )}
 
       {/* Status bar */}
-      <div className="px-3 py-2.5" style={{ borderTop: "1px solid var(--th-border)" }}>
-        <div className="flex items-center gap-2">
-          <div className={`w-2.5 h-2.5 rounded-full ${connected ? "bg-green-500 animate-pulse" : "bg-red-500"}`} />
+      <div className="px-4 py-3 border-t border-slate-800/50 bg-slate-900/50">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse" : "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]"}`} />
+          </div>
           {!collapsed && (
-            <div className="text-[10px]" style={{ color: "var(--th-text-muted)" }}>
-              {connected
-                ? tr("연결됨", "Connected", "接続中", "已连接")
-                : tr("연결 끊김", "Disconnected", "接続なし", "已断开")}{" "}
-              · {workingCount}/{totalAgents} {tr("근무중", "working", "稼働中", "工作中")}
+            <div className="text-[10px] font-medium text-slate-500 flex flex-col">
+              <span className={connected ? "text-emerald-500/80" : "text-red-400/80"}>
+                {connected ? tr("온라인", "Network Online") : tr("오프라인", "Network Offline")}
+              </span>
+              <span className="opacity-60">{workingCount}/{totalAgents} Active Nodes</span>
             </div>
           )}
         </div>

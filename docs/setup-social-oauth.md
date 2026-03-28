@@ -1,6 +1,6 @@
 # OAuth 2.0 Setup Guide for Social & Productivity Integrations (2026)
 
-This guide provides step-by-step instructions for obtaining the required OAuth **Client ID** and **Client Secret** for the social media and Google Sheets integrations in Claw-Empire.
+This guide provides step-by-step instructions for obtaining the required OAuth **Client ID** and **Client Secret** for the social media and Google Sheets integrations in AION.
 
 ---
 
@@ -33,7 +33,7 @@ This guide provides step-by-step instructions for obtaining the required OAuth *
 1.  **Portal:** Go to [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps).
 2.  **Create App:** Click **"are you a developer? create an app..."**.
 3.  **Details:**
-    *   **Name:** Claw-Empire.
+    *   **Name:** AION.
     *   **App Type:** Select **web app**.
     *   **redirect uri:** `http://localhost:8790/api/oauth/callback/reddit`.
 4.  **Credentials:** 

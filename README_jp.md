@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/claw-empire.svg" width="80" alt="Claw-Empire" />
+  <img src="public/aion.svg" width="80" alt="AION" />
 </p>
 
-<h1 align="center">Claw-Empire</h1>
+<h1 align="center">AION</h1>
 
 <p align="center">
   <strong>CEOデスクからAIエージェント帝国を指揮しよう</strong><br>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.3-blue" alt="Releases" />
-  <a href="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/GreenSheep01201/aion/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/aion/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node.js 22+" />
   <img src="https://img.shields.io/badge/license-Apache%202.0-orange" alt="License" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="Platform" />
@@ -22,8 +22,8 @@
   <a href="#クイックスタート">クイックスタート</a> &middot;
   <a href="#ai-installation-guide">AIインストール</a> &middot;
   <a href="docs/releases/v2.0.3.md">リリースノート</a> &middot;
-  <a href="#openclaw-integration">OpenClaw連携</a> &middot;
-  <a href="#direct-messenger-without-openclaw">直接メッセンジャー</a> &middot;
+  <a href="#aion-core-integration">AION Core連携</a> &middot;
+  <a href="#direct-messenger-without-aion-core">直接メッセンジャー</a> &middot;
   <a href="#dollar-command-logic">$ コマンド</a> &middot;
   <a href="#機能一覧">機能一覧</a> &middot;
   <a href="#スクリーンショット">スクリーンショット</a> &middot;
@@ -42,11 +42,11 @@
 
 ---
 
-## Claw-Empireとは？
+## AIONとは？
 
-Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコーディングアシスタントを、完全にシミュレートされた**仮想ソフトウェア会社**へと変革します。あなたがCEOです。AIエージェントたちが社員として働きます。部署をまたいで協力し、会議を開き、タスクを完遂し、レベルアップしていく様子を、魅力的なピクセルアートのオフィスインターフェースを通じてリアルタイムに観察できます。
+AIONは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコーディングアシスタントを、完全にシミュレートされた**仮想ソフトウェア会社**へと変革します。あなたがCEOです。AIエージェントたちが社員として働きます。部署をまたいで協力し、会議を開き、タスクを完遂し、レベルアップしていく様子を、魅力的なピクセルアートのオフィスインターフェースを通じてリアルタイムに観察できます。
 
-### なぜClaw-Empireなのか？
+### なぜAIONなのか？
 
 - **一つのインターフェースで複数のAIエージェントを管理** — CLI/OAuth/API接続エージェントを単一のダッシュボードから一元管理
 - **ローカルファースト＆プライバシー保護** — すべてのデータはローカルに保存。SQLiteデータベースを使用し、クラウド依存ゼロ
@@ -60,8 +60,8 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 > **以下をAIコーディングエージェント（Claude Code、Codex、Gemini CLI等）に貼り付けるだけです：**
 >
 > ```
-> Install Claw-Empire following the guide at:
-> https://github.com/GreenSheep01201/claw-empire
+> Install AION following the guide at:
+> https://github.com/GreenSheep01201/aion
 > ```
 >
 > AIがこのREADMEを読んで自動的にすべてを処理します。
@@ -175,10 +175,10 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 イントロ映像の出力サンプル:
 
 <p align="center">
-  <video src="Sample_Img/claw-empire-intro.mp4" controls muted playsinline width="100%"></video>
+  <video src="Sample_Img/aion-intro.mp4" controls muted playsinline width="100%"></video>
 </p>
 
-- ファイルリンク: [`Sample_Img/claw-empire-intro.mp4`](Sample_Img/claw-empire-intro.mp4)
+- ファイルリンク: [`Sample_Img/aion-intro.mp4`](Sample_Img/aion-intro.mp4)
 
 ### PPT サンプルソース
 
@@ -213,7 +213,7 @@ Claw-Empireは **CLI**、**OAuth**、**直接APIキー** で接続されたAIコ
 | **ミーティングシステム**        | 予定・臨時ミーティング対応；AIによる議事録自動生成と複数ラウンドレビュー機能                                                                 |
 | **Git Worktree分離**            | 各エージェントは独立したgitブランチで作業し、CEO承認後にのみマージ                                                                           |
 | **多言語UI**                    | 英語、韓国語、日本語、中国語 — 自動検出または手動設定                                                                                        |
-| **メッセンジャー連携**          | Telegram、Discord、Slack等 — 内蔵の直接チャネルセッション経由で `$` CEOディレクティブ送信＆更新受信（OpenClawは任意）                        |
+| **メッセンジャー連携**          | Telegram、Discord、Slack等 — 内蔵の直接チャネルセッション経由で `$` CEOディレクティブ送信＆更新受信（AION Coreは任意）                        |
 | **PowerPointエクスポート**      | 議事録やレポートからプレゼンテーションスライドを自動生成                                                                                     |
 | **通信QAスクリプト**            | `test:comm:*` スクリプトでCLI/OAuth/API疎通を再試行・証跡ログ付きで検証                                                                      |
 | **インアプリ更新通知**          | GitHub 最新リリースを確認し、新バージョンがある場合にOS別 `git pull` 手順とリリースノートリンクを上部バナー表示                              |
@@ -258,8 +258,8 @@ git --version
 ### ステップ1: クローンしてワンクリックセットアップ
 
 ```bash
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 git submodule update --init --recursive
 bash install.sh
 ```
@@ -267,8 +267,8 @@ bash install.sh
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 git submodule update --init --recursive
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -282,23 +282,23 @@ macOS/Linux:
 [ -f .env ] && [ -f scripts/setup.mjs ] && echo "setup files ok"
 
 # AGENTSオーケストレーションルール確認
-grep -R "BEGIN claw-empire orchestration rules" ~/.openclaw/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
-grep -R "INBOX_SECRET_DISCOVERY_V2" ~/.openclaw/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
+grep -R "BEGIN aion orchestration rules" ~/.aion-core/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
+grep -R "INBOX_SECRET_DISCOVERY_V2" ~/.aion-core/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
 
-# OpenClaw inbox 必須 .env 項目確認
-grep -E '^(INBOX_WEBHOOK_SECRET|OPENCLAW_CONFIG)=' .env || true
+# AION Core inbox 必須 .env 項目確認
+grep -E '^(INBOX_WEBHOOK_SECRET|AION_CORE_CONFIG)=' .env || true
 ```
 
 Windows PowerShell:
 
 ```powershell
 if ((Test-Path .\.env) -and (Test-Path .\scripts\setup.mjs)) { "setup files ok" }
-$agentCandidates = @("$env:USERPROFILE\.openclaw\workspace\AGENTS.md", ".\AGENTS.md")
-$agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "BEGIN claw-empire orchestration rules" } }
+$agentCandidates = @("$env:USERPROFILE\.aion-core\workspace\AGENTS.md", ".\AGENTS.md")
+$agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "BEGIN aion orchestration rules" } }
 $agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "INBOX_SECRET_DISCOVERY_V2" } }
 
-# OpenClaw inbox 必須 .env 項目確認
-Get-Content .\.env | Select-String -Pattern '^(INBOX_WEBHOOK_SECRET|OPENCLAW_CONFIG)='
+# AION Core inbox 必須 .env 項目確認
+Get-Content .\.env | Select-String -Pattern '^(INBOX_WEBHOOK_SECRET|AION_CORE_CONFIG)='
 ```
 
 ### ステップ3: 起動とヘルスチェック
@@ -338,11 +338,11 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 - ヘッダー欠落/不一致の場合は `401`
 - サーバー側 `INBOX_WEBHOOK_SECRET` 未設定の場合は `503`
 
-<a id="direct-messenger-without-openclaw"></a>
+<a id="direct-messenger-without-aion-core"></a>
 
-### ステップ5: OpenClawなしでメッセンジャーを直接接続
+### ステップ5: AION Coreなしでメッセンジャーを直接接続
 
-OpenClawを使わなくても、Claw-Empire単体でメッセンジャーチャネルを直接運用できます。
+AION Coreを使わなくても、AION単体でメッセンジャーチャネルを直接運用できます。
 
 1. `Settings > チャネルメッセージ` を開きます。
 2. `新しいチャットを追加` をクリックします。
@@ -362,7 +362,7 @@ OpenClawを使わなくても、Claw-Empire単体でメッセンジャーチャ�
 - メッセンジャーセッションは SQLite（`settings.messengerChannels`）に保存されます。
 - メッセンジャートークンは保存時に AES-256-GCM で暗号化され、`OAUTH_ENCRYPTION_SECRET`（未設定時は `SESSION_SECRET`）を使用します。復号は送受信の実行時のみ行われます。
 - `.env` のメッセンジャー変数（`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SLACK_BOT_TOKEN` など）は使用しません。
-- `/api/inbox` + `INBOX_WEBHOOK_SECRET` は webhook/inbox 連携（OpenClawブリッジ含む）でのみ必要です。
+- `/api/inbox` + `INBOX_WEBHOOK_SECRET` は webhook/inbox 連携（AION Coreブリッジ含む）でのみ必要です。
 
 ---
 
@@ -380,26 +380,26 @@ OpenClawを使わなくても、Claw-Empire単体でメッセンジャーチャ�
 
 | プラットフォーム         | コマンド                                                                                                                               |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh`                                    |
-| **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/claw-empire.git; cd claw-empire; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/aion.git && cd aion && bash install.sh`                                    |
+| **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/aion.git; cd aion; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
 
 既にクローン済みの場合:
 
 | プラットフォーム         | コマンド                                                                                                         |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh`                                      |
-| **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1` |
+| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/aion-core-setup.sh`                                      |
+| **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\aion-core-setup.ps1` |
 
-### OpenClaw `.env` 必須設定（`/api/inbox` 利用時）
+### AION Core `.env` 必須設定（`/api/inbox` 利用時）
 
 チャットWebhook連携の前に、`.env` に次の2項目を設定してください。
 
 - `INBOX_WEBHOOK_SECRET=<十分に長いランダムシークレット>`
-- `OPENCLAW_CONFIG=<openclaw.json の絶対パス>`（引用符なし推奨）
+- `AION_CORE_CONFIG=<aion-core.json の絶対パス>`（引用符なし推奨）
 
-`scripts/openclaw-setup.sh` / `scripts/openclaw-setup.ps1` は `INBOX_WEBHOOK_SECRET` が未設定なら自動生成します。
+`scripts/aion-core-setup.sh` / `scripts/aion-core-setup.ps1` は `INBOX_WEBHOOK_SECRET` が未設定なら自動生成します。
 初期インストール（`bash install.sh` / `install.ps1`）でも同じセットアップスクリプトを通るため、初回から自動適用されます。
-既存クローンで `git pull` のみ実施した場合も、`pnpm dev*` / `pnpm start*` 初回実行時に必要条件で1回自動補正し、以後の再実行防止として `CLAW_MIGRATION_V1_0_5_DONE=1` を保存します。
+既存クローンで `git pull` のみ実施した場合も、`pnpm dev*` / `pnpm start*` 初回実行時に必要条件で1回自動補正し、以後の再実行防止として `AION_MIGRATION_V1_0_5_DONE=1` を保存します。
 
 `/api/inbox` はサーバー側 `INBOX_WEBHOOK_SECRET` と `x-inbox-secret` ヘッダーの完全一致が必要です。
 
@@ -413,8 +413,8 @@ OpenClawを使わなくても、Claw-Empire単体でメッセンジャーチャ�
 
 ```bash
 # 1. リポジトリをクローン
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 
 # 2. corepackでpnpmを有効化
 corepack enable
@@ -434,7 +434,7 @@ node -e "
   fs.writeFileSync(p, content.replace('__CHANGE_ME__', crypto.randomBytes(32).toString('hex')));
 "
 
-# 6. AGENTS.mdオーケストレーション規則をセットアップ（AIエージェントにClaw-Empireプロジェクトマネージャーの役割を付与）
+# 6. AGENTS.mdオーケストレーション規則をセットアップ（AIエージェントにAIONプロジェクトマネージャーの役割を付与）
 pnpm setup -- --port 8790
 
 # 7. 開発サーバーを起動
@@ -448,8 +448,8 @@ pnpm dev:local
 
 ```powershell
 # 1. リポジトリをクローン
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 
 # 2. corepackでpnpmを有効化
 corepack enable
@@ -463,7 +463,7 @@ Copy-Item .env.example .env
 # 5. ランダムな暗号化シークレットを生成
 node -e "const fs=require('fs');const crypto=require('crypto');const p='.env';const c=fs.readFileSync(p,'utf8');fs.writeFileSync(p,c.replace('__CHANGE_ME__',crypto.randomBytes(32).toString('hex')))"
 
-# 6. AGENTS.mdオーケストレーション規則をセットアップ（AIエージェントにClaw-Empireプロジェクトマネージャーの役割を付与）
+# 6. AGENTS.mdオーケストレーション規則をセットアップ（AIエージェントにAIONプロジェクトマネージャーの役割を付与）
 pnpm setup -- --port 8790
 
 # 7. 開発サーバーを起動
@@ -477,7 +477,7 @@ pnpm dev:local
 `pnpm setup` コマンドはAIエージェントの `AGENTS.md` ファイルに**CEOディレクティブオーケストレーション規則**を注入します。これによりAIコーディングエージェント（Claude Code、Codex等）が以下を実行できるようになります：
 
 - `$` プレフィックス **CEOディレクティブ** の解釈と優先タスクの委任
-- Claw-Empire REST APIを呼び出してタスク作成、エージェント割り当て、ステータス報告
+- AION REST APIを呼び出してタスク作成、エージェント割り当て、ステータス報告
 - 安全な並行開発のための独立したgit worktree環境での作業
 
 ```bash
@@ -491,32 +491,32 @@ pnpm setup -- --agents-path /path/to/your/AGENTS.md
 pnpm setup -- --port 8790
 ```
 
-<a id="openclaw-integration"></a>
+<a id="aion-core-integration"></a>
 
-### OpenClaw連携セットアップ（Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage）
+### AION Core連携セットアップ（Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage）
 
-`install.sh` / `install.ps1`（または `scripts/openclaw-setup.*`）は、可能な場合に `OPENCLAW_CONFIG` を自動検出して `.env` に設定します。
+`install.sh` / `install.ps1`（または `scripts/aion-core-setup.*`）は、可能な場合に `AION_CORE_CONFIG` を自動検出して `.env` に設定します。
 
-推奨 `.env` 形式: `OPENCLAW_CONFIG` は絶対パス（引用符なし推奨）。
+推奨 `.env` 形式: `AION_CORE_CONFIG` は絶対パス（引用符なし推奨）。
 `v1.0.5` では互換性のため、引用符と先頭 `~` もランタイムで正規化します。
 
 デフォルトパス:
 
 | OS                | パス                                    |
 | ----------------- | --------------------------------------- |
-| **macOS / Linux** | `~/.openclaw/openclaw.json`             |
-| **Windows**       | `%USERPROFILE%\.openclaw\openclaw.json` |
+| **macOS / Linux** | `~/.aion-core/aion-core.json`             |
+| **Windows**       | `%USERPROFILE%\.aion-core\aion-core.json` |
 
 手動実行:
 
 ```bash
 # macOS / Linux
-bash scripts/openclaw-setup.sh --openclaw-config ~/.openclaw/openclaw.json
+bash scripts/aion-core-setup.sh --aion-core-config ~/.aion-core/aion-core.json
 ```
 
 ```powershell
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1 -OpenClawConfig "$env:USERPROFILE\.openclaw\openclaw.json"
+powershell -ExecutionPolicy Bypass -File .\scripts\aion-core-setup.ps1 -AION CoreConfig "$env:USERPROFILE\.aion-core\aion-core.json"
 ```
 
 セッション確認:
@@ -527,9 +527,9 @@ curl -s http://127.0.0.1:8790/api/gateway/targets
 
 <a id="dollar-command-logic"></a>
 
-### `$` コマンドによるOpenClawチャット依頼ロジック
+### `$` コマンドによるAION Coreチャット依頼ロジック
 
-チャットメッセージが `$` で始まる場合、Claw-EmpireはCEOディレクティブとして扱います。
+チャットメッセージが `$` で始まる場合、AIONはCEOディレクティブとして扱います。
 
 1. オーケストレーターがチームリーダー会議を開くか確認します。
 2. オーケストレーターが作業対象のプロジェクト（`project_path` または `project_context`）を確認します。
@@ -555,7 +555,7 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 curl -X POST http://127.0.0.1:8790/api/inbox \
   -H "content-type: application/json" \
   -H "x-inbox-secret: $INBOX_WEBHOOK_SECRET" \
-  -d '{"source":"telegram","author":"ceo","text":"$本番ログイン不具合を今すぐホットフィックス","skipPlannedMeeting":true,"project_context":"既存の climpire プロジェクト"}'
+  -d '{"source":"telegram","author":"ceo","text":"$本番ログイン不具合を今すぐホットフィックス","skipPlannedMeeting":true,"project_context":"既存の aion プロジェクト"}'
 ```
 
 ブラウザで開く：
@@ -579,8 +579,8 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 | `HOST`                              | 任意                        | バインドアドレス（デフォルト: `127.0.0.1`）                                                   |
 | `API_AUTH_TOKEN`                    | 推奨                        | ループバック以外のAPI/WebSocketアクセス向けBearerトークン                                     |
 | `INBOX_WEBHOOK_SECRET`              | **`/api/inbox` 利用時必須** | `x-inbox-secret` ヘッダーと一致させる共有シークレット                                         |
-| `OPENCLAW_CONFIG`                   | OpenClaw利用時推奨          | ゲートウェイターゲット検出/チャット連携で使う `openclaw.json` の絶対パス                      |
-| `DB_PATH`                           | 任意                        | SQLiteデータベースパス（デフォルト: `./claw-empire.sqlite`）                                  |
+| `AION_CORE_CONFIG`                   | AION Core利用時推奨          | ゲートウェイターゲット検出/チャット連携で使う `aion-core.json` の絶対パス                      |
+| `DB_PATH`                           | 任意                        | SQLiteデータベースパス（デフォルト: `./aion.sqlite`）                                  |
 | `LOGS_DIR`                          | 任意                        | ログディレクトリ（デフォルト: `./logs`）                                                      |
 | `OAUTH_GITHUB_CLIENT_ID`            | 任意                        | GitHub OAuth Appクライアント ID                                                               |
 | `OAUTH_GITHUB_CLIENT_SECRET`        | 任意                        | GitHub OAuth Appクライアントシークレット                                                      |
@@ -589,13 +589,13 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 | `OPENAI_API_KEY`                    | 任意                        | OpenAI APIキー（Codex用）                                                                     |
 | `REVIEW_MEETING_ONESHOT_TIMEOUT_MS` | 任意                        | 会議 one-shot タイムアウト（ミリ秒）。既定値 `65000`、後方互換として `600` 以下は秒として解釈 |
 | `UPDATE_CHECK_ENABLED`              | 任意                        | インアプリ更新確認バナーを有効化（デフォルト `1`、`0` で無効）                                |
-| `UPDATE_CHECK_REPO`                 | 任意                        | 更新確認に使う GitHub リポジトリスラッグ（デフォルト: `GreenSheep01201/claw-empire`）         |
+| `UPDATE_CHECK_REPO`                 | 任意                        | 更新確認に使う GitHub リポジトリスラッグ（デフォルト: `GreenSheep01201/aion`）         |
 | `UPDATE_CHECK_TTL_MS`               | 任意                        | 更新確認キャッシュ TTL（ミリ秒、デフォルト: `1800000`）                                       |
 | `UPDATE_CHECK_TIMEOUT_MS`           | 任意                        | GitHub リクエストタイムアウト（ミリ秒、デフォルト: `4000`）                                   |
 | `AUTO_UPDATE_ENABLED`               | 任意                        | `settings.autoUpdateEnabled` が未設定時に使う自動更新の既定値（デフォルト `0`）               |
 
 `API_AUTH_TOKEN` を有効化した場合、リモートブラウザクライアントは実行時にトークンを入力します。トークンは `sessionStorage` のみに保存され、Viteビルド成果物には埋め込まれません。
-`OPENCLAW_CONFIG` は絶対パス推奨で、`v1.0.5` では引用符/先頭 `~` も自動正規化されます。
+`AION_CORE_CONFIG` は絶対パス推奨で、`v1.0.5` では引用符/先頭 `~` も自動正規化されます。
 
 ---
 
@@ -662,7 +662,7 @@ QA_API_AUTH_TOKEN="<API_AUTH_TOKEN>" pnpm run test:qa:project-path
 
 ### インアプリ更新バナー
 
-GitHub により新しいリリースが公開されると、Claw-Empire は UI 上部に pull 手順とリリースノートリンク付きバナーを表示します。
+GitHub により新しいリリースが公開されると、AION は UI 上部に pull 手順とリリースノートリンク付きバナーを表示します。
 
 - Windows PowerShell: `git pull; pnpm install`
 - macOS/Linux シェル: `git pull && pnpm install`
@@ -685,7 +685,7 @@ GitHub により新しいリリースが公開されると、Claw-Empire は UI 
 
 ## プロバイダー設定（CLI / OAuth / API）
 
-Claw-Empireは次の3種類のプロバイダー接続に対応しています：
+AIONは次の3種類のプロバイダー接続に対応しています：
 
 - **CLIツール** — ローカルCLIをインストールしてプロセス実行
 - **OAuthアカウント** — 対応プロバイダーを安全なトークン連携で接続
@@ -710,7 +710,7 @@ CLIモードを利用する場合は、少なくとも一つをインストー�
 ## プロジェクト構成
 
 ```
-claw-empire/
+aion/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml             # PR CI（Unicodeガード、format、lint、test）
@@ -736,13 +736,13 @@ claw-empire/
 ├── scripts/
 │   ├── setup.mjs             # 環境/ブートストラップ設定
 │   ├── auto-apply-v1.0.5.mjs # 起動時マイグレーション補助
-│   ├── openclaw-setup.sh     # ワンクリックセットアップ（macOS/Linux）
-│   ├── openclaw-setup.ps1    # ワンクリックセットアップ（Windows PowerShell）
+│   ├── aion-core-setup.sh     # ワンクリックセットアップ（macOS/Linux）
+│   ├── aion-core-setup.ps1    # ワンクリックセットアップ（Windows PowerShell）
 │   ├── prepare-e2e-runtime.mjs
 │   ├── preflight-public.sh   # リリース前セキュリティチェック
 │   └── generate-architecture-report.mjs
-├── install.sh                # scripts/openclaw-setup.sh のラッパー
-├── install.ps1               # scripts/openclaw-setup.ps1 のラッパー
+├── install.sh                # scripts/aion-core-setup.sh のラッパー
+├── install.ps1               # scripts/aion-core-setup.ps1 のラッパー
 ├── docs/                     # 設計・アーキテクチャドキュメント
 ├── AGENTS.md                 # ローカルエージェント/オーケストレーション規則
 ├── CONTRIBUTING.md           # ブランチ/PR/レビュー方針
@@ -755,7 +755,7 @@ claw-empire/
 
 ## セキュリティ
 
-Claw-Empireはセキュリティを重視した設計になっています：
+AIONはセキュリティを重視した設計になっています：
 
 - **ローカルファーストアーキテクチャ** — すべてのデータをSQLiteにローカル保存；外部クラウドサービス不要
 - **OAuth + メッセンジャートークンの暗号化** — ユーザーのOAuthトークンとメッセンジャーチャネルトークンは**サーバー側のSQLiteにのみ保存**され、AES-256-GCM + `OAUTH_ENCRYPTION_SECRET`（`SESSION_SECRET` フォールバック）で暗号化されます。ブラウザにリフレッシュトークンが渡ることはありません
@@ -802,6 +802,6 @@ Claw-Empireはセキュリティを重視した設計になっています：
 
 **ピクセルと情熱で作られています。**
 
-_Claw-Empire — AIエージェントたちが働く場所。_
+_AION — AIエージェントたちが働く場所。_
 
 </div>

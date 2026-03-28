@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-AION is a high-performance Autonomous AI Organizational System. This design specification shifts the platform from its "Claw-Empire" origins to a professional, enterprise-grade interface. The system prioritizes space utilization, data clarity, and dynamic user customization.
+AION is a high-performance Autonomous AI Organizational System. This design specification shifts the platform from its "AION" origins to a professional, enterprise-grade interface. The system prioritizes space utilization, data clarity, and dynamic user customization.
 
 ---
 

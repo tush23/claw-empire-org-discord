@@ -14,7 +14,7 @@ describe('Marketing Schemas', () => {
     const valid = {
       date: '2026-03-28',
       platform: 'x',
-      brief: 'Post about Claw-Empire',
+      brief: 'Post about AION',
       status: 'pending'
     };
     expect(calendarSchema.parse(valid)).toMatchObject(valid);

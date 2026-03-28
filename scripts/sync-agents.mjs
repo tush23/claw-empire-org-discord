@@ -19,7 +19,7 @@
  *   --clear-db    Cascade-delete ALL agents, departments, and associated data,
  *                 then re-seed from scratch (Zero-State reset).
  *   --dry-run     Preview planned changes without touching the DB.
- *   --db=<path>   Override DB file path (default: claw-empire.sqlite in repo root).
+ *   --db=<path>   Override DB file path (default: aion.sqlite in repo root).
  *   --agents=<path> Override agents root dir (default: agents/ in repo root).
  *   --help, -h    Show this help text.
  */
@@ -41,7 +41,7 @@ const clearDb = argSet.has("--clear-db");
 const dryRun = argSet.has("--dry-run");
 const dbArg = argv.find((a) => a.startsWith("--db="));
 const agentsArg = argv.find((a) => a.startsWith("--agents="));
-const dbPath = dbArg ? dbArg.slice(5).trim() : (process.env.DB_PATH ?? path.join(repoRoot, "claw-empire.sqlite"));
+const dbPath = dbArg ? dbArg.slice(5).trim() : (process.env.DB_PATH ?? path.join(repoRoot, "aion.sqlite"));
 const agentsRoot = agentsArg ? agentsArg.slice(9).trim() : path.join(repoRoot, "agents");
 
 if (argSet.has("--help") || argSet.has("-h")) {
@@ -57,7 +57,7 @@ Options:
   --clear-db       Cascade-delete ALL agents, departments, and associated data
                    then re-seed from scratch ("Zero-State" before sync).
   --dry-run        Preview what would be inserted/updated without writing.
-  --db=PATH        Override DB path (default: claw-empire.sqlite)
+  --db=PATH        Override DB path (default: aion.sqlite)
   --agents=PATH    Override agents root dir (default: agents/)
 `);
   process.exit(0);
@@ -274,7 +274,7 @@ function discoverAgents(dir, deptSlug, results = [], warnings = [], deptDirs = {
 
 // ─── Main ────────────────────────────────────────────────────────────────────────
 console.log("╔══════════════════════════════════════════════════════════╗");
-console.log("║  Claw-Empire · Agent Sync (Filesystem Source of Truth)  ║");
+console.log("║  AION · Agent Sync (Filesystem Source of Truth)  ║");
 console.log("╚══════════════════════════════════════════════════════════╝");
 console.log(`Agents: ${agentsRoot}`);
 console.log(`DB:     ${dbPath}`);

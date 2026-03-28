@@ -1,4 +1,4 @@
-# Claw-Empire: Comprehensive Analysis & Improvement Plan
+# AION: Comprehensive Analysis & Improvement Plan
 > Version 2.0.3 → v3.0 Roadmap | Generated: 2026-03-12
 
 ---
@@ -24,9 +24,9 @@
 
 ## 1. System Overview & Current State
 
-### What Claw-Empire Is Today
+### What AION Is Today
 
-Claw-Empire is an **AI-agent office simulator** that orchestrates multiple CLI and OAuth-connected AI providers (Claude, Codex, Gemini, Copilot, OpenCode, Antigravity, HTTP agents) as a virtual company with pixel-art office visualization. It is the most feature-complete multi-agent project management system of its kind.
+AION is an **AI-agent office simulator** that orchestrates multiple CLI and OAuth-connected AI providers (Claude, Codex, Gemini, Copilot, OpenCode, Antigravity, HTTP agents) as a virtual company with pixel-art office visualization. It is the most feature-complete multi-agent project management system of its kind.
 
 ### Tech Stack
 - **Frontend**: React 19 + Vite 7 + Tailwind CSS 4 + TypeScript + React Router 7 + PixiJS 8
@@ -882,7 +882,7 @@ interface ClawPlugin {
   components?: Record<string, React.ComponentType>;
 }
 ```
-Plugins loaded from `~/.claw-empire/plugins/`. Examples: Slack plugin, Notion plugin, custom workflow pack plugin.
+Plugins loaded from `~/.aion/plugins/`. Examples: Slack plugin, Notion plugin, custom workflow pack plugin.
 
 ### 12.4 OpenTelemetry Tracing
 Add distributed tracing for complex multi-agent workflows:
@@ -938,7 +938,7 @@ Core PM features that unlock real professional workflows.
 ---
 
 ### Phase 3 — Intelligence Layer (v2.3, ~3 weeks)
-AI-powered features that set Claw-Empire apart from conventional PM tools.
+AI-powered features that set AION apart from conventional PM tools.
 
 | # | Item                                  | Impact      | Effort | Status |
 |---|---------------------------------------|-------------|--------|--------|
@@ -1073,5 +1073,5 @@ if (siblings.length > 0 && siblings.every(s => s.status === 'done')) {
 
 ---
 
-*Document generated from analysis of Claw-Empire v2.0.3 codebase — 2026-03-12*
+*Document generated from analysis of AION v2.0.3 codebase — 2026-03-12*
 *Phase 1 complete — all 9 items shipped. Next review: after Phase 2 completion*

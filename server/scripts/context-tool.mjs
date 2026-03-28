@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Claw-Empire Agent Tool: Project Context Ledger
+ * AION Agent Tool: Project Context Ledger
  * 
  * Provides AI agents with access to Tier 2 (Warm Memory) data:
  * - Project Summaries (Latest snapshot of project state)
@@ -33,7 +33,7 @@ for (let i = 1; i < args.length; i += 2) {
 }
 
 const projectId = argMap["project-id"];
-const dbPath = argMap["db-path"] || path.join(process.cwd(), "claw-empire.sqlite");
+const dbPath = argMap["db-path"] || path.join(process.cwd(), "aion.sqlite");
 const typeFilter = argMap["type"];
 
 if (!projectId) {

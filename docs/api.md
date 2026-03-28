@@ -1,6 +1,6 @@
 # API Contract Baseline
 
-This document defines a contributor-facing API baseline for Claw-Empire.
+This document defines a contributor-facing API baseline for AION.
 It is intentionally compact and focused on frequently used endpoints.
 Current baseline target: `v1.2.4` (local snapshot, 2026-03-07).
 
@@ -55,7 +55,7 @@ Messenger channel settings are stored in `settings.key = "messengerChannels"` an
   - `enabled` (default true)
   - `agentId` (optional, binds session to a specific agent for direct chat/task routing)
 
-Supported channel ids (OpenClaw parity):
+Supported channel ids (AION Core parity):
 
 - `telegram`
 - `whatsapp`
@@ -70,7 +70,7 @@ Runtime behavior highlights:
 - Task report relays are route-pinned to the task's originating messenger target (`[messenger-route]` audit marker in task logs).
 - Channel spread is prevented for route-pinned task reports.
 - Typing indicators are emitted during direct-chat generation for Telegram/Discord; other channels are no-op.
-- Native direct send runtime exists for all OpenClaw-parity channels (`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`).
+- Native direct send runtime exists for all AION Core-parity channels (`telegram`, `whatsapp`, `discord`, `googlechat`, `slack`, `signal`, `imessage`).
 - Per-channel setup requirements differ (e.g., WhatsApp Cloud API token + phone number id, Google Chat webhook URL or `key|token`, Signal RPC base URL, macOS iMessage runtime).
 - New project creation path in direct-chat escalation is restricted by `PROJECT_PATH_ALLOWED_ROOTS`.
 

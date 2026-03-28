@@ -6,6 +6,7 @@ export type ConnectorPlatform =
   | 'linkedin'
   | 'threads'
   | 'research'
+  | 'github'
 
 export type ConnectorCapability =
   | 'publish'

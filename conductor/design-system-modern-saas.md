@@ -1,9 +1,9 @@
 # Implementation Plan: AION (Autonomous Intelligent Organizational Network)
 
-This plan outlines the complete professional rebranding and structural migration of "Claw-Empire" to **AION**, a high-performance Autonomous AI Organizational System.
+This plan outlines the complete professional rebranding and structural migration of "AION" to **AION**, a high-performance Autonomous AI Organizational System.
 
 ## Objective
-- **Complete Rebranding:** Replace all instances of "Claw-Empire" and "Climpire" with **AION**.
+- **Complete Rebranding:** Replace all instances of "AION" and "AION" with **AION**.
 - **Professional Aesthetic:** Implement the "Emerald-SaaS" design system (Shadcn/UI + Tailwind v4).
 - **Structural Overhaul:** Transition from an "Office Sim" to a "Command Center" layout with a collapsible sidebar and breadcrumb navigation.
 - **Tone Shift:** Update all UI labels, tooltips, and documentation from "Game-like" (Empire, CEO, Lobster) to "Enterprise-grade" (Organization, Director, AION).
@@ -11,13 +11,13 @@ This plan outlines the complete professional rebranding and structural migration
 ## Implementation Steps
 
 ### Phase 1: Global Brand Migration (The "AION" Pivot)
-1.  **Codebase Search & Replace:** Systematically replace "Claw-Empire" and "Climpire" (case-sensitive) in:
+1.  **Codebase Search & Replace:** Systematically replace "AION" and "AION" (case-sensitive) in:
     *   `src/` (UI labels, constants, storage keys).
     *   `server/` (Logs, DB paths, environment variables).
     *   `scripts/` (Setup and sync scripts).
     *   `package.json` (Project metadata).
-2.  **Storage Key Migration:** Update `localStorage` keys (e.g., `climpire_theme` -> `aion_theme`) with a migration script to prevent user data loss.
-3.  **Asset Replacement:** Swap `claw-empire.svg` and `ceo-lobster.png` with a new, minimalist **AION** logo (Professional geometric mark).
+2.  **Storage Key Migration:** Update `localStorage` keys (e.g., `aion_theme` -> `aion_theme`) with a migration script to prevent user data loss.
+3.  **Asset Replacement:** Swap `aion.svg` and `ceo-lobster.png` with a new, minimalist **AION** logo (Professional geometric mark).
 
 ### Phase 2: Design Foundation (Emerald-SaaS)
 1.  **CSS Tokens:** Initialize `src/styles/theme.css` with professional HSL semantic tokens using the Emerald palette.

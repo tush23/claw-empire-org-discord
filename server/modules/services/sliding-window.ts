@@ -20,7 +20,7 @@ export function createSlidingWindowService() {
   function processMessages(messages: StoredMessage[], options: SlidingWindowOptions): SlidingWindowResult {
     // 1. Build System Prompt (Anchoring rules)
     const systemPrompt = `
-You are an AI assistant for Claw-Empire.
+You are an AI assistant for AION.
 Please adhere to the following project guidelines:
 
 ### Product Definition

@@ -24,7 +24,7 @@ export function createSocialTools(deps: CreateSocialToolsDeps) {
       return new InstagramApiClient(token.accessToken, token.id);
     }
     if (provider === "reddit") {
-      return new RedditApiClient(token.accessToken, "Claw-Empire/1.0");
+      return new RedditApiClient(token.accessToken, "AION/1.0");
     }
     if (provider === "threads") {
       if (!token.id) throw new Error("Threads user ID missing from credential.");

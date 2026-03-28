@@ -8,7 +8,7 @@ This track introduces connections to major social media platforms (X, Instagram,
 ### 1. Authentication & Connection Management
 - **Mechanism:** Implement standard OAuth 2.0 flows for all supported platforms (X, Instagram, Reddit, Threads, Google).
 - **Storage:** Securely store OAuth tokens, refresh tokens, and connection states within the existing SQLite database.
-- **UI Management:** Provide a unified UI within the Claw-Empire dashboard for users to authorize, manage, and revoke access to these external platforms.
+- **UI Management:** Provide a unified UI within the AION dashboard for users to authorize, manage, and revoke access to these external platforms.
 
 ### 2. Social Media Capabilities (X, Instagram, Reddit, Threads)
 - **Outbound Posting:** Agents must be able to publish text, links, and media (if supported by the platform API) directly to connected accounts.

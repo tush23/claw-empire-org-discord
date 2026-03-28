@@ -84,15 +84,15 @@ function persistActiveProjectContextIfPresent(
 const buildAgentUpgradeRequiredPayload = () => {
   const repoRoot = process.cwd();
   const installerPaths = {
-    mac_linux: path.join(repoRoot, "scripts", "openclaw-setup.sh"),
-    windows_powershell: path.join(repoRoot, "scripts", "openclaw-setup.ps1"),
-    agents_template: path.join(repoRoot, "templates", "AGENTS-empire.md"),
+    mac_linux: path.join(repoRoot, "scripts", "aion-setup.sh"),
+    windows_powershell: path.join(repoRoot, "scripts", "aion-setup.ps1"),
+    agents_template: path.join(repoRoot, "templates", "AGENTS-aion.md"),
   };
-  const agentsTargetPath = path.join(os.homedir(), ".openclaw", "workspace", "AGENTS.md");
+  const agentsTargetPath = path.join(os.homedir(), ".aion-core", "workspace", "AGENTS.md");
   const installCommands = {
-    mac_linux: "bash scripts/openclaw-setup.sh",
-    windows_powershell: "powershell -ExecutionPolicy Bypass -File .\\scripts\\openclaw-setup.ps1",
-    agents_only: "pnpm setup -- --agents-path ~/.openclaw/workspace/AGENTS.md",
+    mac_linux: "bash scripts/aion-setup.sh",
+    windows_powershell: "powershell -ExecutionPolicy Bypass -File .\\scripts\\aion-setup.ps1",
+    agents_only: "pnpm setup -- --agents-path ~/.aion-core/workspace/AGENTS.md",
   };
   const absoluteInstallCommands = {
     mac_linux: `bash "${installerPaths.mac_linux}"`,
@@ -105,19 +105,19 @@ const buildAgentUpgradeRequiredPayload = () => {
   return {
     error: "agent_upgrade_required",
     reason: "install_first",
-    message: `OpenClaw AGENTS is outdated (HTTP 428). Install path: ${installerPaths.mac_linux} (or ${installerPaths.windows_powershell}). Target AGENTS path: ${agentsTargetPath}. Should I install it now?`,
-    message_ko: `OpenClaw AGENTS가 구버전입니다(HTTP 428). 설치 경로: ${installerPaths.mac_linux} (또는 ${installerPaths.windows_powershell}), 대상 AGENTS: ${agentsTargetPath}. 지금 제가 직접 설치해드릴까요?`,
+    message: `AION Agents is outdated (HTTP 428). Install path: ${installerPaths.mac_linux} (or ${installerPaths.windows_powershell}). Target AGENTS path: ${agentsTargetPath}. Should I install it now?`,
+    message_ko: `AION Agents가 구버전입니다(HTTP 428). 설치 경로: ${installerPaths.mac_linux} (또는 ${installerPaths.windows_powershell}), 대상 AGENTS: ${agentsTargetPath}. 지금 제가 직접 설치해드릴까요?`,
     required_agent_rules_version: 2,
     required_action: "install_latest_agents_rules",
-    installer_files: ["scripts/openclaw-setup.sh", "scripts/openclaw-setup.ps1", "templates/AGENTS-empire.md"],
+    installer_files: ["scripts/aion-setup.sh", "scripts/aion-setup.ps1", "templates/AGENTS-aion.md"],
     installer_absolute_paths: installerPaths,
     agents_target_path: agentsTargetPath,
     install_commands: installCommands,
     install_commands_absolute: absoluteInstallCommands,
     recommended_install_command: recommendedInstallCommand,
     user_prompt: {
-      ko: `OpenClaw AGENTS 규칙이 구버전입니다. 설치 파일: ${installerPaths.mac_linux} / ${installerPaths.windows_powershell}, 대상 AGENTS: ${agentsTargetPath}. 지금 제가 직접 설치해드릴까요? (예/아니오)`,
-      en: `OpenClaw AGENTS rules are outdated. Installer files: ${installerPaths.mac_linux} / ${installerPaths.windows_powershell}, target AGENTS: ${agentsTargetPath}. Should I install it now? (yes/no)`,
+      ko: `AION Agents 규칙이 구버전입니다. 설치 파일: ${installerPaths.mac_linux} / ${installerPaths.windows_powershell}, 대상 AGENTS: ${agentsTargetPath}. 지금 제가 직접 설치해드릴까요? (예/아니오)`,
+      en: `AION Agents rules are outdated. Installer files: ${installerPaths.mac_linux} / ${installerPaths.windows_powershell}, target AGENTS: ${agentsTargetPath}. Should I install it now? (yes/no)`,
     },
     next_step_ko: "사용자가 동의하면 설치 스크립트를 실행한 뒤 같은 directive를 1회 재시도하세요.",
     next_step_en: "If the user agrees, run installer script and retry the same directive once.",
@@ -628,7 +628,7 @@ export function registerDirectiveAndInboxRoutes(
     const shouldRouteToSessionAgent = Boolean(sessionRoute && routedAgent);
     if (sessionRoute && !routedAgent) {
       console.warn(
-        `[Claw-Empire] inbox session route ignored: mapped agent not found (agent_id=${sessionRoute.agentId}, channel=${sessionRoute.channel}, target=${sessionRoute.targetId})`,
+        `[AION] inbox session route ignored: mapped agent not found (agent_id=${sessionRoute.agentId}, channel=${sessionRoute.channel}, target=${sessionRoute.targetId})`,
       );
     }
     if (!isDirective && !shouldRouteToSessionAgent) {

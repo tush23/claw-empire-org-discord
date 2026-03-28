@@ -254,7 +254,7 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
       const emailResp = await fetch("https://api.github.com/user/emails", {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
-          "User-Agent": "climpire",
+          "User-Agent": "aion",
           Accept: "application/vnd.github+json",
         },
         signal: AbortSignal.timeout(5000),
@@ -653,7 +653,7 @@ export function createOAuthRouteHelpers(ctx: RuntimeContext) {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization: `Basic ${basicAuth}`,
-        "User-Agent": "Claw-Empire/1.0",
+        "User-Agent": "AION/1.0",
       },
       body: new URLSearchParams({
         code,

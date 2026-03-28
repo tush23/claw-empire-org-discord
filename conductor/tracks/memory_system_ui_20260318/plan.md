@@ -18,5 +18,5 @@
 - [ ] Task: Implement the React component structure for the Memory Dashboard.
 - [ ] Task: Write tests for Memory Dashboard state management and API integration.
 - [ ] Task: Implement API calls in the frontend to fetch, create, and update memory markdown files.
-- [ ] Task: Style the Memory Dashboard using Tailwind CSS to match the existing Claw-Empire theme.
+- [ ] Task: Style the Memory Dashboard using Tailwind CSS to match the existing AION theme.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Web UI Dashboard' (Protocol in workflow.md)

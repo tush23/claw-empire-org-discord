@@ -1,6 +1,6 @@
 # Manual Staff Synchronization Guide
 
-Claw-Empire natively supports treating your local filesystem as the absolute source of truth for your Agents and Departments using an "Infrastructure as Code" approach. 
+AION natively supports treating your local filesystem as the absolute source of truth for your Agents and Departments using an "Infrastructure as Code" approach. 
 
 By creating and modifying folders and files under `.agents/skills/`, you define your entire company hierarchy.
 

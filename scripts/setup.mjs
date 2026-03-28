@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Claw-Empire setup script
+ * AION setup script
  *
  * Prepends CEO directive + orchestration rules to the user's AGENTS.md.
  * This is an UPDATE, not an OVERWRITE — existing content is preserved.
@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_PATH = path.join(__dirname, "..", "templates", "AGENTS-empire.md");
-const START_MARKER = "<!-- BEGIN claw-empire orchestration rules -->";
-const END_MARKER = "<!-- END claw-empire orchestration rules -->";
+const START_MARKER = "<!-- BEGIN aion orchestration rules -->";
+const END_MARKER = "<!-- END aion orchestration rules -->";
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -48,11 +48,11 @@ function detectPort() {
 }
 
 function resolveWorkspaceDir() {
-  // Try reading workspace from openclaw.json
-  const openclawJson = path.join(os.homedir(), ".openclaw", "openclaw.json");
-  if (fs.existsSync(openclawJson)) {
+  // Try reading workspace from aion-core.json
+  const aionCoreJson = path.join(os.homedir(), ".aion-core", "aion-core.json");
+  if (fs.existsSync(aionCoreJson)) {
     try {
-      const cfg = JSON.parse(fs.readFileSync(openclawJson, "utf8"));
+      const cfg = JSON.parse(fs.readFileSync(aionCoreJson, "utf8"));
       const w = cfg?.agents?.defaults?.workspace?.trim();
       if (w) {
         const resolved = w.replace(/^~/, os.homedir());
@@ -63,20 +63,20 @@ function resolveWorkspaceDir() {
     }
   }
 
-  // Check OPENCLAW_PROFILE
-  const profile = process.env.OPENCLAW_PROFILE?.trim();
+  // Check AION_CORE_PROFILE
+  const profile = process.env.AION_CORE_PROFILE?.trim();
   if (profile && profile.toLowerCase() !== "default") {
-    const profdir = path.join(os.homedir(), ".openclaw", `workspace-${profile}`);
+    const profdir = path.join(os.homedir(), ".aion-core", `workspace-${profile}`);
     if (fs.existsSync(profdir)) return profdir;
   }
 
-  return path.join(os.homedir(), ".openclaw", "workspace");
+  return path.join(os.homedir(), ".aion-core", "workspace");
 }
 
 function findAgentsPath() {
   const projectAgentsPath = path.join(process.cwd(), "AGENTS.md");
-  // Default target: current project root (claw-empire users first).
-  // OpenClaw workspace targeting should be explicit via --agents-path.
+  // Default target: current project root (aion users first).
+  // AION Core workspace targeting should be explicit via --agents-path.
   return projectAgentsPath;
 }
 
@@ -88,9 +88,9 @@ function main() {
   let templateContent = fs.readFileSync(TEMPLATE_PATH, "utf8");
   templateContent = templateContent.replace(/__PORT__/g, port);
 
-  console.log(`[Claw-Empire] Setting up orchestration rules`);
-  console.log(`[Claw-Empire] Target: ${agentsPath}`);
-  console.log(`[Claw-Empire] Port: ${port}`);
+  console.log(`[AION] Setting up orchestration rules`);
+  console.log(`[AION] Target: ${agentsPath}`);
+  console.log(`[AION] Port: ${port}`);
 
   // Read existing content
   let existingContent = "";
@@ -106,8 +106,8 @@ function main() {
     const after = existingContent.slice(endIdx);
     const newContent = before + templateContent + after;
     fs.writeFileSync(agentsPath, newContent, "utf8");
-    console.log(`[Claw-Empire] Updated existing orchestration rules in ${agentsPath}`);
-    console.log(`[Claw-Empire] Done!`);
+    console.log(`[AION] Updated existing orchestration rules in ${agentsPath}`);
+    console.log(`[AION] Done!`);
     return;
   }
 
@@ -119,9 +119,9 @@ function main() {
   fs.mkdirSync(dir, { recursive: true });
 
   fs.writeFileSync(agentsPath, newContent, "utf8");
-  console.log(`[Claw-Empire] Orchestration rules added to top of ${agentsPath}`);
-  console.log(`[Claw-Empire] Your existing AGENTS.md content is preserved below.`);
-  console.log(`[Claw-Empire] Done!`);
+  console.log(`[AION] Orchestration rules added to top of ${agentsPath}`);
+  console.log(`[AION] Your existing AGENTS.md content is preserved below.`);
+  console.log(`[AION] Done!`);
 }
 
 main();

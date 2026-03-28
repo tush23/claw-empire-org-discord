@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = process.env.DB_PATH || path.resolve(__dirname, "..", "claw-empire.sqlite");
+const dbPath = process.env.DB_PATH || path.resolve(__dirname, "..", "aion.sqlite");
 const skillsDir = path.resolve(__dirname, "..", ".agents", "skills");
 
 const args = new Set(process.argv.slice(2));

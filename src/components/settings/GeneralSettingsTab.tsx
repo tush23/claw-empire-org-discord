@@ -73,7 +73,7 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
 
         <div>
           <label className="block text-xs mb-1" style={{ color: "var(--th-text-secondary)" }}>
-            {t({ ko: "CEO 이름", en: "CEO Name", ja: "CEO 名", zh: "CEO 名称" })}
+            {t({ ko: "디렉터 이름", en: "Director Name", ja: "ディレクター名", zh: "总监名称" })}
           </label>
           <input
             type="text"

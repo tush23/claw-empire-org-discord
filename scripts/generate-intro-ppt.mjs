@@ -1,5 +1,5 @@
 /**
- * Claw-Empire Introduction Presentation Generator
+ * AION Introduction Presentation Generator
  * Outputs: docs/reports/2026-02-20T12-11-report-deck.pptx
  */
 import PptxGenJS from "pptxgenjs";
@@ -27,9 +27,9 @@ const C = {
 
 const pptx = new PptxGenJS();
 pptx.author = "Clio (Planning Lead)";
-pptx.company = "Claw-Empire";
-pptx.subject = "Claw-Empire Introduction";
-pptx.title = "Claw-Empire — AI Agent Office Simulator";
+pptx.company = "AION";
+pptx.subject = "AION Introduction";
+pptx.title = "AION — AI Agent Office Simulator";
 
 pptx.defineSlideMaster({
   title: "MASTER",
@@ -38,7 +38,7 @@ pptx.defineSlideMaster({
     { rect: { x: 0, y: "92%", w: "100%", h: "8%", fill: { color: C.bgLight } } },
     {
       text: {
-        text: "Claw-Empire",
+        text: "AION",
         options: { x: 0.4, y: "93%", w: 3, h: 0.4, fontSize: 9, color: C.textDim, fontFace: "Arial" },
       },
     },
@@ -93,7 +93,7 @@ function addTitle(slide, title, opts = {}) {
     h: "100%",
     fill: { color: C.accent },
   });
-  s.addText("CLAW-EMPIRE", {
+  s.addText("AION", {
     x: 0.8,
     y: 1.5,
     w: 8.5,
@@ -129,7 +129,7 @@ function addTitle(slide, title, opts = {}) {
     ],
     { x: 0.8, y: 4.3, w: 8, h: 0.4, fontFace: "Arial" },
   );
-  s.addText("github.com/GreenSheep01201/claw-empire", {
+  s.addText("github.com/GreenSheep01201/aion", {
     x: 0.8,
     y: 4.8,
     w: 8,
@@ -137,7 +137,7 @@ function addTitle(slide, title, opts = {}) {
     fontSize: 11,
     fontFace: "Arial",
     color: C.textDim,
-    hyperlink: { url: "https://github.com/GreenSheep01201/claw-empire" },
+    hyperlink: { url: "https://github.com/GreenSheep01201/aion" },
   });
 }
 
@@ -230,7 +230,7 @@ function addTitle(slide, title, opts = {}) {
         "8 External API Providers",
         "Telegram / Discord / Slack",
         "GitHub / Google OAuth",
-        "OpenClaw Gateway",
+        "AION Core Gateway",
         "AGENTS.md Injection",
       ],
     },
@@ -307,7 +307,7 @@ function addTitle(slide, title, opts = {}) {
     {
       icon: "💬",
       title: "CEO Chat & Directives",
-      desc: "$-prefix 지시 시스템. 팀 리더 직접 대화. 전사 공지. OpenClaw 메신저 연동.",
+      desc: "$-prefix 지시 시스템. 팀 리더 직접 대화. 전사 공지. AION Core 메신저 연동.",
       color: C.yellow,
     },
     {
@@ -922,7 +922,7 @@ function addTitle(slide, title, opts = {}) {
 // ═══════════════════════════════════════════════
 {
   const s = pptx.addSlide({ masterName: "MASTER" });
-  addTitle(s, "OpenClaw Messenger Integration");
+  addTitle(s, "AION Core Messenger Integration");
 
   s.addText("외부 메신저를 통해 CEO 지시를 전달하고 실시간 태스크 업데이트를 수신합니다.", {
     x: 0.5,
@@ -993,7 +993,7 @@ function addTitle(slide, title, opts = {}) {
     rectRadius: 0.04,
   });
   s.addText(
-    "Webhook endpoint: POST /api/inbox  |  Secret: x-inbox-secret header  |  Config: ~/.openclaw/openclaw.json",
+    "Webhook endpoint: POST /api/inbox  |  Secret: x-inbox-secret header  |  Config: ~/.aion-core/aion-core.json",
     {
       x: 0.6,
       y: 4.65,
@@ -1270,7 +1270,7 @@ function addTitle(slide, title, opts = {}) {
   });
 
   const links = [
-    ["GitHub", "github.com/GreenSheep01201/claw-empire"],
+    ["GitHub", "github.com/GreenSheep01201/aion"],
     ["License", "Apache 2.0"],
     ["Version", "v1.0.8 (2026-02-20)"],
     ["Platform", "macOS / Linux / Windows"],

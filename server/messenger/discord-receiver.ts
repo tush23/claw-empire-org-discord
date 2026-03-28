@@ -306,7 +306,7 @@ async function fetchGuildRoles(token: string, guildId: string, fetchImpl: typeof
     }
     return cached?.roles || new Map();
   } catch (err) {
-    console.warn(`[Claw-Empire] failed to fetch roles for guild ${guildId}:`, err);
+    console.warn(`[AION] failed to fetch roles for guild ${guildId}:`, err);
     return cached?.roles || new Map();
   }
 }
@@ -348,7 +348,7 @@ async function flushDiscordBurst(bufferKey: string) {
       throw new Error(`discord inbox burst forward failed (${inboxRes.status})${detail ? `: ${detail}` : ""}`);
     }
   } catch (err) {
-    console.error(`[Claw-Empire] discord inbox burst forward error:`, err);
+    console.error(`[AION] discord inbox burst forward error:`, err);
     throw err;
   }
 }
@@ -390,11 +390,11 @@ async function checkRecentDiscordReactions(params: {
           if (!res.ok) {
             const detail = await res.text().catch(() => "");
             console.error(
-              `[Claw-Empire] discord reaction forward failed (${res.status})${detail ? `: ${detail}` : ""}`,
+              `[AION] discord reaction forward failed (${res.status})${detail ? `: ${detail}` : ""}`,
             );
           }
         } catch (err) {
-          console.error(`[Claw-Empire] discord reaction forward error:`, err);
+          console.error(`[AION] discord reaction forward error:`, err);
         }
       }
     }
@@ -590,7 +590,7 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
         } catch (err) {
           if (err instanceof DiscordRateLimitError) throw err;
           console.error(
-            `[Claw-Empire] discord receiver error on route ${route.channelId}:`,
+            `[AION] discord receiver error on route ${route.channelId}:`,
             err instanceof Error ? err.message : err,
           );
           hasError = true;
@@ -641,7 +641,7 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
             highestMessageId = pickMaxSnowflake(highestMessageId, messageId);
           } catch (err) {
             console.error(
-              `[Claw-Empire] discord receiver error on message ${messageId} (route ${route.channelId}):`,
+              `[AION] discord receiver error on message ${messageId} (route ${route.channelId}):`,
               err instanceof Error ? err.message : err,
             );
             // Advance cursor past the failed message to prevent infinite retry loop
@@ -653,7 +653,7 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
       } catch (err) {
         if (err instanceof DiscordRateLimitError) throw err;
         console.error(
-          `[Claw-Empire] discord receiver fetch error on route ${route.channelId}:`,
+          `[AION] discord receiver fetch error on route ${route.channelId}:`,
           err instanceof Error ? err.message : err,
         );
         hasError = true;
@@ -674,7 +674,7 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
         });
       } catch (err) {
         if (err instanceof DiscordRateLimitError) throw err;
-        console.error(`[Claw-Empire] discord reaction pass error on route ${route.channelId}:`, err);
+        console.error(`[AION] discord reaction pass error on route ${route.channelId}:`, err);
       }
     }
 
@@ -687,7 +687,7 @@ export async function pollDiscordReceiverOnce(options: StartDiscordReceiverOptio
                 fetchImpl
             });
         } catch (err) {
-            console.error(`[Claw-Empire] discord draft reaction check error:`, err);
+            console.error(`[AION] discord draft reaction check error:`, err);
         }
     }
 

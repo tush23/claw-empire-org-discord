@@ -146,7 +146,7 @@ export function buildRichEmbed(params: {
   meta?: DiscordEmbedMeta;
   footerPrefix?: string;
 }): any[] {
-  let { description, thinkingText, fields, color = 0x0ea5e9, meta, footerPrefix = "Claw Empire" } = params;
+  let { description, thinkingText, fields, color = 0x0ea5e9, meta, footerPrefix = "AION" } = params;
   
   // Clean up and enforce limits on fields
   const safeFields: Array<{ name: string; value: string; inline: boolean }> = [];
@@ -316,7 +316,7 @@ export function buildPaginatedRichEmbeds(params: {
   meta?: DiscordEmbedMeta;
   footerPrefix?: string;
 }): any[] {
-  const { color = 0x0ea5e9, meta, footerPrefix = "Claw Empire" } = params;
+  const { color = 0x0ea5e9, meta, footerPrefix = "AION" } = params;
   const embeds: any[] = [];
 
   for (const thinkingChunk of splitLongText(params.thinkingText ?? "", 2000)) {

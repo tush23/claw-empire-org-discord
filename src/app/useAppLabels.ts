@@ -27,17 +27,18 @@ export function useAppLabels({
 }: UseAppLabelsParams) {
   const uiLanguage = normalizeLanguage(settings.language);
   const loadingTitle = pickLang(uiLanguage, {
-    ko: "Claw-Empire 로딩 중...",
-    en: "Loading Claw-Empire...",
-    ja: "Claw-Empireを読み込み中...",
-    zh: "Claw-Empire 加载中...",
+    ko: "AION 로딩 중...",
+    en: "Loading AION...",
+    ja: "AIONを読み込み中...",
+    zh: "AION 加载中...",
   });
   const loadingSubtitle = pickLang(uiLanguage, {
-    ko: "AI 에이전트 제국을 준비하고 있습니다",
-    en: "Preparing your AI agent empire",
-    ja: "AIエージェント帝国を準備しています",
-    zh: "正在准备你的 AI 代理帝国",
+    ko: "자율형 AI 조직을 준비하고 있습니다",
+    en: "Preparing your autonomous AI organization",
+    ja: "自律型AI組織を準備しています",
+    zh: "正在准备您的自律型 AI 组织",
   });
+
   const viewTitle = (() => {
     switch (view) {
       case "office":
@@ -103,10 +104,10 @@ export function useAppLabels({
       {
         id: "ceoOffice",
         name: pickLang(uiLanguage, {
-          ko: "CEO 오피스",
-          en: "CEO Office",
-          ja: "CEOオフィス",
-          zh: "CEO办公室",
+          ko: "커맨드 센터",
+          en: "Command Center",
+          ja: "コマンドセンター",
+          zh: "指挥中心",
         }),
       },
       ...departments,
@@ -151,10 +152,10 @@ export function useAppLabels({
         current_version: updateStatus?.current_version ?? "1.1.0",
         latest_version: updateStatus?.latest_version ?? "1.1.1-test",
         update_available: true,
-        release_url: updateStatus?.release_url ?? "https://github.com/GreenSheep01201/claw-empire/releases/latest",
+        release_url: updateStatus?.release_url ?? "https://github.com/GreenSheep01201/aion/releases/latest",
         checked_at: Date.now(),
         enabled: true,
-        repo: updateStatus?.repo ?? "GreenSheep01201/claw-empire",
+        repo: updateStatus?.repo ?? "GreenSheep01201/aion",
         error: null,
       }
     : updateStatus;
@@ -166,7 +167,7 @@ export function useAppLabels({
   );
   const updateReleaseUrl =
     effectiveUpdateStatus?.release_url ??
-    `https://github.com/${effectiveUpdateStatus?.repo ?? "GreenSheep01201/claw-empire"}/releases/latest`;
+    `https://github.com/${effectiveUpdateStatus?.repo ?? "GreenSheep01201/aion"}/releases/latest`;
   const updateTitle = updateBannerVisible
     ? pickLang(uiLanguage, {
         ko: `새 버전 v${effectiveUpdateStatus?.latest_version} 사용 가능 (현재 v${effectiveUpdateStatus?.current_version}).`,

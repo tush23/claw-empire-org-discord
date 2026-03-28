@@ -37,8 +37,8 @@
   - `Decision inbox: supplement round opened (review -> pending)`
   - `Decision inbox: supplement round execution started`
 
-## 다음 작업 (OpenClaw 연동)
-- 의사결정 항목 발생 시 OpenClaw Gateway wake 알림 전송
+## 다음 작업 (AION Core 연동)
+- 의사결정 항목 발생 시 AION Core Gateway wake 알림 전송
 - 대상 이벤트
   - 프로젝트 의사결정 준비 완료(project_review_ready)
   - 타임아웃 후 재개 의사결정 필요(task_timeout_resume)

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/claw-empire.svg" width="80" alt="Claw-Empire" />
+  <img src="public/aion.svg" width="80" alt="AION" />
 </p>
 
-<h1 align="center">Claw-Empire</h1>
+<h1 align="center">AION</h1>
 
 <p align="center">
   <strong>从CEO办公桌指挥您的AI代理帝国</strong><br>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.3-blue" alt="Releases" />
-  <a href="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/claw-empire/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="https://github.com/GreenSheep01201/aion/actions/workflows/ci.yml"><img src="https://github.com/GreenSheep01201/aion/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-brightgreen" alt="Node.js 22+" />
   <img src="https://img.shields.io/badge/license-Apache%202.0-orange" alt="License" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="Platform" />
@@ -22,8 +22,8 @@
   <a href="#快速开始">快速开始</a> &middot;
   <a href="#ai-installation-guide">AI 安装指南</a> &middot;
   <a href="docs/releases/v2.0.3.md">发布说明</a> &middot;
-  <a href="#openclaw-integration">OpenClaw 集成</a> &middot;
-  <a href="#direct-messenger-without-openclaw">直连消息渠道</a> &middot;
+  <a href="#aion-core-integration">AION Core 集成</a> &middot;
+  <a href="#direct-messenger-without-aion-core">直连消息渠道</a> &middot;
   <a href="#dollar-command-logic">$ 命令逻辑</a> &middot;
   <a href="#功能特性">功能特性</a> &middot;
   <a href="#截图">截图</a> &middot;
@@ -42,11 +42,11 @@
 
 ---
 
-## 什么是 Claw-Empire？
+## 什么是 AION？
 
-Claw-Empire 将通过 **CLI**、**OAuth** 或 **直接 API Key** 连接的 AI 编程助手，转化为一个完整模拟的**虚拟软件公司**。您是 CEO，AI 代理是员工。看着它们跨部门协作、召开会议、完成任务、不断成长 —— 一切都通过迷人的像素风格办公室界面直观呈现。
+AION 将通过 **CLI**、**OAuth** 或 **直接 API Key** 连接的 AI 编程助手，转化为一个完整模拟的**虚拟软件公司**。您是 CEO，AI 代理是员工。看着它们跨部门协作、召开会议、完成任务、不断成长 —— 一切都通过迷人的像素风格办公室界面直观呈现。
 
-### 为什么选择 Claw-Empire？
+### 为什么选择 AION？
 
 - **统一界面，多款 AI 代理** — 在单一仪表板管理 CLI/OAuth/API 接入的代理
 - **本地优先，隐私保障** — 所有数据存储在您的机器上，SQLite 数据库，无需云端依赖
@@ -60,8 +60,8 @@ Claw-Empire 将通过 **CLI**、**OAuth** 或 **直接 API Key** 连接的 AI �
 > **只需将以下内容粘贴到您的 AI 编程代理（Claude Code、Codex、Gemini CLI 等）：**
 >
 > ```
-> Install Claw-Empire following the guide at:
-> https://github.com/GreenSheep01201/claw-empire
+> Install AION following the guide at:
+> https://github.com/GreenSheep01201/aion
 > ```
 >
 > AI 将阅读此 README 并自动处理一切。
@@ -175,10 +175,10 @@ Claw-Empire 将通过 **CLI**、**OAuth** 或 **直接 API Key** 连接的 AI �
 片头视频输出样例预览:
 
 <p align="center">
-  <video src="Sample_Img/claw-empire-intro.mp4" controls muted playsinline width="100%"></video>
+  <video src="Sample_Img/aion-intro.mp4" controls muted playsinline width="100%"></video>
 </p>
 
-- 文件直链: [`Sample_Img/claw-empire-intro.mp4`](Sample_Img/claw-empire-intro.mp4)
+- 文件直链: [`Sample_Img/aion-intro.mp4`](Sample_Img/aion-intro.mp4)
 
 ### PPT 示例源码
 
@@ -213,7 +213,7 @@ Claw-Empire 将通过 **CLI**、**OAuth** 或 **直接 API Key** 连接的 AI �
 | **会议系统**          | 支持计划内及临时会议，AI 生成纪要并支持多轮审阅                                                                                      |
 | **Git Worktree 隔离** | 每个代理在独立的 git 分支中工作，仅在 CEO 批准后合并                                                                                 |
 | **多语言界面**        | 英语、韩语、日语、中文 — 自动检测或手动设置                                                                                          |
-| **即时通讯集成**      | Telegram、Discord、Slack 等 — 通过内置直连频道会话发送 `$` CEO 指令并接收任务更新（OpenClaw 可选）                                   |
+| **即时通讯集成**      | Telegram、Discord、Slack 等 — 通过内置直连频道会话发送 `$` CEO 指令并接收任务更新（AION Core 可选）                                   |
 | **PowerPoint 导出**   | 从会议纪要和报告生成演示文稿幻灯片                                                                                                   |
 | **通信 QA 脚本**      | 内置 `test:comm:*` 脚本，可带重试与证据日志验证 CLI/OAuth/API 连通性                                                                 |
 | **应用内更新提示**    | 检查 GitHub 最新发布，发现新版本时在顶部显示含 OS 区分 `git pull` 指引和发布说明链接的横幅                                           |
@@ -258,8 +258,8 @@ git --version
 ### 第 1 步：克隆并执行一键安装
 
 ```bash
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 git submodule update --init --recursive
 bash install.sh
 ```
@@ -267,8 +267,8 @@ bash install.sh
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 git submodule update --init --recursive
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -282,23 +282,23 @@ macOS/Linux:
 [ -f .env ] && [ -f scripts/setup.mjs ] && echo "setup files ok"
 
 # 检查 AGENTS 编排规则
-grep -R "BEGIN claw-empire orchestration rules" ~/.openclaw/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
-grep -R "INBOX_SECRET_DISCOVERY_V2" ~/.openclaw/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
+grep -R "BEGIN aion orchestration rules" ~/.aion-core/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
+grep -R "INBOX_SECRET_DISCOVERY_V2" ~/.aion-core/workspace/AGENTS.md AGENTS.md 2>/dev/null || true
 
-# 检查 OpenClaw inbox 必要 .env 项
-grep -E '^(INBOX_WEBHOOK_SECRET|OPENCLAW_CONFIG)=' .env || true
+# 检查 AION Core inbox 必要 .env 项
+grep -E '^(INBOX_WEBHOOK_SECRET|AION_CORE_CONFIG)=' .env || true
 ```
 
 Windows PowerShell:
 
 ```powershell
 if ((Test-Path .\.env) -and (Test-Path .\scripts\setup.mjs)) { "setup files ok" }
-$agentCandidates = @("$env:USERPROFILE\.openclaw\workspace\AGENTS.md", ".\AGENTS.md")
-$agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "BEGIN claw-empire orchestration rules" } }
+$agentCandidates = @("$env:USERPROFILE\.aion-core\workspace\AGENTS.md", ".\AGENTS.md")
+$agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "BEGIN aion orchestration rules" } }
 $agentCandidates | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern "INBOX_SECRET_DISCOVERY_V2" } }
 
-# 检查 OpenClaw inbox 必要 .env 项
-Get-Content .\.env | Select-String -Pattern '^(INBOX_WEBHOOK_SECRET|OPENCLAW_CONFIG)='
+# 检查 AION Core inbox 必要 .env 项
+Get-Content .\.env | Select-String -Pattern '^(INBOX_WEBHOOK_SECRET|AION_CORE_CONFIG)='
 ```
 
 ### 第 3 步：启动并健康检查
@@ -338,11 +338,11 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 - 头缺失或不匹配时返回 `401`
 - 服务器未配置 `INBOX_WEBHOOK_SECRET` 时返回 `503`
 
-<a id="direct-messenger-without-openclaw"></a>
+<a id="direct-messenger-without-aion-core"></a>
 
-### 第 5 步：不依赖 OpenClaw 的消息渠道直连
+### 第 5 步：不依赖 AION Core 的消息渠道直连
 
-无需 OpenClaw，也可以仅用 Claw-Empire 直接配置并运行消息渠道。
+无需 AION Core，也可以仅用 AION 直接配置并运行消息渠道。
 
 1. 打开 `Settings > 频道消息`。
 2. 点击 `新增聊天`。
@@ -362,7 +362,7 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 - 消息会话会保存到 SQLite（`settings.messengerChannels`）。
 - 消息渠道 token 在落库时会使用 AES-256-GCM 加密，密钥优先使用 `OAUTH_ENCRYPTION_SECRET`（未设置时回退到 `SESSION_SECRET`），仅在运行时收发阶段解密。
 - `.env` 中的消息渠道变量（`TELEGRAM_BOT_TOKEN`, `DISCORD_BOT_TOKEN`, `SLACK_BOT_TOKEN` 等）不再使用。
-- `/api/inbox` + `INBOX_WEBHOOK_SECRET` 仅用于 webhook/inbox 流程（含 OpenClaw bridge）。
+- `/api/inbox` + `INBOX_WEBHOOK_SECRET` 仅用于 webhook/inbox 流程（含 AION Core bridge）。
 
 ---
 
@@ -380,26 +380,26 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 | 平台                     | 命令                                                                                                                                   |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/claw-empire.git && cd claw-empire && bash install.sh`                                    |
-| **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/claw-empire.git; cd claw-empire; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+| **macOS / Linux**        | `git clone https://github.com/GreenSheep01201/aion.git && cd aion && bash install.sh`                                    |
+| **Windows (PowerShell)** | `git clone https://github.com/GreenSheep01201/aion.git; cd aion; powershell -ExecutionPolicy Bypass -File .\install.ps1` |
 
 如果仓库已克隆：
 
 | 平台                     | 命令                                                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/openclaw-setup.sh`                                      |
-| **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1` |
+| **macOS / Linux**        | `git submodule update --init --recursive && bash scripts/aion-core-setup.sh`                                      |
+| **Windows (PowerShell)** | `git submodule update --init --recursive; powershell -ExecutionPolicy Bypass -File .\scripts\aion-core-setup.ps1` |
 
-### OpenClaw `.env` 必填项（使用 `/api/inbox` 时）
+### AION Core `.env` 必填项（使用 `/api/inbox` 时）
 
 发送聊天 Webhook 前，请在 `.env` 设置以下两项：
 
 - `INBOX_WEBHOOK_SECRET=<足够长的随机密钥>`
-- `OPENCLAW_CONFIG=<openclaw.json 绝对路径>`（推荐不加引号）
+- `AION_CORE_CONFIG=<aion-core.json 绝对路径>`（推荐不加引号）
 
-`scripts/openclaw-setup.sh` / `scripts/openclaw-setup.ps1` 在 `INBOX_WEBHOOK_SECRET` 缺失时会自动生成。
+`scripts/aion-core-setup.sh` / `scripts/aion-core-setup.ps1` 在 `INBOX_WEBHOOK_SECRET` 缺失时会自动生成。
 首次安装（`bash install.sh` / `install.ps1`）同样会执行这些 setup 脚本，因此从第一天开始就自动生效。
-对于已克隆仓库仅执行 `git pull` 的场景，`pnpm dev*` / `pnpm start*` 首次运行也会按需自动修复一次，并写入 `CLAW_MIGRATION_V1_0_5_DONE=1` 防止重复执行。
+对于已克隆仓库仅执行 `git pull` 的场景，`pnpm dev*` / `pnpm start*` 首次运行也会按需自动修复一次，并写入 `AION_MIGRATION_V1_0_5_DONE=1` 防止重复执行。
 
 `/api/inbox` 要求服务端 `INBOX_WEBHOOK_SECRET` 与 `x-inbox-secret` 头完全一致。
 
@@ -413,8 +413,8 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 
 # 2. 通过 corepack 启用 pnpm
 corepack enable
@@ -434,7 +434,7 @@ node -e "
   fs.writeFileSync(p, content.replace('__CHANGE_ME__', crypto.randomBytes(32).toString('hex')));
 "
 
-# 6. 设置 AGENTS.md 编排规则（教 AI 代理成为 Claw-Empire 项目经理）
+# 6. 设置 AGENTS.md 编排规则（教 AI 代理成为 AION 项目经理）
 pnpm setup -- --port 8790
 
 # 7. 启动开发服务器
@@ -448,8 +448,8 @@ pnpm dev:local
 
 ```powershell
 # 1. 克隆仓库
-git clone https://github.com/GreenSheep01201/claw-empire.git
-cd claw-empire
+git clone https://github.com/GreenSheep01201/aion.git
+cd aion
 
 # 2. 通过 corepack 启用 pnpm
 corepack enable
@@ -463,7 +463,7 @@ Copy-Item .env.example .env
 # 5. 生成随机加密密钥
 node -e "const fs=require('fs');const crypto=require('crypto');const p='.env';const c=fs.readFileSync(p,'utf8');fs.writeFileSync(p,c.replace('__CHANGE_ME__',crypto.randomBytes(32).toString('hex')))"
 
-# 6. 设置 AGENTS.md 编排规则（教 AI 代理成为 Claw-Empire 项目经理）
+# 6. 设置 AGENTS.md 编排规则（教 AI 代理成为 AION 项目经理）
 pnpm setup -- --port 8790
 
 # 7. 启动开发服务器
@@ -477,7 +477,7 @@ pnpm dev:local
 `pnpm setup` 命令将 **CEO 指令编排规则** 注入到 AI 代理的 `AGENTS.md` 文件中。这使 AI 编程代理（Claude Code、Codex 等）能够：
 
 - 解析 `$` 前缀 **CEO 指令**，进行优先任务委派
-- 调用 Claw-Empire REST API 创建任务、分配代理、报告状态
+- 调用 AION REST API 创建任务、分配代理、报告状态
 - 在独立的 git worktree 环境中进行安全的并行开发
 
 ```bash
@@ -491,32 +491,32 @@ pnpm setup -- --agents-path /path/to/your/AGENTS.md
 pnpm setup -- --port 8790
 ```
 
-<a id="openclaw-integration"></a>
+<a id="aion-core-integration"></a>
 
-### OpenClaw 集成设置（Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage）
+### AION Core 集成设置（Telegram/WhatsApp/Discord/Google Chat/Slack/Signal/iMessage）
 
-`install.sh` / `install.ps1`（或 `scripts/openclaw-setup.*`）会在可用时自动检测并写入 `OPENCLAW_CONFIG` 到 `.env`。
+`install.sh` / `install.ps1`（或 `scripts/aion-core-setup.*`）会在可用时自动检测并写入 `AION_CORE_CONFIG` 到 `.env`。
 
-推荐 `.env` 形式：`OPENCLAW_CONFIG` 使用绝对路径（推荐不加引号）。
+推荐 `.env` 形式：`AION_CORE_CONFIG` 使用绝对路径（推荐不加引号）。
 `v1.0.5` 为兼容性也支持在运行时规范化外层引号与前导 `~`。
 
 默认路径：
 
 | OS                | 路径                                    |
 | ----------------- | --------------------------------------- |
-| **macOS / Linux** | `~/.openclaw/openclaw.json`             |
-| **Windows**       | `%USERPROFILE%\.openclaw\openclaw.json` |
+| **macOS / Linux** | `~/.aion-core/aion-core.json`             |
+| **Windows**       | `%USERPROFILE%\.aion-core\aion-core.json` |
 
 手动命令：
 
 ```bash
 # macOS / Linux
-bash scripts/openclaw-setup.sh --openclaw-config ~/.openclaw/openclaw.json
+bash scripts/aion-core-setup.sh --aion-core-config ~/.aion-core/aion-core.json
 ```
 
 ```powershell
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -File .\scripts\openclaw-setup.ps1 -OpenClawConfig "$env:USERPROFILE\.openclaw\openclaw.json"
+powershell -ExecutionPolicy Bypass -File .\scripts\aion-core-setup.ps1 -AION CoreConfig "$env:USERPROFILE\.aion-core\aion-core.json"
 ```
 
 会话验证：
@@ -527,9 +527,9 @@ curl -s http://127.0.0.1:8790/api/gateway/targets
 
 <a id="dollar-command-logic"></a>
 
-### `$` 命令的 OpenClaw 聊天委托逻辑
+### `$` 命令的 AION Core 聊天委托逻辑
 
-当聊天消息以 `$` 开头时，Claw-Empire 会将其作为 CEO 指令处理：
+当聊天消息以 `$` 开头时，AION 会将其作为 CEO 指令处理：
 
 1. 编排器先询问是否召开组长会议。
 2. 编排器会再确认项目路径/上下文（`project_path` 或 `project_context`）。
@@ -555,7 +555,7 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 curl -X POST http://127.0.0.1:8790/api/inbox \
   -H "content-type: application/json" \
   -H "x-inbox-secret: $INBOX_WEBHOOK_SECRET" \
-  -d '{"source":"telegram","author":"ceo","text":"$立即修复生产环境登录故障","skipPlannedMeeting":true,"project_context":"之前在做的 climpire 项目"}'
+  -d '{"source":"telegram","author":"ceo","text":"$立即修复生产环境登录故障","skipPlannedMeeting":true,"project_context":"之前在做的 aion 项目"}'
 ```
 
 在浏览器中打开：
@@ -579,8 +579,8 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 | `HOST`                              | 否                           | 绑定地址（默认：`127.0.0.1`）                                          |
 | `API_AUTH_TOKEN`                    | 推荐                         | 非 loopback API/WebSocket 访问使用的 Bearer 令牌                       |
 | `INBOX_WEBHOOK_SECRET`              | **使用 `/api/inbox` 时必填** | 必须与 `x-inbox-secret` 请求头一致的共享密钥                           |
-| `OPENCLAW_CONFIG`                   | 使用 OpenClaw 时推荐         | 网关目标发现/聊天转发使用的 `openclaw.json` 绝对路径                   |
-| `DB_PATH`                           | 否                           | SQLite 数据库路径（默认：`./claw-empire.sqlite`）                      |
+| `AION_CORE_CONFIG`                   | 使用 AION Core 时推荐         | 网关目标发现/聊天转发使用的 `aion-core.json` 绝对路径                   |
+| `DB_PATH`                           | 否                           | SQLite 数据库路径（默认：`./aion.sqlite`）                      |
 | `LOGS_DIR`                          | 否                           | 日志目录（默认：`./logs`）                                             |
 | `OAUTH_GITHUB_CLIENT_ID`            | 否                           | GitHub OAuth 应用客户端 ID                                             |
 | `OAUTH_GITHUB_CLIENT_SECRET`        | 否                           | GitHub OAuth 应用客户端密钥                                            |
@@ -589,13 +589,13 @@ curl -X POST http://127.0.0.1:8790/api/inbox \
 | `OPENAI_API_KEY`                    | 否                           | OpenAI API 密钥（用于 Codex）                                          |
 | `REVIEW_MEETING_ONESHOT_TIMEOUT_MS` | 否                           | 会议 one-shot 超时（毫秒）。默认 `65000`，向后兼容：`<= 600` 按秒解释  |
 | `UPDATE_CHECK_ENABLED`              | 否                           | 启用应用内更新检查横幅（默认 `1`，设为 `0` 可关闭）                    |
-| `UPDATE_CHECK_REPO`                 | 否                           | 更新检查使用的 GitHub 仓库标识（默认：`GreenSheep01201/claw-empire`）  |
+| `UPDATE_CHECK_REPO`                 | 否                           | 更新检查使用的 GitHub 仓库标识（默认：`GreenSheep01201/aion`）  |
 | `UPDATE_CHECK_TTL_MS`               | 否                           | 更新检查缓存 TTL（毫秒，默认：`1800000`）                              |
 | `UPDATE_CHECK_TIMEOUT_MS`           | 否                           | GitHub 请求超时（毫秒，默认：`4000`）                                  |
 | `AUTO_UPDATE_ENABLED`               | 否                           | 当 `settings.autoUpdateEnabled` 缺失时使用的自动更新默认值（默认 `0`） |
 
 启用 `API_AUTH_TOKEN` 后，远程浏览器客户端会在运行时输入令牌。该令牌仅保存在 `sessionStorage`，不会嵌入 Vite 构建产物。
-`OPENCLAW_CONFIG` 建议使用绝对路径；在 `v1.0.5` 中，外层引号和前导 `~` 也会自动规范化。
+`AION_CORE_CONFIG` 建议使用绝对路径；在 `v1.0.5` 中，外层引号和前导 `~` 也会自动规范化。
 
 ---
 
@@ -662,7 +662,7 @@ QA_API_AUTH_TOKEN="<API_AUTH_TOKEN>" pnpm run test:qa:project-path
 
 ### 应用内更新横幅
 
-当 GitHub 发布了更高版本时，Claw-Empire 会在 UI 顶部显示包含 pull 操作说明和发布说明链接的横幅。
+当 GitHub 发布了更高版本时，AION 会在 UI 顶部显示包含 pull 操作说明和发布说明链接的横幅。
 
 - Windows PowerShell: `git pull; pnpm install`
 - macOS/Linux shell: `git pull && pnpm install`
@@ -685,7 +685,7 @@ QA_API_AUTH_TOKEN="<API_AUTH_TOKEN>" pnpm run test:qa:project-path
 
 ## 提供商配置（CLI / OAuth / API）
 
-Claw-Empire 支持三种提供商接入路径：
+AION 支持三种提供商接入路径：
 
 - **CLI 工具** — 安装本地 CLI 并通过本地进程执行任务
 - **OAuth 账号** — 通过安全令牌交换连接受支持提供商
@@ -710,7 +710,7 @@ Claw-Empire 支持三种提供商接入路径：
 ## 项目结构
 
 ```
-claw-empire/
+aion/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml             # PR CI（Unicode 守卫、format、lint、test）
@@ -736,13 +736,13 @@ claw-empire/
 ├── scripts/
 │   ├── setup.mjs             # 环境/启动配置
 │   ├── auto-apply-v1.0.5.mjs # 启动时迁移辅助
-│   ├── openclaw-setup.sh     # 一键安装（macOS/Linux）
-│   ├── openclaw-setup.ps1    # 一键安装（Windows PowerShell）
+│   ├── aion-core-setup.sh     # 一键安装（macOS/Linux）
+│   ├── aion-core-setup.ps1    # 一键安装（Windows PowerShell）
 │   ├── prepare-e2e-runtime.mjs
 │   ├── preflight-public.sh   # 发布前安全检查
 │   └── generate-architecture-report.mjs
-├── install.sh                # scripts/openclaw-setup.sh 包装脚本
-├── install.ps1               # scripts/openclaw-setup.ps1 包装脚本
+├── install.sh                # scripts/aion-core-setup.sh 包装脚本
+├── install.ps1               # scripts/aion-core-setup.ps1 包装脚本
 ├── docs/                     # 设计与架构文档
 ├── AGENTS.md                 # 本地代理/编排规则
 ├── CONTRIBUTING.md           # 分支/PR/评审策略
@@ -755,7 +755,7 @@ claw-empire/
 
 ## 安全性
 
-Claw-Empire 在设计上充分考虑了安全性：
+AION 在设计上充分考虑了安全性：
 
 - **本地优先架构** — 所有数据本地存储于 SQLite，无需外部云服务
 - **加密 OAuth + 消息渠道令牌** — 用户 OAuth 令牌与消息渠道 token **仅存储在服务器端 SQLite** 中，使用 AES-256-GCM + `OAUTH_ENCRYPTION_SECRET`（`SESSION_SECRET` 回退）加密。浏览器永远不会接收刷新令牌
@@ -802,6 +802,6 @@ Claw-Empire 在设计上充分考虑了安全性：
 
 **以像素为笔，以热情为墨。**
 
-_Claw-Empire — AI 代理的工作天地。_
+_AION — AI 代理的工作天地。_
 
 </div>

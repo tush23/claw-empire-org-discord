@@ -1,7 +1,7 @@
-# Product Guide: Claw-Empire
+# Product Guide: AION
 
 ## Initial Concept
-Command your AI Agent Empire from the CEO Desk. Claw-Empire is a local-first AI agent office simulator that orchestrates CLI, OAuth, and API-connected providers as a virtual company of autonomous agents, extending its reach through external social and productivity integrations.
+Autonomous AI Organizational System from the CEO Desk. AION is a local-first AI agent office simulator that orchestrates CLI, OAuth, and API-connected providers as a virtual company of autonomous agents, extending its reach through external social and productivity integrations.
 
 ## Target Users
 - **Developers:** Those looking to orchestrate and manage multiple AI coding assistants and tools from a single interface.
@@ -18,4 +18,4 @@ Command your AI Agent Empire from the CEO Desk. Claw-Empire is a local-first AI 
 - **Social & Data Tools:** A suite of OAuth-connected tools enabling agents to post to X/Instagram/Reddit/Threads and manage data in Google Sheets.
 
 ## Unique Value Proposition
-- **Visual Orchestration:** Claw-Empire provides a unique visual layer over traditional AI orchestration, making agent activity transparent and engaging through its pixel-art interface.
+- **Visual Orchestration:** AION provides a unique visual layer over traditional AI orchestration, making agent activity transparent and engaging through its pixel-art interface.

@@ -38,7 +38,7 @@ export async function exchangeRedditCode(params: {
     headers: {
       Authorization: `Basic ${credentials}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'Claw-Empire/1.0',
+      'User-Agent': 'AION/1.0',
     },
     body: body.toString(),
   })
@@ -74,7 +74,7 @@ export async function refreshRedditToken(params: {
     headers: {
       Authorization: `Basic ${credentials}`,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'Claw-Empire/1.0',
+      'User-Agent': 'AION/1.0',
     },
     body: body.toString(),
   })

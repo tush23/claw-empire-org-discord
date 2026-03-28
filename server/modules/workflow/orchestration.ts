@@ -476,6 +476,7 @@ export function initializeWorkflowPartC(ctx: RuntimeContext): WorkflowOrchestrat
     notifyCeo,
     startProgressTimer,
     marketingToolRegistry,
+    deptToolRegistry,
   });
 
   const workflowMeetingTools = initializeWorkflowMeetingTools(

@@ -220,7 +220,7 @@ type CreateExecutionStartTaskToolsDeps = {
       return;
     }
     const agentCwd = worktreePath;
-    appendTaskLog(taskId, "system", `Git worktree created: ${worktreePath} (branch: climpire/${taskId.slice(0, 8)})`);
+    appendTaskLog(taskId, "system", `Git worktree created: ${worktreePath} (branch: aion/${taskId.slice(0, 8)})`);
     const logFilePath = path.join(logsDir, `${taskId}.log`);
     const roleLabels: Record<string, string> = {
       team_leader: "Team Leader",
@@ -322,7 +322,7 @@ type CreateExecutionStartTaskToolsDeps = {
         deptConstraint,
         deptPromptBlock,
         deptToolsBlock,
-        `NOTE: You are working in an isolated Git worktree branch (climpire/${taskId.slice(0, 8)}). Commit your changes normally.`,
+        `NOTE: You are working in an isolated Git worktree branch (aion/${taskId.slice(0, 8)}). Commit your changes normally.`,
         interruptPromptBlock,
         continuationInstruction,
         runInstruction,
@@ -395,10 +395,10 @@ type CreateExecutionStartTaskToolsDeps = {
 
     const worktreeNote = pickL(
       l(
-        [` (격리 브랜치: climpire/${taskId.slice(0, 8)})`],
-        [` (isolated branch: climpire/${taskId.slice(0, 8)})`],
-        [` (分離ブランチ: climpire/${taskId.slice(0, 8)})`],
-        [`（隔离分支: climpire/${taskId.slice(0, 8)}）`],
+        [` (격리 브랜치: aion/${taskId.slice(0, 8)})`],
+        [` (isolated branch: aion/${taskId.slice(0, 8)})`],
+        [` (分離ブランチ: aion/${taskId.slice(0, 8)})`],
+        [`（隔离分支: aion/${taskId.slice(0, 8)}）`],
       ),
       taskLang,
     );
