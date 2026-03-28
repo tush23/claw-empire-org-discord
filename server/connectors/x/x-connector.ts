@@ -58,27 +58,31 @@ export class XConnector implements IConnector {
       return { status: 'error', errorMessage: 'not connected', lastCheckedAt: new Date() }
     }
     try {
-      const res = await fetch('https://api.twitter.com/2/users/me', {
-        headers: { Authorization: `Bearer ${this.credentials.accessToken}` },
-      })
-      if (res.status === 401) return { status: 'auth_expired', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
+      const res = await this.apiFetch('https://api.twitter.com/2/users/me')
       if (!res.ok) return { status: 'error', lastCheckedAt: new Date() }
       return { status: 'healthy', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
-    } catch {
+    } catch (err: any) {
+      if (err.statusCode === 401) return { status: 'auth_expired', accountHandle: this.credentials!.accountHandle, lastCheckedAt: new Date() }
       return { status: 'error', lastCheckedAt: new Date() }
     }
   }
 
   async publish(draft: ContentDraft): Promise<PublishResult> {
-    if (!this.publisher) throw new Error('XConnector: not connected')
-    return this.publisher.publish(draft)
+    if (!this.publisher || !this.credentials) throw new Error('XConnector: not connected')
+    try {
+      return await this.publisher.publish(draft)
+    } catch (err: any) {
+      if (err.statusCode === 401 && this.credentials.refreshToken) {
+        await this.refresh()
+        this.publisher.setAccessToken(this.credentials.accessToken)
+        return await this.publisher.publish(draft)
+      }
+      throw err
+    }
   }
 
   async getMetrics(platformPostId: string): Promise<import('../types.js').MetricSnapshot> {
-    if (!this.credentials) throw new Error('XConnector: not connected')
-    const res = await fetch(`https://api.twitter.com/2/tweets/${platformPostId}?tweet.fields=public_metrics`, {
-      headers: { Authorization: `Bearer ${this.credentials.accessToken}` },
-    })
+    const res = await this.apiFetch(`https://api.twitter.com/2/tweets/${platformPostId}?tweet.fields=public_metrics`)
     if (!res.ok) {
       const text = await res.text()
       throw new Error(`X metrics fetch failed: ${text}`)
@@ -90,6 +94,60 @@ export class XConnector implements IConnector {
       shares: m.retweet_count,
       comments: m.reply_count,
       impressions: m.impression_count,
+    }
+  }
+
+  private async apiFetch(url: string, options: RequestInit = {}): Promise<Response> {
+    if (!this.credentials) throw new Error('XConnector: not connected')
+    
+    const doFetch = () => fetch(url, {
+      ...options,
+      headers: {
+        ...((options.headers as any) ?? {}),
+        Authorization: `Bearer ${this.credentials!.accessToken}`,
+      },
+    })
+
+    let res = await doFetch()
+    if (res.status === 401 && this.credentials.refreshToken) {
+      await this.refresh()
+      res = await doFetch()
+    }
+    return res
+  }
+
+  private async refresh(): Promise<void> {
+    if (!this.credentials?.refreshToken) return
+    const { refreshXToken } = await import('./x-auth.js')
+    const clientId = process.env.OAUTH_X_CLIENT_ID ?? ''
+    const clientSecret = process.env.OAUTH_X_CLIENT_SECRET ?? ''
+    
+    const tokens = await refreshXToken({
+      refreshToken: this.credentials.refreshToken,
+      clientId,
+      clientSecret,
+    })
+
+    this.credentials = {
+      ...this.credentials,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresAt: tokens.expiresAt,
+    }
+    
+    if (this.publisher) this.publisher.setAccessToken(tokens.accessToken)
+    if (this.listener) this.listener.setAccessToken(tokens.accessToken)
+    
+    // Save to DB if available
+    if (this.db) {
+      try {
+        const { createCredentialStore } = await import('../credential-store.js')
+        const encryptionSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? ''
+        const store = createCredentialStore(this.db, encryptionSecret)
+        store.save('x', this.credentials)
+      } catch (err) {
+        console.error('[XConnector] Failed to save refreshed tokens to DB:', err)
+      }
     }
   }
 

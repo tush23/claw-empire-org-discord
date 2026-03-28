@@ -552,31 +552,6 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
     }
   })
 
-  // Alias: frontend uses /connect, keep backward compat with /auth/service-account
-  app.post('/api/connectors/google-sheets/connect', async (req, res) => {
-    const { serviceAccountJson, spreadsheetId } = req.body as { serviceAccountJson: string; spreadsheetId: string }
-    if (!serviceAccountJson || !spreadsheetId) {
-      return res.status(400).json({ error: 'serviceAccountJson and spreadsheetId required' })
-    }
-    try {
-      const { clientEmail } = validateServiceAccountJson(serviceAccountJson)
-      const credentials = {
-        accessToken: serviceAccountJson,
-        scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-        accountHandle: clientEmail,
-        extra: { spreadsheetId, authMode: 'service_account' as const, serviceAccountEmail: clientEmail },
-      }
-      credentialStore.save('google-sheets', credentials)
-      const connector = await createConnector('google-sheets')
-      await connector.connect(credentials)
-      connectorRegistry.register(connector)
-      broadcast('connector_status', { platform: 'google-sheets', status: 'connected', accountHandle: clientEmail })
-      res.json({ success: true, clientEmail })
-    } catch (err) {
-      res.status(400).json({ error: String(err) })
-    }
-  })
-
   // ─── STATS ───────────────────────────────────────────────────────────────────
   app.get('/api/connectors/stats', (req, res) => {
     const totalDrafts = db.prepare("SELECT COUNT(*) as c FROM connector_drafts").get() as { c: number }

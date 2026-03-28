@@ -1,6 +1,7 @@
 // src/components/DraftApprovalQueue.tsx
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { connectorsApi, type Draft } from '../api/connectors.js'
+import { useWebSocket } from '../hooks/useWebSocket'
 
 const PLATFORM_LABELS: Record<string, string> = {
   'x': 'X',
@@ -27,8 +28,9 @@ export default function DraftApprovalQueue() {
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const { on } = useWebSocket()
 
-  const loadDrafts = async () => {
+  const loadDrafts = useCallback(async () => {
     try {
       const params = filter === 'all' ? {} : { status: filter === 'pending_approval' ? 'pending_approval' : filter }
       const data = await connectorsApi.listDrafts(params)
@@ -39,11 +41,24 @@ export default function DraftApprovalQueue() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [filter])
 
   useEffect(() => {
     loadDrafts()
-  }, [filter])
+  }, [loadDrafts])
+
+  useEffect(() => {
+    const unsubCreated = on('draft_created', () => { void loadDrafts() })
+    const unsubPublished = on('draft_published', () => { void loadDrafts() })
+    const unsubRejected = on('draft_rejected', () => { void loadDrafts() })
+    const unsubFailed = on('draft_failed', () => { void loadDrafts() })
+    return () => {
+      unsubCreated()
+      unsubPublished()
+      unsubRejected()
+      unsubFailed()
+    }
+  }, [on, loadDrafts])
 
   useEffect(() => {
     if (successMsg) {

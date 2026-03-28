@@ -57,35 +57,33 @@ export class RedditConnector implements IConnector {
       return { status: 'error', errorMessage: 'not connected', lastCheckedAt: new Date() }
     }
     try {
-      const res = await fetch('https://oauth.reddit.com/api/v1/me', {
-        headers: {
-          Authorization: `Bearer ${this.credentials.accessToken}`,
-          'User-Agent': 'Claw-Empire/1.0',
-        },
-      })
-      if (res.status === 401) return { status: 'auth_expired', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
+      const res = await this.apiFetch('https://oauth.reddit.com/api/v1/me')
       if (!res.ok) return { status: 'error', lastCheckedAt: new Date() }
       return { status: 'healthy', accountHandle: this.credentials.accountHandle, lastCheckedAt: new Date() }
-    } catch {
+    } catch (err: any) {
+      if (err.statusCode === 401) return { status: 'auth_expired', accountHandle: this.credentials!.accountHandle, lastCheckedAt: new Date() }
       return { status: 'error', lastCheckedAt: new Date() }
     }
   }
 
   async publish(draft: ContentDraft): Promise<PublishResult> {
-    if (!this.publisher) throw new Error('RedditConnector: not connected')
-    return this.publisher.publish(draft)
+    if (!this.publisher || !this.credentials) throw new Error('RedditConnector: not connected')
+    try {
+      return await this.publisher.publish(draft)
+    } catch (err: any) {
+      if (err.statusCode === 401 && this.credentials.refreshToken) {
+        await this.refresh()
+        this.publisher.setAccessToken(this.credentials.accessToken)
+        return await this.publisher.publish(draft)
+      }
+      throw err
+    }
   }
 
   async getMetrics(platformPostId: string): Promise<import('../types.js').MetricSnapshot> {
-    if (!this.credentials) throw new Error('RedditConnector: not connected')
     // Reddit ID format: t3_id
     const id = platformPostId.startsWith('t3_') ? platformPostId : `t3_${platformPostId}`
-    const res = await fetch(`https://oauth.reddit.com/api/info?id=${id}`, {
-      headers: {
-        Authorization: `Bearer ${this.credentials.accessToken}`,
-        'User-Agent': 'Claw-Empire/1.0',
-      },
-    })
+    const res = await this.apiFetch(`https://oauth.reddit.com/api/info?id=${id}`)
     if (!res.ok) {
       const text = await res.text()
       throw new Error(`Reddit metrics fetch failed: ${text}`)
@@ -97,6 +95,60 @@ export class RedditConnector implements IConnector {
       likes: post.score,
       shares: 0, // Reddit doesn't easily expose "shares" via info API
       comments: post.num_comments,
+    }
+  }
+
+  private async apiFetch(url: string, options: RequestInit = {}): Promise<Response> {
+    if (!this.credentials) throw new Error('RedditConnector: not connected')
+    
+    const doFetch = () => fetch(url, {
+      ...options,
+      headers: {
+        'User-Agent': 'Claw-Empire/1.0',
+        ...((options.headers as any) ?? {}),
+        Authorization: `Bearer ${this.credentials!.accessToken}`,
+      },
+    })
+
+    let res = await doFetch()
+    if (res.status === 401 && this.credentials.refreshToken) {
+      await this.refresh()
+      res = await doFetch()
+    }
+    return res
+  }
+
+  private async refresh(): Promise<void> {
+    if (!this.credentials?.refreshToken) return
+    const { refreshRedditToken } = await import('./reddit-auth.js')
+    const clientId = process.env.OAUTH_REDDIT_CLIENT_ID ?? ''
+    const clientSecret = process.env.OAUTH_REDDIT_CLIENT_SECRET ?? ''
+    
+    const tokens = await refreshRedditToken({
+      refreshToken: this.credentials.refreshToken,
+      clientId,
+      clientSecret,
+    })
+
+    this.credentials = {
+      ...this.credentials,
+      accessToken: tokens.accessToken,
+      expiresAt: tokens.expiresAt,
+    }
+    
+    if (this.publisher) this.publisher.setAccessToken(tokens.accessToken)
+    if (this.listener) this.listener.setAccessToken(tokens.accessToken)
+    
+    // Save to DB if available
+    if (this.db) {
+      try {
+        const { createCredentialStore } = await import('../credential-store.js')
+        const encryptionSecret = process.env.OAUTH_ENCRYPTION_SECRET ?? process.env.SESSION_SECRET ?? ''
+        const store = createCredentialStore(this.db, encryptionSecret)
+        store.save('reddit', this.credentials)
+      } catch (err) {
+        console.error('[RedditConnector] Failed to save refreshed tokens to DB:', err)
+      }
     }
   }
 
