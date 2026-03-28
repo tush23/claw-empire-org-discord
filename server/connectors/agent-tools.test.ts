@@ -80,4 +80,42 @@ describe('Agent Tools', () => {
     expect(row).toBeDefined()
     expect(row.score).toBe(90)
   })
+
+  it('get_marketing_calendar returns entries from repository', async () => {
+    db.prepare(`
+      INSERT INTO marketing_calendar (id, date, platform, brief, status)
+      VALUES ('550e8400-e29b-41d4-a716-446655440001', '2026-03-29', 'x', 'Future Post', 'pending')
+    `).run()
+
+    const res = await tools.get_marketing_calendar({ platform: 'x' })
+    expect(res.count).toBe(1)
+    expect(res.entries[0].brief).toBe('Future Post')
+  })
+
+  it('add_marketing_lead saves lead via repository', async () => {
+    const res = await tools.add_marketing_lead({
+      platform: 'instagram',
+      handle: '@instafan',
+      content: 'I want one!',
+      score: 95
+    })
+
+    expect(res.success).toBe(true)
+    const row = db.prepare('SELECT * FROM marketing_leads_crm WHERE handle = ?').get('@instafan') as any
+    expect(row.score).toBe(95)
+  })
+
+  it('log_marketing_analytics saves engagement stats', async () => {
+    const res = await tools.log_marketing_analytics({
+      platform: 'x',
+      likes: 10,
+      shares: 5,
+      comments: 2,
+      postId: 'tweet_123'
+    })
+
+    expect(res.success).toBe(true)
+    const row = db.prepare('SELECT * FROM marketing_analytics WHERE post_id = ?').get('tweet_123') as any
+    expect(row.likes).toBe(10)
+  })
 })
