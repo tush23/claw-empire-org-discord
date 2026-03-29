@@ -97,8 +97,8 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
                     onChange(p.id);
                     setOpen(false);
                 }}
-                className={`flex-1 min-w-0 px-3 py-1.5 text-left transition hover:bg-slate-700 ${
-                    value === p.id ? "bg-slate-700/50" : ""
+                className={`flex-1 min-w-0 px-3 py-1.5 text-left transition hover:bg-muted ${
+                    value === p.id ? "bg-muted" : ""
                 }`}
             >
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -109,19 +109,19 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
                             style={{ backgroundColor: p.color }}
                         />
                     )}
-                    <span className="truncate text-xs font-medium text-slate-200">{p.name}</span>
+                    <span className="truncate text-xs font-medium text-foreground">{p.name}</span>
                     {p.status && p.status !== "active" && (
-                        <span className="text-[9px] px-1 rounded bg-slate-700 text-slate-400 flex-shrink-0">
+                        <span className="text-[9px] px-1 rounded bg-muted text-muted-foreground flex-shrink-0">
                             {p.status}
                         </span>
                     )}
                 </div>
-                <div className="truncate text-[10px] text-slate-400 pl-0">{p.project_path}</div>
+                <div className="truncate text-[10px] text-muted-foreground pl-0">{p.project_path}</div>
             </button>
             <button
                 type="button"
                 onClick={(e) => handleToggleFavorite(e, p)}
-                className="px-2 py-1.5 text-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-700 flex-shrink-0"
+                className="px-2 py-1.5 text-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted flex-shrink-0"
                 title={
                     (p.is_favorite ?? 0) === 1
                         ? t({ ko: "즐겨찾기 해제", en: "Unstar", ja: "スターを解除", zh: "取消收藏" })
@@ -134,7 +134,7 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
     );
 
     const SectionLabel = ({ label }: { label: string }) => (
-        <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 bg-slate-900/50">
+        <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground bg-background">
             {label}
         </div>
     );
@@ -144,7 +144,7 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="flex w-full items-center justify-between rounded-lg border border-slate-600 bg-slate-700 px-3 py-1.5 text-left text-xs text-white transition hover:bg-slate-600"
+                className="flex w-full items-center justify-between rounded-lg border border-border bg-muted px-3 py-1.5 text-left text-xs text-foreground transition hover:bg-muted"
             >
                 <div className="flex flex-col overflow-hidden">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -157,23 +157,23 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
                         )}
                     </div>
                     {selectedProject && (
-                        <span className="truncate text-[10px] text-slate-400">
+                        <span className="truncate text-[10px] text-muted-foreground">
                             {selectedProject.project_path}
                         </span>
                     )}
                 </div>
-                <span className="ml-2 text-[10px] text-slate-400">▼</span>
+                <span className="ml-2 text-[10px] text-muted-foreground">▼</span>
             </button>
 
             {open && (
-                <div className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-slate-600 bg-slate-800 py-1 shadow-xl">
+                <div className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-xl">
                     <button
                         type="button"
                         onClick={() => {
                             onChange("");
                             setOpen(false);
                         }}
-                        className="w-full px-3 py-1.5 text-left text-xs text-slate-300 transition hover:bg-slate-700"
+                        className="w-full px-3 py-1.5 text-left text-xs text-muted-foreground transition hover:bg-muted"
                     >
                         {t({
                             ko: "-- 프로젝트 해제 --",
@@ -184,7 +184,7 @@ export default function ProjectSelect({ value, onChange, placeholder, className 
                     </button>
 
                     {loading && (
-                        <div className="px-3 py-1.5 text-xs text-slate-500">
+                        <div className="px-3 py-1.5 text-xs text-muted-foreground">
                             {t({ ko: "불러오는 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
                         </div>
                     )}

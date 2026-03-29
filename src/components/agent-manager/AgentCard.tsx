@@ -109,7 +109,7 @@ export default function AgentCard({
               <button
                 onClick={onDeleteConfirm}
                 disabled={saving || agent.status === "working"}
-                className="px-2 py-0.5 rounded text-[10px] font-medium bg-red-600 hover:bg-red-500 text-white disabled:opacity-40 transition-colors"
+                className="px-2 py-0.5 rounded text-[10px] font-medium bg-destructive hover:bg-destructive text-foreground disabled:opacity-40 transition-colors"
               >
                 {tr("해고", "Fire")}
               </button>
@@ -124,7 +124,7 @@ export default function AgentCard({
           ) : (
             <button
               onClick={onDeleteClick}
-              className="px-1.5 py-0.5 rounded text-xs hover:bg-red-500/15 hover:text-red-400 transition-colors"
+              className="px-1.5 py-0.5 rounded text-xs hover:bg-destructive hover:text-destructive transition-colors"
               style={{ color: "var(--th-text-muted)" }}
               title={tr("해고", "Fire")}
             >

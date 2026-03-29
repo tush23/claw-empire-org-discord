@@ -488,15 +488,15 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
   const selectedChatTransportReady = selectedChat ? CHANNEL_META[selectedChat.channel].transportReady : false;
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-700/50 bg-slate-800/60 p-4 sm:p-5">
+    <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
+        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
           {t({ ko: "채널 메시지 설정", en: "Channel Messaging", ja: "チャネルメッセージ設定", zh: "频道消息设置" })}
         </h3>
-        {saved && <span className={`text-xs ${saved.ok ? "text-emerald-400" : "text-red-400"}`}>{saved.msg}</span>}
+        {saved && <span className={`text-xs ${saved.ok ? "text-primary" : "text-destructive"}`}>{saved.msg}</span>}
       </div>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted-foreground">
         {t({
           ko: "이 탭에서 메신저 채널을 직접 설정할 수 있습니다. '새 채팅 추가'로 메신저/토큰/대상 ID/대화 Agent를 등록하세요.",
           en: "You can configure messenger channels directly in this tab. Use 'Add Chat' to register messenger/token/target ID/conversation agent.",
@@ -505,22 +505,22 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         })}
       </p>
 
-      <div className="rounded-lg border border-slate-700/60 bg-slate-900/40 p-3 space-y-3">
+      <div className="rounded-lg border border-border bg-background p-3 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-slate-200">
+          <div className="text-sm font-semibold text-foreground">
             {t({ ko: "채팅 세션", en: "Chat Sessions", ja: "チャットセッション", zh: "聊天会话" })}
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setDiscordSetupOpen(true)}
-              className="text-xs px-3 py-1 rounded-md bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/40 flex items-center gap-1.5"
+              className="text-xs px-3 py-1 rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary/10 flex items-center gap-1.5"
             >
               <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
               {t({ ko: "Discord 일괄 설정", en: "Discord Setup", ja: "Discord一括設定", zh: "Discord 批量设置" })}
             </button>
             <button
               onClick={openCreateModal}
-              className="text-xs px-3 py-1 rounded-md bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/40"
+              className="text-xs px-3 py-1 rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary"
             >
               + {t({ ko: "새 채팅 추가", en: "Add Chat", ja: "チャット追加", zh: "新增聊天" })}
             </button>
@@ -528,7 +528,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         </div>
 
         {chatRows.length === 0 ? (
-          <div className="text-xs text-slate-500 py-2">
+          <div className="text-xs text-muted-foreground py-2">
             {t({
               ko: "등록된 채팅이 없습니다. '새 채팅 추가'로 메신저/토큰/채널을 등록하세요.",
               en: "No chats yet. Use 'Add Chat' to register messenger/token/channel.",
@@ -551,32 +551,32 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
                 workflowPackNameByKey.get(workflowPackKey) ?? defaultWorkflowPackLabel(t, workflowPackKey);
               const tokenReady = row.token.trim().length > 0;
               return (
-                <div key={row.key} className="rounded-md border border-slate-700/70 bg-slate-800/50 px-3 py-2">
+                <div key={row.key} className="rounded-md border border-border bg-card px-3 py-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-100">{row.session.name}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 uppercase">
+                        <span className="text-xs font-semibold text-foreground">{row.session.name}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase">
                           {meta.label}
                         </span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded ${meta.transportReady ? "bg-emerald-600/20 text-emerald-300" : "bg-amber-600/20 text-amber-300"}`}
+                          className={`text-[10px] px-1.5 py-0.5 rounded ${meta.transportReady ? "bg-primary text-primary" : "bg-amber-600/20 text-amber-300"}`}
                         >
                           {meta.transportReady
                             ? t({ ko: "직접연동", en: "Native", ja: "直接連携", zh: "直连" })
                             : t({ ko: "호환설정", en: "Compat", ja: "互換設定", zh: "兼容配置" })}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-600/20 text-indigo-300">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                           {workflowPackLabel}
                         </span>
                         {!tokenReady && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-600/20 text-red-300">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive">
                             {t({ ko: "토큰 없음", en: "No token", ja: "トークンなし", zh: "无令牌" })}
                           </span>
                         )}
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-400 font-mono break-all">{row.session.targetId}</div>
-                      <div className="mt-1 text-[11px] text-slate-500 flex items-center gap-1.5">
+                      <div className="mt-1 text-[11px] text-muted-foreground font-mono break-all">{row.session.targetId}</div>
+                      <div className="mt-1 text-[11px] text-muted-foreground flex items-center gap-1.5">
                         {assignedAgentName ? (
                           <>
                             <span>{t({ ko: "대화 Agent", en: "Agent", ja: "担当Agent", zh: "对话 Agent" })}:</span>
@@ -600,13 +600,13 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => openEditModal(row)}
-                        className="px-2 py-1 rounded text-[11px] bg-slate-700/70 border border-slate-600 text-slate-200 hover:bg-slate-700"
+                        className="px-2 py-1 rounded text-[11px] bg-muted border border-border text-foreground hover:bg-muted"
                       >
                         {t({ ko: "편집", en: "Edit", ja: "編集", zh: "编辑" })}
                       </button>
                       <button
                         onClick={() => removeChat(row)}
-                        className="px-2 py-1 rounded text-[11px] bg-red-600/20 border border-red-500/30 text-red-300 hover:bg-red-600/30"
+                        className="px-2 py-1 rounded text-[11px] bg-destructive/10 border border-destructive/30 text-destructive hover:bg-destructive"
                       >
                         {t({ ko: "삭제", en: "Delete", ja: "削除", zh: "删除" })}
                       </button>
@@ -618,7 +618,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
           </div>
         )}
 
-        <div className="text-[11px] text-slate-500">
+        <div className="text-[11px] text-muted-foreground">
           {t({
             ko: "$로 시작하면 전사공지, 일반 메시지는 선택된 Agent에게 1:1 대화로 전달됩니다.",
             en: "Messages starting with $ become company directives; normal messages go 1:1 to the selected agent.",
@@ -628,23 +628,23 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-700/60 bg-slate-900/40 p-3 space-y-3">
+      <div className="rounded-lg border border-border bg-background p-3 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-sm font-semibold text-slate-200">
+          <div className="text-sm font-semibold text-foreground">
             {t({ ko: "세션 테스트 전송", en: "Test Send", ja: "送信テスト", zh: "发送测试" })}
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => void loadMessengerReceiverStatus()}
               disabled={receiverLoading}
-              className="text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-60"
+              className="text-xs text-primary hover:text-primary transition-colors disabled:opacity-60"
             >
               {t({ ko: "수신상태", en: "Receiver", ja: "受信状態", zh: "接收状态" })}
             </button>
             <button
               onClick={() => void loadRuntimeSessions()}
               disabled={runtimeLoading}
-              className="text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-60"
+              className="text-xs text-primary hover:text-primary transition-colors disabled:opacity-60"
             >
               {t({ ko: "실행중 세션", en: "Runtime", ja: "実行セッション", zh: "运行会话" })}
             </button>
@@ -652,10 +652,10 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         </div>
 
         {telegramReceiverStatus && (
-          <div className="rounded-md border border-slate-700/60 bg-slate-800/60 px-3 py-2 text-xs text-slate-300 space-y-1">
+          <div className="rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground space-y-1">
             <div>
               {t({ ko: "텔레그램 수신기", en: "Telegram Receiver", ja: "Telegram 受信機", zh: "Telegram 接收器" })}:{" "}
-              <span className={telegramReceiverStatus.enabled ? "text-emerald-400" : "text-amber-300"}>
+              <span className={telegramReceiverStatus.enabled ? "text-primary" : "text-amber-300"}>
                 {telegramReceiverStatus.enabled
                   ? t({ ko: "활성", en: "active", ja: "有効", zh: "已启用" })
                   : t({ ko: "비활성", en: "inactive", ja: "無効", zh: "未启用" })}
@@ -665,15 +665,15 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
               {t({ ko: "허용 chat 수", en: "Allowed chats", ja: "許可チャット数", zh: "允许聊天数" })}:{" "}
               {telegramReceiverStatus.allowedChatCount}
             </div>
-            {telegramReceiverStatus.lastError && <div className="text-red-400">{telegramReceiverStatus.lastError}</div>}
+            {telegramReceiverStatus.lastError && <div className="text-destructive">{telegramReceiverStatus.lastError}</div>}
           </div>
         )}
 
         {discordReceiverStatus && (
-          <div className="rounded-md border border-slate-700/60 bg-slate-800/60 px-3 py-2 text-xs text-slate-300 space-y-1">
+          <div className="rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground space-y-1">
             <div>
               {t({ ko: "디스코드 수신기", en: "Discord Receiver", ja: "Discord 受信機", zh: "Discord 接收器" })}:{" "}
-              <span className={discordReceiverStatus.enabled ? "text-emerald-400" : "text-amber-300"}>
+              <span className={discordReceiverStatus.enabled ? "text-primary" : "text-amber-300"}>
                 {discordReceiverStatus.enabled
                   ? t({ ko: "활성", en: "active", ja: "有効", zh: "已启用" })
                   : t({ ko: "비활성", en: "inactive", ja: "無効", zh: "未启用" })}
@@ -683,16 +683,16 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
               {t({ ko: "폴링 채널 수", en: "Polled channels", ja: "ポーリングチャネル数", zh: "轮询频道数" })}:{" "}
               {discordReceiverStatus.routeCount}
             </div>
-            {discordReceiverStatus.lastError && <div className="text-red-400">{discordReceiverStatus.lastError}</div>}
+            {discordReceiverStatus.lastError && <div className="text-destructive">{discordReceiverStatus.lastError}</div>}
           </div>
         )}
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
+          <label className="block text-xs text-muted-foreground mb-1">
             {t({ ko: "전송 대상 세션", en: "Target Session", ja: "送信先セッション", zh: "目标会话" })}
           </label>
           {chatRows.length === 0 ? (
-            <div className="text-xs text-slate-500 py-1">
+            <div className="text-xs text-muted-foreground py-1">
               {t({
                 ko: "저장된 세션이 없습니다. 먼저 채팅을 등록하세요.",
                 en: "No saved session. Add a chat first.",
@@ -704,7 +704,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
             <select
               value={selectedChat?.key ?? ""}
               onChange={(e) => setSelectedChatKey(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
             >
               {chatRows.map((row) => (
                 <option key={row.key} value={row.key}>
@@ -725,7 +725,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
             ja: "テストメッセージを入力...",
             zh: "输入测试消息...",
           })}
-          className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 resize-y"
+          className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30 resize-y"
         />
 
         {!selectedChatTransportReady && selectedChat && (
@@ -742,7 +742,7 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         <button
           onClick={() => void handleSendMessage()}
           disabled={sending || !selectedChat || !sendText.trim() || !selectedChatTransportReady}
-          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-2 rounded-lg bg-primary hover:bg-primary text-foreground text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {sending
             ? t({ ko: "전송 중...", en: "Sending...", ja: "送信中...", zh: "发送中..." })
@@ -752,8 +752,8 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
         {sendStatus && (
           <div
             className={`text-xs px-3 py-2 rounded-lg ${sendStatus.ok
-              ? "bg-green-500/10 text-green-400 border border-green-500/20"
-              : "bg-red-500/10 text-red-400 border border-red-500/20"
+              ? "bg-primary/10 text-primary border border-primary/30"
+              : "bg-destructive/10 text-destructive border border-destructive/30"
               }`}
           >
             {sendStatus.msg}
@@ -762,14 +762,14 @@ export default function GatewaySettingsTab({ t, form, setForm, persistSettings }
 
         {runtimeSessions.length > 0 && (
           <div className="pt-1">
-            <div className="text-xs text-slate-400 mb-1">
+            <div className="text-xs text-muted-foreground mb-1">
               {t({ ko: "런타임 세션", en: "Runtime Sessions", ja: "実行中セッション", zh: "运行时会话" })}
             </div>
-            <div className="max-h-44 overflow-auto rounded-md border border-slate-700/60">
+            <div className="max-h-44 overflow-auto rounded-md border border-border">
               {runtimeSessions.map((session) => (
                 <div
                   key={session.sessionKey}
-                  className="px-2.5 py-2 text-[11px] border-b last:border-b-0 border-slate-700/60 text-slate-300"
+                  className="px-2.5 py-2 text-[11px] border-b last:border-b-0 border-border text-muted-foreground"
                 >
                   <span className="font-semibold">{session.channel}</span> · {session.displayName} · {session.targetId}
                 </div>

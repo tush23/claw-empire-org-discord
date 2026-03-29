@@ -40,7 +40,7 @@ function formatTime(ts: number, locale: string): string {
 function TypingIndicator() {
   return (
     <div className="flex items-center gap-1 px-4 py-2">
-      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-gray-700 px-4 py-2">
+      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-muted px-4 py-2">
         <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: "0ms" }} />
         <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: "150ms" }} />
         <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: "300ms" }} />
@@ -105,10 +105,10 @@ export default function ChatMessageList({
         <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
           <div className="text-6xl">💬</div>
           <div>
-            <p className="font-medium text-gray-400">
+            <p className="font-medium text-muted-foreground">
               {tr("대화를 시작해보세요! 👋", "Start a conversation! 👋", "会話を始めましょう! 👋", "开始对话吧! 👋")}
             </p>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-muted-foreground">
               {selectedAgent
                 ? tr(
                     `${getAgentName(selectedAgent)}에게 메시지를 보내보세요`,
@@ -147,13 +147,13 @@ export default function ChatMessageList({
                 <div key={msg.id} className="flex items-end gap-2">
                   <AgentAvatar agent={senderAgent} spriteMap={spriteMap} size={28} />
                   <div className="flex max-w-[75%] flex-col gap-1">
-                    <span className="px-1 text-xs text-gray-500">{senderName}</span>
-                    <div className="announcement-reply-bubble rounded-2xl rounded-bl-sm border border-yellow-500/20 bg-gray-700/70 px-4 py-2.5 text-sm text-gray-100 shadow-md">
+                    <span className="px-1 text-xs text-muted-foreground">{senderName}</span>
+                    <div className="announcement-reply-bubble rounded-2xl rounded-bl-sm border border-yellow-500/20 bg-muted px-4 py-2.5 text-sm text-foreground shadow-md">
                       <MessageContent content={msg.content} />
                     </div>
                     {decisionRequest && (
-                      <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2 py-2">
-                        <p className="text-[11px] font-medium text-indigo-200">
+                      <div className="rounded-xl border border-primary/30 bg-primary/10 px-2 py-2">
+                        <p className="text-[11px] font-medium text-primary">
                           {tr("의사결정 요청", "Decision request", "意思決定リクエスト", "决策请求")}
                         </p>
                         <div className="mt-1.5 space-y-1">
@@ -178,13 +178,13 @@ export default function ChatMessageList({
                         <button
                           type="button"
                           onClick={() => onDecisionManualDraft(decisionRequest.options[0])}
-                          className="mt-2 text-[11px] text-indigo-200/90 underline underline-offset-2 hover:text-indigo-100"
+                          className="mt-2 text-[11px] text-primary/90 underline underline-offset-2 hover:text-primary"
                         >
                           {tr("직접 답변 작성", "Write custom reply", "カスタム返信を作成", "编写自定义回复")}
                         </button>
                       </div>
                     )}
-                    <span className="px-1 text-xs text-gray-600">{formatTime(msg.created_at, locale)}</span>
+                    <span className="px-1 text-xs text-muted-foreground">{formatTime(msg.created_at, locale)}</span>
                   </div>
                 </div>
               );
@@ -194,20 +194,20 @@ export default function ChatMessageList({
               return (
                 <div key={msg.id} className="flex flex-col items-center gap-1">
                   {isDirective && (
-                    <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-bold text-red-400">
+                    <span className="rounded-full border border-destructive/30 bg-destructive px-2 py-0.5 text-xs font-bold text-destructive">
                       {tr("업무지시", "Directive", "業務指示", "业务指示")}
                     </span>
                   )}
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-center text-sm shadow-sm ${
                       isDirective
-                        ? "border border-red-500/30 bg-red-500/15 text-red-300"
+                        ? "border border-destructive/30 bg-destructive/10 text-destructive"
                         : "announcement-message-bubble border border-yellow-500/30 bg-yellow-500/15 text-yellow-300"
                     }`}
                   >
                     <MessageContent content={msg.content} />
                   </div>
-                  <span className="text-xs text-gray-600">{formatTime(msg.created_at, locale)}</span>
+                  <span className="text-xs text-muted-foreground">{formatTime(msg.created_at, locale)}</span>
                 </div>
               );
             }
@@ -215,11 +215,11 @@ export default function ChatMessageList({
             if (isCeo) {
               return (
                 <div key={msg.id} className="flex flex-col items-end gap-1">
-                  <span className="px-1 text-xs text-gray-500">{tr("CEO", "CEO", "CEO", "CEO")}</span>
-                  <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2.5 text-sm text-white shadow-md">
+                  <span className="px-1 text-xs text-muted-foreground">{tr("CEO", "CEO", "CEO", "CEO")}</span>
+                  <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-foreground shadow-md">
                     <MessageContent content={msg.content} />
                   </div>
-                  <span className="px-1 text-xs text-gray-600">{formatTime(msg.created_at, locale)}</span>
+                  <span className="px-1 text-xs text-muted-foreground">{formatTime(msg.created_at, locale)}</span>
                 </div>
               );
             }
@@ -228,13 +228,13 @@ export default function ChatMessageList({
               <div key={msg.id} className="flex items-end gap-2">
                 <AgentAvatar agent={senderAgent} spriteMap={spriteMap} size={28} />
                 <div className="flex max-w-[75%] flex-col gap-1">
-                  <span className="px-1 text-xs text-gray-500">{senderName}</span>
-                  <div className="rounded-2xl rounded-bl-sm bg-gray-700 px-4 py-2.5 text-sm text-gray-100 shadow-md">
+                  <span className="px-1 text-xs text-muted-foreground">{senderName}</span>
+                  <div className="rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5 text-sm text-foreground shadow-md">
                     <MessageContent content={msg.content} />
                   </div>
                   {decisionRequest && (
-                    <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2 py-2">
-                      <p className="text-[11px] font-medium text-indigo-200">
+                    <div className="rounded-xl border border-primary/30 bg-primary/10 px-2 py-2">
+                      <p className="text-[11px] font-medium text-primary">
                         {tr("의사결정 요청", "Decision request", "意思決定リクエスト", "决策请求")}
                       </p>
                       <div className="mt-1.5 space-y-1">
@@ -259,13 +259,13 @@ export default function ChatMessageList({
                       <button
                         type="button"
                         onClick={() => onDecisionManualDraft(decisionRequest.options[0])}
-                        className="mt-2 text-[11px] text-indigo-200/90 underline underline-offset-2 hover:text-indigo-100"
+                        className="mt-2 text-[11px] text-primary/90 underline underline-offset-2 hover:text-primary"
                       >
                         {tr("직접 답변 작성", "Write custom reply", "カスタム返信を作成", "编写自定义回复")}
                       </button>
                     </div>
                   )}
-                  <span className="px-1 text-xs text-gray-600">{formatTime(msg.created_at, locale)}</span>
+                  <span className="px-1 text-xs text-muted-foreground">{formatTime(msg.created_at, locale)}</span>
                 </div>
               </div>
             );
@@ -275,10 +275,10 @@ export default function ChatMessageList({
             <div className="flex items-end gap-2">
               <AgentAvatar agent={selectedAgent ?? undefined} spriteMap={spriteMap} size={28} />
               <div className="flex max-w-[75%] flex-col gap-1">
-                <span className="px-1 text-xs text-gray-500">{getAgentName(selectedAgent)}</span>
-                <div className="rounded-2xl rounded-bl-sm border border-emerald-500/20 bg-gray-700 px-4 py-2.5 text-sm text-gray-100 shadow-md">
+                <span className="px-1 text-xs text-muted-foreground">{getAgentName(selectedAgent)}</span>
+                <div className="rounded-2xl rounded-bl-sm border border-primary/30 bg-muted px-4 py-2.5 text-sm text-foreground shadow-md">
                   <MessageContent content={streamingMessage.content} />
-                  <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-emerald-400 align-text-bottom" />
+                  <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-primary align-text-bottom" />
                 </div>
               </div>
             </div>

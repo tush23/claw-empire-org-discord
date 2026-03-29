@@ -64,11 +64,13 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: apiTarget,
+        changeOrigin: true,
         configure: silenceEpipe,
       },
       "/ws": {
         target: wsTarget,
         ws: true,
+        changeOrigin: true,
         configure: silenceEpipe,
       },
     },

@@ -51,7 +51,7 @@ function renderInline(text: string, t: (obj: any) => string): (string | JSX.Elem
     if (match[1]) {
       // **bold**
       parts.push(
-        <strong key={key++} className="font-bold text-white">
+        <strong key={key++} className="font-bold text-foreground">
           {match[2]}
         </strong>,
       );
@@ -65,7 +65,7 @@ function renderInline(text: string, t: (obj: any) => string): (string | JSX.Elem
     } else if (match[5]) {
       // `code`
       parts.push(
-        <code key={key++} className="px-1 py-0.5 bg-gray-700 text-emerald-300 rounded text-xs font-mono">
+        <code key={key++} className="px-1 py-0.5 bg-muted text-primary rounded text-xs font-mono">
           {match[6]}
         </code>,
       );
@@ -77,7 +77,7 @@ function renderInline(text: string, t: (obj: any) => string): (string | JSX.Elem
           href={match[9]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-400 underline hover:text-blue-300"
+          className="text-primary underline hover:text-primary"
         >
           {match[8]}
         </a>,
@@ -85,7 +85,7 @@ function renderInline(text: string, t: (obj: any) => string): (string | JSX.Elem
     } else if (match[10]) {
       // @mention (Legacy/Plain)
       parts.push(
-        <span key={key++} className="px-1.5 py-0.5 bg-blue-500/20 text-blue-300 rounded font-bold border border-blue-500/30">
+        <span key={key++} className="px-1.5 py-0.5 bg-primary text-primary rounded font-bold border border-primary/30">
           {match[10]}
         </span>,
       );
@@ -94,8 +94,8 @@ function renderInline(text: string, t: (obj: any) => string): (string | JSX.Elem
       const resolved = match[12];
       const isChannel = resolved.startsWith("#");
       const baseClass = isChannel
-        ? "bg-emerald-500/30 text-emerald-200 border-emerald-500/40"
-        : "bg-blue-600/40 text-blue-100 border-blue-400/30";
+        ? "bg-primary/10 text-primary border-primary/30"
+        : "bg-primary/10 text-primary border-primary/30";
 
       parts.push(
         <span key={key++} className={`px-1.5 py-0.5 rounded-md font-bold border text-[11px] shadow-sm ${baseClass}`}>
@@ -175,7 +175,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
           return (
             <pre
               key={bi}
-              className="bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-xs font-mono text-green-300 overflow-x-auto whitespace-pre-wrap"
+              className="bg-card border border-border rounded-lg px-3 py-2 text-xs font-mono text-primary overflow-x-auto whitespace-pre-wrap"
             >
               {block.content}
             </pre>
@@ -186,14 +186,14 @@ export default function MessageContent({ content, className = "" }: MessageConte
           const table = parseTable(block.content);
           if (table) {
             return (
-              <div key={bi} className="overflow-x-auto rounded-lg border border-gray-600">
+              <div key={bi} className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="bg-gray-700/80">
+                    <tr className="bg-muted">
                       {table.headers.map((h, hi) => (
                         <th
                           key={hi}
-                          className="px-2.5 py-1.5 text-left font-semibold text-gray-200 border-b border-gray-600 whitespace-nowrap"
+                          className="px-2.5 py-1.5 text-left font-semibold text-foreground border-b border-border whitespace-nowrap"
                         >
                           {renderInline(h, t)}
                         </th>
@@ -202,11 +202,11 @@ export default function MessageContent({ content, className = "" }: MessageConte
                   </thead>
                   <tbody>
                     {table.rows.map((row, ri) => (
-                      <tr key={ri} className={ri % 2 === 0 ? "bg-gray-800/50" : "bg-gray-800/30"}>
+                      <tr key={ri} className={ri % 2 === 0 ? "bg-card" : "bg-card"}>
                         {row.map((cell, ci) => (
                           <td
                             key={ci}
-                            className="px-2.5 py-1.5 text-gray-300 border-b border-gray-700/50 whitespace-nowrap"
+                            className="px-2.5 py-1.5 text-muted-foreground border-b border-border whitespace-nowrap"
                           >
                             {renderInline(cell, t)}
                           </td>
@@ -233,21 +233,21 @@ export default function MessageContent({ content, className = "" }: MessageConte
               // Headers
               if (trimmed.startsWith("### ")) {
                 return (
-                  <div key={li} className="font-bold text-white text-sm mt-1">
+                  <div key={li} className="font-bold text-foreground text-sm mt-1">
                     {renderInline(trimmed.slice(4), t)}
                   </div>
                 );
               }
               if (trimmed.startsWith("## ")) {
                 return (
-                  <div key={li} className="font-bold text-white text-sm mt-1">
+                  <div key={li} className="font-bold text-foreground text-sm mt-1">
                     {renderInline(trimmed.slice(3), t)}
                   </div>
                 );
               }
               if (trimmed.startsWith("# ")) {
                 return (
-                  <div key={li} className="font-bold text-white mt-1">
+                  <div key={li} className="font-bold text-foreground mt-1">
                     {renderInline(trimmed.slice(2), t)}
                   </div>
                 );
@@ -257,7 +257,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
               if (/^[-*]\s/.test(trimmed)) {
                 return (
                   <div key={li} className="flex gap-1.5 items-start">
-                    <span className="text-gray-500 mt-0.5 shrink-0">•</span>
+                    <span className="text-muted-foreground mt-0.5 shrink-0">•</span>
                     <span>{renderInline(trimmed.slice(2), t)}</span>
                   </div>
                 );
@@ -268,7 +268,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
               if (olMatch) {
                 return (
                   <div key={li} className="flex gap-1.5 items-start">
-                    <span className="text-gray-500 mt-0.5 shrink-0 min-w-[1em] text-right">{olMatch[1]}.</span>
+                    <span className="text-muted-foreground mt-0.5 shrink-0 min-w-[1em] text-right">{olMatch[1]}.</span>
                     <span>{renderInline(olMatch[2], t)}</span>
                   </div>
                 );
@@ -276,7 +276,7 @@ export default function MessageContent({ content, className = "" }: MessageConte
 
               // Horizontal rule
               if (/^[-*_]{3,}$/.test(trimmed)) {
-                return <hr key={li} className="border-gray-600 my-1" />;
+                return <hr key={li} className="border-border my-1" />;
               }
 
               // Normal paragraph

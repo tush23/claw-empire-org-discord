@@ -102,14 +102,14 @@ export default function TaskCard({
   return (
     <div
       className={`group rounded-xl border p-3.5 shadow-sm transition hover:shadow-md ${isHiddenTask
-        ? "border-cyan-700/80 bg-slate-800/80 hover:border-cyan-600"
-        : "border-slate-700 bg-slate-800 hover:border-slate-600"
+        ? "border-cyan-700/80 bg-card/80 hover:border-cyan-600"
+        : "border-border bg-card hover:border-border"
         }`}
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         <button
           onClick={() => onOpenDetail ? onOpenDetail(task.id) : setExpanded((v) => !v)}
-          className="flex-1 text-left text-sm font-semibold leading-snug text-white hover:underline decoration-emerald-500 underline-offset-4"
+          className="flex-1 text-left text-sm font-semibold leading-snug text-foreground hover:underline decoration-primary underline-offset-4"
         >
           {task.title}
         </button>
@@ -122,7 +122,7 @@ export default function TaskCard({
       </div>
 
       {task.description && (
-        <p className={`mb-2 text-xs leading-relaxed text-slate-400 ${expanded ? "" : "line-clamp-2"}`}>
+        <p className={`mb-2 text-xs leading-relaxed text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}>
           {task.description}
         </p>
       )}
@@ -135,7 +135,7 @@ export default function TaskCard({
           </span>
         )}
         {department && (
-          <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
             {department.icon} {locale === "ko" ? department.name_ko : department.name}
           </span>
         )}
@@ -146,7 +146,7 @@ export default function TaskCard({
           {labels.map((label, idx) => (
             <span
               key={idx}
-              className="rounded border border-slate-600 bg-slate-700/50 px-1.5 py-0.5 text-[10px] text-slate-400"
+              className="rounded border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground"
             >
               #{label}
             </span>
@@ -155,7 +155,7 @@ export default function TaskCard({
       )}
 
       {(task.deadline || task.story_points || task.estimated_hours || task.parent_task_id) && (
-        <div className="mb-3 flex flex-wrap items-center gap-3 text-[10px] text-slate-400">
+        <div className="mb-3 flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">
           {task.deadline && (
             <span className="flex items-center gap-1" title={t({ ko: "마감일", en: "Due Date", ja: "期日", zh: "截止日期" })}>
               📅 {new Date(task.deadline).toLocaleDateString(localeTag)}
@@ -172,7 +172,7 @@ export default function TaskCard({
             </span>
           )}
           {task.parent_task_id && (
-            <span className="flex items-center gap-1 text-blue-400 font-medium" title={t({ ko: "상위 업무 ID", en: "Parent Task ID", ja: "親タスクID", zh: "上级任务ID" })}>
+            <span className="flex items-center gap-1 text-primary font-medium" title={t({ ko: "상위 업무 ID", en: "Parent Task ID", ja: "親タスクID", zh: "上级任务ID" })}>
               🔗 {task.parent_task_id}
             </span>
           )}
@@ -183,7 +183,7 @@ export default function TaskCard({
         <select
           value={task.status}
           onChange={(event) => onUpdateTask(task.id, { status: event.target.value as TaskStatus })}
-          className="w-full rounded-lg border border-slate-600 bg-slate-700 px-2 py-1 text-xs text-white outline-none transition focus:border-blue-500"
+          className="w-full rounded-lg border border-border bg-muted px-2 py-1 text-xs text-foreground outline-none transition focus:border-primary/30"
         >
           {STATUS_OPTIONS.map((status) => (
             <option key={status} value={status}>
@@ -198,17 +198,17 @@ export default function TaskCard({
           {assignedAgent && assignedLabel ? (
             <>
               <AgentAvatar agent={assignedAgent} agents={agents} size={20} />
-              <span className="text-xs text-slate-300">{assignedLabel}</span>
+              <span className="text-xs text-muted-foreground">{assignedLabel}</span>
             </>
           ) : assignedLabel ? (
-            <span className="text-xs text-slate-300">{assignedLabel}</span>
+            <span className="text-xs text-muted-foreground">{assignedLabel}</span>
           ) : (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               {t({ ko: "미배정", en: "Unassigned", ja: "未割り当て", zh: "未分配" })}
             </span>
           )}
         </div>
-        <span className="text-xs text-slate-500">{timeAgo(task.created_at, localeTag)}</span>
+        <span className="text-xs text-muted-foreground">{timeAgo(task.created_at, localeTag)}</span>
       </div>
 
       <div className="mb-2.5">
@@ -253,7 +253,7 @@ export default function TaskCard({
           }}
         />
         {agentWarning && (
-          <p className="mt-1 text-xs font-medium text-red-400 animate-[shake_0.4s_ease-in-out]">
+          <p className="mt-1 text-xs font-medium text-destructive animate-[shake_0.4s_ease-in-out]">
             {t({
               ko: "담당자를 배정해주세요!",
               en: "Please assign an agent!",
@@ -270,16 +270,16 @@ export default function TaskCard({
             onClick={() => setShowSubtasks((v) => !v)}
             className="mb-1.5 flex w-full items-center gap-2 text-left"
           >
-            <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all"
                 style={{ width: `${Math.round(((task.subtask_done ?? 0) / (task.subtask_total ?? 1)) * 100)}%` }}
               />
             </div>
-            <span className="text-xs text-slate-400 whitespace-nowrap">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
               {task.subtask_done ?? 0}/{task.subtask_total ?? 0}
             </span>
-            <span className="text-xs text-slate-500">{showSubtasks ? "▲" : "▼"}</span>
+            <span className="text-xs text-muted-foreground">{showSubtasks ? "▲" : "▼"}</span>
           </button>
           {showSubtasks && taskSubtasks.length > 0 && (
             <div className="space-y-1 pl-1">
@@ -291,7 +291,7 @@ export default function TaskCard({
                   <div key={subtask.id} className="flex items-center gap-1.5 text-xs">
                     <span>{SUBTASK_STATUS_ICON[subtask.status] || "\u23F3"}</span>
                     <span
-                      className={`flex-1 truncate ${subtask.status === "done" ? "line-through text-slate-500" : "text-slate-300"}`}
+                      className={`flex-1 truncate ${subtask.status === "done" ? "line-through text-muted-foreground" : "text-muted-foreground"}`}
                     >
                       {subtask.title}
                     </span>
@@ -305,14 +305,14 @@ export default function TaskCard({
                     )}
                     {subtask.delegated_task_id && subtask.status !== "done" && (
                       <span
-                        className="text-blue-400 shrink-0"
+                        className="text-primary shrink-0"
                         title={t({ ko: "위임됨", en: "Delegated", ja: "委任済み", zh: "已委派" })}
                       >
                         🔗
                       </span>
                     )}
                     {subtask.status === "blocked" && subtask.blocked_reason && (
-                      <span className="text-red-400 text-[10px] truncate max-w-[80px]" title={subtask.blocked_reason}>
+                      <span className="text-destructive text-[10px] truncate max-w-[80px]" title={subtask.blocked_reason}>
                         {subtask.blocked_reason}
                       </span>
                     )}
@@ -336,7 +336,7 @@ export default function TaskCard({
               onRunTask(task.id);
             }}
             title={t({ ko: "작업 실행", en: "Run task", ja: "タスク実行", zh: "运行任务" })}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-green-700 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-green-600"
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2 py-1.5 text-xs font-medium text-foreground transition hover:bg-primary"
           >
             ▶ {t({ ko: "실행", en: "Run", ja: "実行", zh: "运行" })}
           </button>
@@ -345,7 +345,7 @@ export default function TaskCard({
           <button
             onClick={() => onPauseTask!(task.id)}
             title={t({ ko: "작업 일시중지", en: "Pause task", ja: "タスク一時停止", zh: "暂停任务" })}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-orange-700 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-orange-600"
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-orange-700 px-2 py-1.5 text-xs font-medium text-foreground transition hover:bg-orange-600"
           >
             ⏸ {t({ ko: "일시중지", en: "Pause", ja: "一時停止", zh: "暂停" })}
           </button>
@@ -367,7 +367,7 @@ export default function TaskCard({
               }
             }}
             title={t({ ko: "작업 중지", en: "Cancel task", ja: "タスク停止", zh: "取消任务" })}
-            className="flex items-center justify-center gap-1 rounded-lg bg-red-800 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-red-700"
+            className="flex items-center justify-center gap-1 rounded-lg bg-destructive px-2 py-1.5 text-xs font-medium text-foreground transition hover:bg-destructive"
           >
             ⏹ {t({ ko: "중지", en: "Cancel", ja: "キャンセル", zh: "取消" })}
           </button>
@@ -376,7 +376,7 @@ export default function TaskCard({
           <button
             onClick={() => onResumeTask!(task.id)}
             title={t({ ko: "작업 재개", en: "Resume task", ja: "タスク再開", zh: "恢复任务" })}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-blue-700 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-blue-600"
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2 py-1.5 text-xs font-medium text-foreground transition hover:bg-primary"
           >
             ↩ {t({ ko: "재개", en: "Resume", ja: "再開", zh: "恢复" })}
           </button>
@@ -394,7 +394,7 @@ export default function TaskCard({
                 ja: "ターミナル出力を見る",
                 zh: "查看终端输出",
               })}
-              className="flex items-center justify-center rounded-lg bg-slate-700 px-2 py-1.5 text-xs text-slate-300 transition hover:bg-slate-600 hover:text-white"
+              className="flex items-center justify-center rounded-lg bg-muted px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               &#128421;
             </button>
@@ -414,7 +414,7 @@ export default function TaskCard({
                 ja: "会議録を見る",
                 zh: "查看会议纪要",
               })}
-              className="flex items-center justify-center rounded-lg bg-cyan-800/70 px-2 py-1.5 text-xs text-cyan-200 transition hover:bg-cyan-700 hover:text-white"
+              className="flex items-center justify-center rounded-lg bg-cyan-800/70 px-2 py-1.5 text-xs text-cyan-200 transition hover:bg-cyan-700 hover:text-foreground"
             >
               📝
             </button>
@@ -428,7 +428,7 @@ export default function TaskCard({
               ja: "変更を見る (Git diff)",
               zh: "查看更改 (Git diff)",
             })}
-            className="flex items-center justify-center gap-1 rounded-lg bg-purple-800 px-2 py-1.5 text-xs font-medium text-purple-200 transition hover:bg-purple-700"
+            className="flex items-center justify-center gap-1 rounded-lg bg-primary/10 px-2 py-1.5 text-xs font-medium text-primary transition hover:bg-primary/10"
           >
             {t({ ko: "Diff", en: "Diff", ja: "差分", zh: "差异" })}
           </button>
@@ -442,7 +442,7 @@ export default function TaskCard({
               ja: "完了/保留/キャンセルのタスクを非表示",
               zh: "隐藏已完成/待处理/已取消任务",
             })}
-            className="flex items-center justify-center gap-1 rounded-lg bg-slate-700 px-2 py-1.5 text-xs text-slate-300 transition hover:bg-slate-600 hover:text-white"
+            className="flex items-center justify-center gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
           >
             🙈 {t({ ko: "숨김", en: "Hide", ja: "非表示", zh: "隐藏" })}
           </button>
@@ -451,7 +451,7 @@ export default function TaskCard({
           <button
             onClick={() => onUnhideTask(task.id)}
             title={t({ ko: "숨긴 작업 복원", en: "Restore hidden task", ja: "非表示タスクを復元", zh: "恢复隐藏任务" })}
-            className="flex items-center justify-center gap-1 rounded-lg bg-blue-800 px-2 py-1.5 text-xs text-blue-200 transition hover:bg-blue-700 hover:text-white"
+            className="flex items-center justify-center gap-1 rounded-lg bg-primary px-2 py-1.5 text-xs text-primary transition hover:bg-primary hover:text-foreground"
           >
             👁 {t({ ko: "복원", en: "Restore", ja: "復元", zh: "恢复" })}
           </button>
@@ -472,7 +472,7 @@ export default function TaskCard({
                 onDeleteTask(task.id);
             }}
             title={t({ ko: "작업 삭제", en: "Delete task", ja: "タスク削除", zh: "删除任务" })}
-            className="flex items-center justify-center rounded-lg bg-red-900/60 px-2 py-1.5 text-xs text-red-400 transition hover:bg-red-800 hover:text-red-300"
+            className="flex items-center justify-center rounded-lg bg-destructive px-2 py-1.5 text-xs text-destructive transition hover:bg-destructive hover:text-destructive"
           >
             🗑
           </button>

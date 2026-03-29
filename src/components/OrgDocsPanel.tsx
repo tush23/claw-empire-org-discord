@@ -26,25 +26,25 @@ export function OrgDocsPanel() {
     URL.revokeObjectURL(url)
   }
 
-  if (loading) return <div className="p-6 text-slate-500">Generating documentation...</div>
-  if (!docs) return <div className="p-6 text-red-400">Failed to load documentation</div>
+  if (loading) return <div className="p-6 text-muted-foreground">Generating documentation...</div>
+  if (!docs) return <div className="p-6 text-destructive">Failed to load documentation</div>
 
   return (
     <div className="flex flex-col h-full p-6 gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-slate-100">Organization Documentation</h2>
-          <p className="text-xs text-slate-400 mt-0.5">Auto-generated snapshot of your autonomous org.</p>
+          <h2 className="text-lg font-bold text-foreground">Organization Documentation</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Auto-generated snapshot of your autonomous org.</p>
         </div>
         <button
           onClick={handleExport}
-          className="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-700 transition-all"
+          className="px-4 py-2 rounded-lg bg-card border border-border text-xs font-medium text-muted-foreground hover:bg-muted transition-all"
         >
           Export Markdown
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl bg-slate-900/50 border border-slate-800 p-6 font-mono text-sm leading-relaxed text-slate-300 whitespace-pre-wrap">
+      <div className="flex-1 min-h-0 overflow-y-auto rounded-xl bg-background border border-border p-6 font-mono text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
         {docs.markdown}
       </div>
     </div>

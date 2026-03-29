@@ -93,19 +93,19 @@ export default function CreateTaskModalView({
       }}
     >
       <div
-        className={`my-3 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl transition-[max-width] duration-300 ease-out sm:my-0 sm:max-h-[90dvh] lg:max-h-none lg:max-w-2xl ${
+        className={`my-3 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl transition-[max-width] duration-300 ease-out sm:my-0 sm:max-h-[90dvh] lg:max-h-none lg:max-w-2xl ${
           createNewProjectMode ? "lg:max-w-5xl" : ""
         }`}
       >
-        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-5">
-          <h2 className="text-lg font-bold text-white">
+        <div className="flex items-center justify-between border-b border-border px-6 py-5">
+          <h2 className="text-lg font-bold text-foreground">
             {t({ ko: "새 업무 만들기", en: "Create New Task", ja: "新しいタスクを作成", zh: "创建新任务" })}
           </h2>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onOpenDraftModal}
-              className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 transition hover:bg-slate-800"
+              className="rounded-lg border border-border px-2.5 py-1.5 text-xs text-foreground transition hover:bg-card"
               title={t({
                 ko: "임시 저장 항목 열기",
                 en: "Open temporary drafts",
@@ -117,7 +117,7 @@ export default function CreateTaskModalView({
             </button>
             <button
               onClick={onRequestClose}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-card hover:text-foreground"
               title={t({ ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭" })}
             >
               ✕
@@ -131,8 +131,8 @@ export default function CreateTaskModalView({
           >
             <div className="min-w-0 space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-300">
-                  {t({ ko: "제목", en: "Title", ja: "タイトル", zh: "标题" })} <span className="text-red-400">*</span>
+                <label className="mb-1 block text-sm font-medium text-muted-foreground">
+                  {t({ ko: "제목", en: "Title", ja: "タイトル", zh: "标题" })} <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="text"
@@ -145,12 +145,12 @@ export default function CreateTaskModalView({
                     zh: "请输入任务标题",
                   })}
                   required
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder-slate-500 outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-300">
+                <label className="mb-1 block text-sm font-medium text-muted-foreground">
                   {t({ ko: "설명", en: "Description", ja: "説明", zh: "说明" })}
                 </label>
                 <textarea
@@ -163,19 +163,19 @@ export default function CreateTaskModalView({
                     zh: "请输入任务详细说明",
                   })}
                   rows={3}
-                  className="w-full resize-none rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full resize-none rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder-slate-500 outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-300">
+                  <label className="mb-1 block text-sm font-medium text-muted-foreground">
                     {t({ ko: "부서", en: "Department", ja: "部署", zh: "部门" })}
                   </label>
                   <select
                     value={departmentId}
                     onChange={(event) => onDepartmentChange(event.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                   >
                     <option value="">
                       {t({ ko: "-- 전체 --", en: "-- All --", ja: "-- 全体 --", zh: "-- 全部 --" })}
@@ -189,13 +189,13 @@ export default function CreateTaskModalView({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-300">
+                  <label className="mb-1 block text-sm font-medium text-muted-foreground">
                     {t({ ko: "업무 유형", en: "Task Type", ja: "タスク種別", zh: "任务类型" })}
                   </label>
                   <select
                     value={taskType}
                     onChange={(event) => onTaskTypeChange(event.target.value as TaskType)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                   >
                     {TASK_TYPE_OPTIONS.map((typeOption) => (
                       <option key={typeOption.value} value={typeOption.value}>
@@ -206,10 +206,10 @@ export default function CreateTaskModalView({
                 </div>
               </div>
 
-              <div className="space-y-4 rounded-xl border border-slate-700/50 bg-slate-800/30 p-4">
+              <div className="space-y-4 rounded-xl border border-border bg-card p-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
                       {t({ ko: "라벨 (쉼표로 구분)", en: "Labels (comma separated)", ja: "ラベル（カンマ区切り）", zh: "标签（逗号分隔）" })}
                     </label>
                     <input
@@ -217,25 +217,25 @@ export default function CreateTaskModalView({
                       value={labels}
                       onChange={(e) => setLabels(e.target.value)}
                       placeholder="e.g. bug, ui, urgent"
-                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder-slate-500 outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
                       {t({ ko: "마감일", en: "Due Date", ja: "期日", zh: "截止日期" })}
                     </label>
                     <input
                       type="date"
                       value={deadline ? new Date(deadline).toISOString().split("T")[0] : ""}
                       onChange={(e) => setDeadline(e.target.value ? new Date(e.target.value).getTime() : null)}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
                       {t({ ko: "예상 시간", en: "Est. Hours", ja: "見積時間", zh: "预估工时" })}
                     </label>
                     <input
@@ -244,11 +244,11 @@ export default function CreateTaskModalView({
                       min="0"
                       value={estimatedHours ?? ""}
                       onChange={(e) => setEstimatedHours(e.target.value ? parseFloat(e.target.value) : null)}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
                       {t({ ko: "스토리 포인트", en: "Story Points", ja: "ストーリーポイント", zh: "故事点" })}
                     </label>
                     <input
@@ -256,11 +256,11 @@ export default function CreateTaskModalView({
                       min="0"
                       value={storyPoints ?? ""}
                       onChange={(e) => setStoryPoints(e.target.value ? parseInt(e.target.value, 10) : null)}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-400">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
                       {t({ ko: "상위 업무", en: "Parent Task", ja: "親タスク", zh: "上级任务" })}
                     </label>
                     <TaskSelect
@@ -292,7 +292,7 @@ export default function CreateTaskModalView({
 
             {createNewProjectMode && (
               <aside className="hidden min-w-0 lg:block lg:transition-all lg:duration-300 lg:ease-out">
-                <div className="space-y-4 rounded-xl border border-slate-700/80 bg-slate-900/80 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+                <div className="space-y-4 rounded-xl border border-border bg-background p-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
                   <PrioritySection priority={priority} t={t} onPriorityChange={onPriorityChange} />
                   <AssigneeSection
                     agents={filteredAgents}
@@ -312,8 +312,8 @@ export default function CreateTaskModalView({
               <div
                 className={`rounded-lg border px-3 py-2 text-xs ${
                   formFeedback.tone === "error"
-                    ? "border-rose-500/60 bg-rose-500/10 text-rose-200"
-                    : "border-cyan-500/50 bg-cyan-500/10 text-cyan-100"
+                    ? "border-destructive/30 bg-destructive/10 text-destructive"
+                    : "border-cyan-500/50 bg-cyan-500/10 text-cyan-700"
                 }`}
               >
                 {formFeedback.message}
@@ -321,18 +321,18 @@ export default function CreateTaskModalView({
             </div>
           )}
 
-          <div className="flex justify-end gap-3 border-t border-slate-700 px-6 py-4">
+          <div className="flex justify-end gap-3 border-t border-border px-6 py-4">
             <button
               type="button"
               onClick={onRequestClose}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:bg-slate-800"
+              className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition hover:bg-card"
             >
               {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
             </button>
             <button
               type="submit"
               disabled={!title.trim() || submitBusy}
-              className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-foreground transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitBusy
                 ? t({ ko: "생성 중...", en: "Creating...", ja: "作成中...", zh: "创建中..." })

@@ -125,23 +125,23 @@ export const COLUMNS: {
   {
     status: "inbox",
     icon: "📥",
-    headerBg: "bg-slate-800",
-    borderColor: "border-slate-600",
-    dotColor: "bg-slate-400",
+    headerBg: "bg-card",
+    borderColor: "border-border",
+    dotColor: "bg-muted-foreground",
   },
   {
     status: "planned",
     icon: "📋",
-    headerBg: "bg-blue-900",
-    borderColor: "border-blue-700",
-    dotColor: "bg-blue-400",
+    headerBg: "bg-primary",
+    borderColor: "border-primary/30",
+    dotColor: "bg-primary",
   },
   {
     status: "collaborating",
     icon: "🤝",
-    headerBg: "bg-indigo-900",
-    borderColor: "border-indigo-700",
-    dotColor: "bg-indigo-400",
+    headerBg: "bg-primary/10",
+    borderColor: "border-primary/30",
+    dotColor: "bg-primary/10",
   },
   {
     status: "in_progress",
@@ -153,16 +153,16 @@ export const COLUMNS: {
   {
     status: "review",
     icon: "🔍",
-    headerBg: "bg-purple-900",
+    headerBg: "bg-primary/10",
     borderColor: "border-purple-700",
-    dotColor: "bg-purple-400",
+    dotColor: "bg-primary/10",
   },
   {
     status: "done",
     icon: "✅",
-    headerBg: "bg-green-900",
-    borderColor: "border-green-700",
-    dotColor: "bg-green-400",
+    headerBg: "bg-primary",
+    borderColor: "border-primary/30",
+    dotColor: "bg-primary",
   },
   {
     status: "pending",
@@ -174,9 +174,9 @@ export const COLUMNS: {
   {
     status: "cancelled",
     icon: "🚫",
-    headerBg: "bg-red-900",
-    borderColor: "border-red-700",
-    dotColor: "bg-red-400",
+    headerBg: "bg-destructive",
+    borderColor: "border-destructive/30",
+    dotColor: "bg-destructive",
   },
 ];
 
@@ -192,10 +192,10 @@ export const STATUS_OPTIONS: TaskStatus[] = [
 ];
 
 export const TASK_TYPE_OPTIONS: { value: TaskType; color: string }[] = [
-  { value: "general", color: "bg-slate-700 text-slate-300" },
+  { value: "general", color: "bg-muted text-muted-foreground" },
   { value: "development", color: "bg-cyan-900 text-cyan-300" },
   { value: "design", color: "bg-pink-900 text-pink-300" },
-  { value: "analysis", color: "bg-indigo-900 text-indigo-300" },
+  { value: "analysis", color: "bg-primary/10 text-primary" },
   { value: "presentation", color: "bg-orange-900 text-orange-300" },
   { value: "documentation", color: "bg-teal-900 text-teal-300" },
 ];

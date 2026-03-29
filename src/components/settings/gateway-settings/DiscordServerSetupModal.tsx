@@ -206,23 +206,23 @@ export default function DiscordServerSetupModal({
 
     return (
         <div className="fixed inset-0 z-[2300] flex items-center justify-center p-4 sm:p-6 min-h-screen">
-            <button className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={onClose} aria-label="close modal" />
-            <div className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+            <button className="absolute inset-0 bg-background backdrop-blur-sm" onClick={onClose} aria-label="close modal" />
+            <div className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-border bg-background shadow-2xl overflow-hidden">
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 bg-slate-800/50">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card">
                     <div>
-                        <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
+                        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                            <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
                             {t({ ko: "Discord 서버 일괄 설정", en: "Discord Server Setup", ja: "Discord サーバー一括設定", zh: "Discord 服务器批量设置" })}
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                             {t({ ko: "Bot 토큰으로 서버 채널들을 한 번에 등록하세요.", en: "Register server channels at once using a bot token.", ja: "Botトークンを使ってサーバーチャンネルを一度に登録できます。", zh: "使用 Bot 令牌一次性注册服务器频道。" })}
                         </p>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded-lg transition-colors"
+                        className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
                     >
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
@@ -232,11 +232,11 @@ export default function DiscordServerSetupModal({
                 <div className="flex flex-col flex-1 overflow-hidden">
 
                     {/* Top Control Bar */}
-                    <div className="p-4 sm:p-6 border-b border-slate-700 bg-transparent space-y-4">
+                    <div className="p-4 sm:p-6 border-b border-border bg-transparent space-y-4">
 
                         {/* Step 1: Token */}
                         <div>
-                            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                                 1. {t({ ko: "Bot 토큰 연결", en: "Connect Bot Token", ja: "Botトークン接続", zh: "连接 Bot 令牌" })}
                             </label>
                             <div className="flex gap-2">
@@ -246,12 +246,12 @@ export default function DiscordServerSetupModal({
                                     onChange={(e) => setToken(e.target.value)}
                                     onKeyDown={handleTokenKeyDown}
                                     placeholder={t({ ko: "Discord Bot Token", en: "Discord Bot Token", ja: "Discord Bot Token", zh: "Discord Bot Token" })}
-                                    className="flex-1 px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 font-mono"
+                                    className="flex-1 px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30 font-mono"
                                 />
                                 <button
                                     onClick={() => void loadChannels(token)}
                                     disabled={loading || !token.trim()}
-                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
+                                    className="px-4 py-2 bg-primary hover:bg-primary disabled:opacity-50 text-foreground text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
                                 >
                                     {loading ? (
                                         <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
@@ -261,9 +261,9 @@ export default function DiscordServerSetupModal({
                                     ) : t({ ko: "채널 조회", en: "Discover", ja: "チャネル取得", zh: "获取频道" })}
                                 </button>
                             </div>
-                            {error && <div className="mt-2 text-xs text-red-400">{error}</div>}
+                            {error && <div className="mt-2 text-xs text-destructive">{error}</div>}
                             {channels.length > 0 && !error && (
-                                <div className="mt-2 text-xs text-emerald-400 flex items-center gap-1.5">
+                                <div className="mt-2 text-xs text-primary flex items-center gap-1.5">
                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                                     {t({ ko: `총 ${channels.length}개 채널 조회 완료`, en: `Found ${channels.length} channels`, ja: `計 ${channels.length} 件のチャネルを取得しました`, zh: `共找到 ${channels.length} 个频道` })}
                                 </div>
@@ -272,14 +272,14 @@ export default function DiscordServerSetupModal({
 
                         {/* Step 2: Defaults (Only show if channels discovered) */}
                         {channels.length > 0 && (
-                            <div className="pt-4 border-t border-slate-700">
+                            <div className="pt-4 border-t border-border">
                                 <div className="flex items-center justify-between mb-2">
-                                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                                    <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                                         2. {t({ ko: "일괄 적용 설정 (선택)", en: "Bulk Defaults (Optional)", ja: "一括適用設定 (任意)", zh: "批量默认设置（可选）" })}
                                     </label>
                                     <button
                                         onClick={handleApplyDefaults}
-                                        className="text-xs text-blue-400 hover:text-blue-300 px-2 py-1 rounded bg-blue-500/10 border border-blue-500/20"
+                                        className="text-xs text-primary hover:text-primary px-2 py-1 rounded bg-primary border border-primary/30"
                                     >
                                         {t({ ko: "선택된 채널에 적용", en: "Apply to Selected", ja: "選択チャネルに適用", zh: "应用到所选" })}
                                     </button>
@@ -287,7 +287,7 @@ export default function DiscordServerSetupModal({
 
                                 <div className="flex flex-col sm:flex-row gap-3">
                                     <div className="flex-1">
-                                        <label className="block text-[11px] text-slate-400 mb-1">{t({ ko: "기본 담당 Agent", en: "Default Agent", ja: "デフォルトAgent", zh: "默认 Agent" })}</label>
+                                        <label className="block text-[11px] text-muted-foreground mb-1">{t({ ko: "기본 담당 Agent", en: "Default Agent", ja: "デフォルトAgent", zh: "默认 Agent" })}</label>
                                         <AgentSelect
                                             agents={agents}
                                             value={defaultAgentId}
@@ -297,11 +297,11 @@ export default function DiscordServerSetupModal({
                                         />
                                     </div>
                                     <div className="flex-1">
-                                        <label className="block text-[11px] text-slate-400 mb-1">{t({ ko: "기본 워크플로우 팩", en: "Default Pack", ja: "デフォルトパック", zh: "默认工作流包" })}</label>
+                                        <label className="block text-[11px] text-muted-foreground mb-1">{t({ ko: "기본 워크플로우 팩", en: "Default Pack", ja: "デフォルトパック", zh: "默认工作流包" })}</label>
                                         <select
                                             value={defaultPackKey}
                                             onChange={(e) => setDefaultPackKey(e.target.value as WorkflowPackKey)}
-                                            className="w-full px-3 py-1.5 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+                                            className="w-full px-3 py-1.5 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
                                         >
                                             {workflowPackOptions.map((pack) => (
                                                 <option key={pack.key} value={pack.key} disabled={!pack.enabled}>
@@ -318,7 +318,7 @@ export default function DiscordServerSetupModal({
                     {/* Channels List */}
                     <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-transparent">
                         {channels.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-full text-slate-500 space-y-4">
+                            <div className="flex flex-col items-center justify-center h-full text-muted-foreground space-y-4">
                                 <svg className="w-16 h-16 opacity-20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" /></svg>
                                 <p>{t({ ko: "위에서 토큰을 입력하고 채널을 조회하세요.", en: "Enter token above and discover channels.", ja: "上でトークンを入力してチャネルを取得してください。", zh: "在上方输入令牌并获取频道。" })}</p>
                             </div>
@@ -331,16 +331,16 @@ export default function DiscordServerSetupModal({
 
                                     return (
                                         <div key={category} className="space-y-3">
-                                            <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-                                                <h4 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                                                    <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                                            <div className="flex items-center justify-between border-b border-border pb-2">
+                                                <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+                                                    <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                                                     {category}
-                                                    <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-full">{categoryChannels.length}</span>
+                                                    <span className="text-[10px] bg-card text-muted-foreground px-1.5 py-0.5 rounded-full">{categoryChannels.length}</span>
                                                 </h4>
                                                 {selectableChannels.length > 0 && (
                                                     <button
                                                         onClick={() => handleSelectAllCategory(category, !allSelected)}
-                                                        className="text-[11px] text-blue-400 hover:text-blue-300"
+                                                        className="text-[11px] text-primary hover:text-primary"
                                                     >
                                                         {allSelected
                                                             ? t({ ko: "전체 해제", en: "Deselect All", ja: "全解除", zh: "全不选" })
@@ -359,10 +359,10 @@ export default function DiscordServerSetupModal({
                                                         <div
                                                             key={ch.id}
                                                             className={`flex items-center gap-3 p-3 rounded-xl border ${exists
-                                                                ? "border-emerald-500/20 bg-emerald-500/5 opacity-70"
+                                                                ? "border-primary/30 bg-primary opacity-70"
                                                                 : sel?.selected
-                                                                    ? "border-blue-500/50 bg-blue-500/10"
-                                                                    : "border-slate-700 bg-slate-800/40 hover:border-slate-600"
+                                                                    ? "border-primary/30 bg-primary"
+                                                                    : "border-border bg-card hover:border-border"
                                                                 } transition-colors`}
                                                         >
                                                             <div className="flex-shrink-0 cursor-pointer pt-1" onClick={() => {
@@ -370,13 +370,13 @@ export default function DiscordServerSetupModal({
                                                                 setSelections(prev => ({ ...prev, [ch.id]: { ...prev[ch.id], selected: !prev[ch.id].selected } }));
                                                             }}>
                                                                 {exists ? (
-                                                                    <svg className="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+                                                                    <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
                                                                 ) : (
                                                                     <input
                                                                         type="checkbox"
                                                                         checked={sel?.selected || false}
                                                                         onChange={(e) => setSelections(prev => ({ ...prev, [ch.id]: { ...prev[ch.id], selected: e.target.checked } }))}
-                                                                        className="w-5 h-5 rounded border-slate-600 bg-slate-800 accent-blue-500 cursor-pointer"
+                                                                        className="w-5 h-5 rounded border-border bg-card accent-blue-500 cursor-pointer"
                                                                     />
                                                                 )}
                                                             </div>
@@ -385,10 +385,10 @@ export default function DiscordServerSetupModal({
                                                                 if (exists) return;
                                                                 setSelections(prev => ({ ...prev, [ch.id]: { ...prev[ch.id], selected: !prev[ch.id].selected } }));
                                                             }}>
-                                                                <div className="font-semibold text-sm text-slate-200 truncate">
-                                                                    <span className="text-slate-500 mr-1">#</span>{ch.name}
+                                                                <div className="font-semibold text-sm text-foreground truncate">
+                                                                    <span className="text-muted-foreground mr-1">#</span>{ch.name}
                                                                 </div>
-                                                                <div className="text-[10px] text-slate-500 mt-0.5 truncate">
+                                                                <div className="text-[10px] text-muted-foreground mt-0.5 truncate">
                                                                     {ch.guildName} • {ch.id}
                                                                 </div>
                                                             </div>
@@ -408,7 +408,7 @@ export default function DiscordServerSetupModal({
                                                                         <select
                                                                             value={sel?.workflowPackKey || "development"}
                                                                             onChange={(e) => setSelections(prev => ({ ...prev, [ch.id]: { ...prev[ch.id], workflowPackKey: e.target.value as WorkflowPackKey } }))}
-                                                                            className="w-full px-2 py-1.5 bg-slate-800 border border-slate-600 rounded-md text-white text-[11px] focus:outline-none focus:border-blue-500"
+                                                                            className="w-full px-2 py-1.5 bg-card border border-border rounded-md text-foreground text-[11px] focus:outline-none focus:border-primary/30"
                                                                         >
                                                                             {workflowPackOptions.map((pack) => (
                                                                                 <option key={pack.key} value={pack.key} disabled={!pack.enabled}>
@@ -421,7 +421,7 @@ export default function DiscordServerSetupModal({
                                                             )}
 
                                                             {exists && (
-                                                                <span className="text-[11px] text-emerald-400 font-medium px-2 py-1 bg-emerald-400/10 rounded border border-emerald-400/20">
+                                                                <span className="text-[11px] text-primary font-medium px-2 py-1 bg-primary rounded border border-primary/30">
                                                                     {t({ ko: "이미 등록됨", en: "Already setup", ja: "登録済み", zh: "已注册" })}
                                                                 </span>
                                                             )}
@@ -437,21 +437,21 @@ export default function DiscordServerSetupModal({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-6 py-4 border-t border-slate-700 bg-slate-800/50 flex items-center justify-between">
-                        <div className="text-xs text-slate-400">
+                    <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-between">
+                        <div className="text-xs text-muted-foreground">
                             {Object.values(selections).filter(s => s.selected).length} {t({ ko: "개 선택됨", en: "selected", ja: "件選択中", zh: "个已选" })}
                         </div>
                         <div className="flex gap-3">
                             <button
                                 onClick={onClose}
-                                className="px-4 py-2 text-sm text-slate-300 hover:text-white transition-colors"
+                                className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
                             </button>
                             <button
                                 onClick={handleSave}
                                 disabled={Object.values(selections).filter(s => s.selected).length === 0}
-                                className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg shadow-lg shadow-blue-500/20 transition-all"
+                                className="px-5 py-2 bg-primary hover:bg-primary disabled:opacity-50 text-foreground text-sm font-semibold rounded-lg shadow-lg shadow-blue-500/20 transition-all"
                             >
                                 {t({ ko: "설정 완료", en: "Finish Setup", ja: "設定完了", zh: "完成设置" })}
                             </button>

@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useCallback } from "react";
+import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import type { DecisionInboxItem } from "./components/chat/decision-inbox";
 import { useWebSocket } from "./hooks/useWebSocket";
 import type {
@@ -13,7 +13,7 @@ import type {
   MeetingPresence,
   SubAgent,
   CrossDeptDelivery,
-  CommandCenterCall,
+  CeoOfficeCall,
   OfficePackProfile,
   RoomTheme,
   WorkflowPackKey,
@@ -78,7 +78,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [unreadAgentIds, setUnreadAgentIds] = useState<Set<string>>(new Set());
   const [crossDeptDeliveries, setCrossDeptDeliveries] = useState<CrossDeptDelivery[]>([]);
-  const [commandCenterCalls, setCommandCenterCalls] = useState<CommandCenterCall[]>([]);
+  const [ceoOfficeCalls, setCeoOfficeCalls] = useState<CeoOfficeCall[]>([]);
   const [meetingPresence, setMeetingPresence] = useState<MeetingPresence[]>([]);
   const [oauthResult, setOauthResult] = useState<OAuthCallbackResult | null>(null);
   const [taskReport, setTaskReport] = useState<TaskReportDetail | null>(null);
@@ -111,7 +111,7 @@ export default function App() {
   } | null>(null);
 
   // Global keyboard listener for Cmd+K and Ctrl+K
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
@@ -336,7 +336,7 @@ export default function App() {
     setUnreadAgentIds,
     setTaskReport,
     setCrossDeptDeliveries,
-    setCommandCenterCalls,
+    setCeoOfficeCalls,
     setMeetingPresence,
     setSubtasks,
     setSubAgents,
@@ -432,11 +432,11 @@ export default function App() {
       activeMeetingTaskId={activeMeetingTaskId}
       unreadAgentIds={unreadAgentIds}
       crossDeptDeliveries={crossDeptDeliveries}
-      commandCenterCalls={commandCenterCalls}
+      ceoOfficeCalls={ceoOfficeCalls}
       customRoomThemes={customRoomThemes}
       activeRoomThemeTargetId={activeRoomThemeTargetId}
       onCrossDeptDeliveryProcessed={(id) => setCrossDeptDeliveries((prev) => prev.filter((d) => d.id !== id))}
-      onCommandCenterCallProcessed={(id) => setCommandCenterCalls((prev) => prev.filter((d) => d.id !== id))}
+      onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
       onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}
       onSelectAgent={setSelectedAgent}
       onSelectDepartment={(department) => {

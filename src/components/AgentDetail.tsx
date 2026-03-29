@@ -387,7 +387,7 @@ export default function AgentDetail({
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-background ${agent.status === "working"
                     ? "bg-primary"
                     : agent.status === "idle"
-                      ? "bg-emerald-500"
+                      ? "bg-primary"
                       : agent.status === "break"
                         ? "bg-amber-500"
                         : "bg-muted-foreground"

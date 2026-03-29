@@ -30,10 +30,10 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
       role === "team_leader"
         ? "text-amber-400 bg-amber-500/15"
         : role === "senior"
-          ? "text-blue-400 bg-blue-500/15"
+          ? "text-primary bg-primary"
           : role === "junior"
-            ? "text-emerald-400 bg-emerald-500/15"
-            : "text-slate-400 bg-slate-500/15";
+            ? "text-primary bg-primary"
+            : "text-muted-foreground bg-muted";
     return <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${color}`}>{text}</span>;
   };
 
@@ -59,7 +59,7 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
         disabled={apiAssigning || isAssigned}
         onClick={() => void handleApiAssignToAgent(agent.id)}
         className={`w-full text-left px-2 py-1.5 rounded-lg text-xs transition-colors flex items-center gap-2.5 ${
-          isAssigned ? "bg-green-500/10 text-green-400 cursor-default" : "hover:bg-slate-700/60 text-slate-300"
+          isAssigned ? "bg-primary text-primary cursor-default" : "hover:bg-muted text-muted-foreground"
         } disabled:opacity-60`}
       >
         <AgentAvatar agent={agent} spriteMap={spriteMap} size={28} rounded="xl" />
@@ -68,11 +68,11 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
             <span className="text-xs font-medium truncate">{localName(agent.name, agent.name_ko)}</span>
             {roleBadge(agent.role)}
           </div>
-          <div className="text-[10px] text-slate-500 truncate mt-0.5">
+          <div className="text-[10px] text-muted-foreground truncate mt-0.5">
             {agent.cli_provider === "api" && agent.api_model ? `API: ${agent.api_model}` : agent.cli_provider}
           </div>
         </div>
-        {isAssigned && <span className="text-green-400 flex-shrink-0">✓</span>}
+        {isAssigned && <span className="text-primary flex-shrink-0">✓</span>}
       </button>
     );
   };
@@ -83,11 +83,11 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
       onClick={() => setApiAssignTarget(null)}
     >
       <div
-        className="w-96 max-h-[75vh] rounded-xl border border-slate-600 bg-slate-800 shadow-2xl overflow-hidden"
+        className="w-96 max-h-[75vh] rounded-xl border border-border bg-card shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-4 py-3 border-b border-slate-700">
-          <h4 className="text-sm font-semibold text-white">
+        <div className="px-4 py-3 border-b border-border">
+          <h4 className="text-sm font-semibold text-foreground">
             {t({
               ko: "에이전트에 모델 배정",
               en: "Assign Model to Agent",
@@ -95,12 +95,12 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
               zh: "分配模型给代理",
             })}
           </h4>
-          <p className="text-[11px] text-slate-400 mt-0.5 font-mono truncate">{apiAssignTarget.model}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5 font-mono truncate">{apiAssignTarget.model}</p>
         </div>
 
         <div className="max-h-[55vh] overflow-y-auto p-2 space-y-3">
           {apiAssignAgents.length === 0 ? (
-            <p className="text-xs text-slate-500 text-center py-4">
+            <p className="text-xs text-muted-foreground text-center py-4">
               {t({
                 ko: "에이전트를 불러오는 중...",
                 en: "Loading agents...",
@@ -112,21 +112,21 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
             <>
               {grouped.map(({ dept, agents }) => (
                 <div key={dept.id}>
-                  <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-slate-700/40">
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border">
                     <span className="text-sm">{dept.icon}</span>
-                    <span className="text-[11px] font-semibold text-slate-300 tracking-wide">
+                    <span className="text-[11px] font-semibold text-muted-foreground tracking-wide">
                       {localName(dept.name, dept.name_ko)}
                     </span>
-                    <span className="text-[10px] text-slate-600">({agents.length})</span>
+                    <span className="text-[10px] text-muted-foreground">({agents.length})</span>
                   </div>
                   {agents.map(renderAgentRow)}
                 </div>
               ))}
               {unassigned.length > 0 && (
                 <div>
-                  <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-slate-700/40">
+                  <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border">
                     <span className="text-sm">📁</span>
-                    <span className="text-[11px] font-semibold text-slate-500 tracking-wide">
+                    <span className="text-[11px] font-semibold text-muted-foreground tracking-wide">
                       {t({ ko: "미배정", en: "Unassigned", ja: "未配属", zh: "未分配" })}
                     </span>
                   </div>
@@ -137,10 +137,10 @@ export default function ApiAssignModal({ t, localeTag, apiState }: ApiAssignModa
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-slate-700 flex justify-end">
+        <div className="px-4 py-2.5 border-t border-border flex justify-end">
           <button
             onClick={() => setApiAssignTarget(null)}
-            className="text-xs px-3 py-1.5 bg-slate-600 hover:bg-slate-500 text-slate-300 rounded-lg transition-colors"
+            className="text-xs px-3 py-1.5 bg-muted hover:bg-muted text-muted-foreground rounded-lg transition-colors"
           >
             {t({ ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭" })}
           </button>

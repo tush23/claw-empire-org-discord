@@ -65,11 +65,11 @@ export default function LearningModal({
   if (!learningSkill) return null;
 
   return (
-    <div className="skills-learn-modal fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-      <div className="skills-learn-modal-card w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-900/95 shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-700/60 px-5 py-4">
+    <div className="skills-learn-modal fixed inset-0 z-[80] flex items-center justify-center bg-background backdrop-blur-sm p-4">
+      <div className="skills-learn-modal-card w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div>
-            <h3 className="text-base font-semibold text-white">
+            <h3 className="text-base font-semibold text-foreground">
               {t({
                 ko: "스킬 학습 스쿼드",
                 en: "Skill Learning Squad",
@@ -77,7 +77,7 @@ export default function LearningModal({
                 zh: "技能学习小队",
               })}
             </h3>
-            <div className="mt-1 text-xs text-slate-400">
+            <div className="mt-1 text-xs text-muted-foreground">
               {learningSkill.name} · {learningSkill.repo}
             </div>
           </div>
@@ -86,8 +86,8 @@ export default function LearningModal({
             disabled={learnInProgress}
             className={`rounded-lg border px-2.5 py-1 text-xs transition-all ${
               learnInProgress
-                ? "cursor-not-allowed border-slate-700 text-slate-600"
-                : "border-slate-600 text-slate-300 hover:bg-slate-800"
+                ? "cursor-not-allowed border-border text-muted-foreground"
+                : "border-border text-muted-foreground hover:bg-card"
             }`}
           >
             {learnInProgress
@@ -97,17 +97,17 @@ export default function LearningModal({
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4 max-h-[calc(90vh-72px)]">
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-3 py-2">
-            <div className="text-[11px] text-emerald-200">
+          <div className="rounded-xl border border-primary/30 bg-primary px-3 py-2">
+            <div className="text-[11px] text-primary">
               {t({ ko: "실행 명령", en: "Install command", ja: "実行コマンド", zh: "执行命令" })}
             </div>
-            <div className="mt-1 text-[11px] font-mono text-emerald-300 break-all">
+            <div className="mt-1 text-[11px] font-mono text-primary break-all">
               npx skills add {learningSkill.repo}
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-muted-foreground">
               {t({
                 ko: "CLI 대표자를 선택하세요 (복수 선택 가능)",
                 en: "Select CLI representatives (multi-select)",
@@ -115,7 +115,7 @@ export default function LearningModal({
                 zh: "选择 CLI 代表（可多选）",
               })}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-muted-foreground">
               {selectedProviders.length}
               {t({ ko: "명 선택됨", en: " selected", ja: "名を選択", zh: " 已选择" })}
             </div>
@@ -157,10 +157,10 @@ export default function LearningModal({
                   aria-disabled={!hasAgent || learnInProgress}
                   className={`relative overflow-hidden rounded-xl border p-3 text-left transition-all ${
                     !hasAgent
-                      ? "cursor-not-allowed border-slate-700/80 bg-slate-800/40 opacity-60"
+                      ? "cursor-not-allowed border-border bg-card opacity-60"
                       : isSelected
-                        ? "border-emerald-500/50 bg-emerald-500/10"
-                        : "border-slate-700/70 bg-slate-800/60 hover:border-slate-500/80 hover:bg-slate-800/80"
+                        ? "border-primary/30 bg-primary"
+                        : "border-border bg-card hover:border-border hover:bg-card"
                   }`}
                 >
                   {isAnimating && (
@@ -193,9 +193,9 @@ export default function LearningModal({
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="text-[11px] text-slate-400">{providerLabel(row.provider)}</div>
-                      <div className="text-sm font-medium text-white truncate">{displayName}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-muted-foreground">{providerLabel(row.provider)}</div>
+                      <div className="text-sm font-medium text-foreground truncate">{displayName}</div>
+                      <div className="text-[11px] text-muted-foreground">
                         {row.agent
                           ? roleLabel(row.agent.role, t)
                           : t({ ko: "사용 불가", en: "Unavailable", ja: "利用不可", zh: "不可用" })}
@@ -206,10 +206,10 @@ export default function LearningModal({
                       <div
                         className={`text-[11px] px-2 py-0.5 rounded-full border ${
                           isAlreadyLearned
-                            ? "border-emerald-400/50 text-emerald-300 bg-emerald-500/15"
+                            ? "border-primary/30 text-primary bg-primary"
                             : isSelected
-                              ? "border-blue-400/50 text-blue-300 bg-blue-500/15"
-                              : "border-slate-600 text-slate-400 bg-slate-700/40"
+                              ? "border-primary/30 text-primary bg-primary"
+                              : "border-border text-muted-foreground bg-muted"
                         }`}
                       >
                         {isAlreadyLearned
@@ -228,8 +228,8 @@ export default function LearningModal({
                           disabled={learnInProgress || isUnlearning}
                           className={`skill-unlearn-btn rounded-md border px-2 py-0.5 text-[10px] transition-all ${
                             learnInProgress || isUnlearning
-                              ? "cursor-not-allowed border-slate-700 text-slate-600"
-                              : "border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                              ? "cursor-not-allowed border-border text-muted-foreground"
+                              : "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive"
                           }`}
                         >
                           {isUnlearning
@@ -244,19 +244,19 @@ export default function LearningModal({
             })}
           </div>
 
-          <div className="rounded-xl border border-slate-700/70 bg-slate-800/55 p-3">
+          <div className="rounded-xl border border-border bg-card p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="text-slate-300">
+              <div className="text-muted-foreground">
                 {t({ ko: "작업 상태", en: "Job status", ja: "ジョブ状態", zh: "任务状态" })}:{" "}
                 <span
                   className={`font-medium ${
                     learnJob?.status === "succeeded"
-                      ? "text-emerald-300"
+                      ? "text-primary"
                       : learnJob?.status === "failed"
-                        ? "text-rose-300"
+                        ? "text-destructive"
                         : learnJob?.status === "running" || learnJob?.status === "queued"
                           ? "text-amber-300"
-                          : "text-slate-500"
+                          : "text-muted-foreground"
                   }`}
                 >
                   {learningStatusLabel(learnJob?.status ?? null, t)}
@@ -264,7 +264,7 @@ export default function LearningModal({
               </div>
 
               {learnJob?.completedAt && (
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-muted-foreground">
                   {new Intl.DateTimeFormat(localeTag, {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -274,17 +274,17 @@ export default function LearningModal({
               )}
             </div>
 
-            {learnError && <div className="mt-2 text-[11px] text-rose-300">{learnError}</div>}
-            {unlearnError && <div className="mt-2 text-[11px] text-rose-300">{unlearnError}</div>}
-            {learnJob?.error && <div className="mt-2 text-[11px] text-rose-300">{learnJob.error}</div>}
+            {learnError && <div className="mt-2 text-[11px] text-destructive">{learnError}</div>}
+            {unlearnError && <div className="mt-2 text-[11px] text-destructive">{unlearnError}</div>}
+            {learnJob?.error && <div className="mt-2 text-[11px] text-destructive">{learnJob.error}</div>}
 
             {learnJob && (
-              <div className="mt-2 rounded-lg border border-slate-700 bg-slate-900/70 p-2 font-mono text-[10px] text-slate-300 max-h-32 overflow-y-auto space-y-1">
-                <div className="text-slate-500">$ {learnJob.command}</div>
+              <div className="mt-2 rounded-lg border border-border bg-background p-2 font-mono text-[10px] text-muted-foreground max-h-32 overflow-y-auto space-y-1">
+                <div className="text-muted-foreground">$ {learnJob.command}</div>
                 {learnJob.logTail.length > 0 ? (
                   learnJob.logTail.slice(-10).map((line, idx) => <div key={`${learnJob.id}-log-${idx}`}>{line}</div>)
                 ) : (
-                  <div className="text-slate-600">
+                  <div className="text-muted-foreground">
                     {t({ ko: "로그가 아직 없습니다", en: "No logs yet", ja: "ログはまだありません", zh: "暂无日志" })}
                   </div>
                 )}
@@ -298,8 +298,8 @@ export default function LearningModal({
               disabled={learnInProgress}
               className={`px-3 py-1.5 rounded-lg text-xs border transition-all ${
                 learnInProgress
-                  ? "cursor-not-allowed border-slate-700 text-slate-600"
-                  : "border-slate-600 text-slate-300 hover:bg-slate-800"
+                  ? "cursor-not-allowed border-border text-muted-foreground"
+                  : "border-border text-muted-foreground hover:bg-card"
               }`}
             >
               {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
@@ -314,8 +314,8 @@ export default function LearningModal({
               }
               className={`px-3 py-1.5 rounded-lg text-xs border transition-all ${
                 selectedProviders.length === 0 || learnInProgress || defaultSelectedProviders.length === 0
-                  ? "cursor-not-allowed border-slate-700 text-slate-600"
-                  : "border-emerald-500/50 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+                  ? "cursor-not-allowed border-border text-muted-foreground"
+                  : "border-primary/30 bg-primary text-primary hover:bg-primary"
               }`}
             >
               {learnSubmitting || learnInProgress

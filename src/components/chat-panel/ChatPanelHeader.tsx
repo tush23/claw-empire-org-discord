@@ -34,29 +34,29 @@ export default function ChatPanelHeader({
 }: ChatPanelHeaderProps) {
   return (
     <>
-      <div className="chat-header flex flex-shrink-0 items-center gap-3 bg-gray-800 px-4 py-3">
+      <div className="chat-header flex flex-shrink-0 items-center gap-3 bg-card px-4 py-3">
         {selectedAgent ? (
           <>
             <div className="relative flex-shrink-0">
               <AgentAvatar agent={selectedAgent} spriteMap={spriteMap} size={40} />
               <span
-                className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-gray-800 ${
-                  statusColors[selectedAgent.status] ?? "bg-gray-500"
+                className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-border ${
+                  statusColors[selectedAgent.status] ?? "bg-muted"
                 }`}
               />
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-semibold text-white">{getAgentName(selectedAgent)}</span>
-                <span className="rounded bg-gray-700 px-1.5 py-0.5 text-xs text-gray-300">
+                <span className="truncate text-sm font-semibold text-foreground">{getAgentName(selectedAgent)}</span>
+                <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
                   {getRoleLabel(selectedAgent.role)}
                 </span>
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate text-xs text-gray-400">{selectedDeptName}</span>
-                <span className="text-gray-600">·</span>
-                <span className="text-xs text-gray-400">{getStatusLabel(selectedAgent.status)}</span>
+                <span className="truncate text-xs text-muted-foreground">{selectedDeptName}</span>
+                <span className="text-muted-foreground">·</span>
+                <span className="text-xs text-muted-foreground">{getStatusLabel(selectedAgent.status)}</span>
               </div>
             </div>
           </>
@@ -66,10 +66,10 @@ export default function ChatPanelHeader({
               📢
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-white">
+              <div className="text-sm font-semibold text-foreground">
                 {tr("전사 공지", "Company Announcement", "全体告知", "全员公告")}
               </div>
-              <div className="mt-0.5 text-xs text-gray-400">
+              <div className="mt-0.5 text-xs text-muted-foreground">
                 {tr(
                   "모든 에이전트에게 전달됩니다",
                   "Sent to all agents",
@@ -105,7 +105,7 @@ export default function ChatPanelHeader({
                   onClearMessages(selectedAgent?.id);
                 }
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-700 hover:text-red-400"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
               aria-label={tr("대화 내역 삭제", "Clear message history", "会話履歴を削除", "清除消息记录")}
               title={tr("대화 내역 삭제", "Clear message history", "会話履歴を削除", "清除消息记录")}
             >
@@ -127,7 +127,7 @@ export default function ChatPanelHeader({
 
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-700 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={tr("닫기", "Close", "閉じる", "关闭")}
           >
             ✕

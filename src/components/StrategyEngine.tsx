@@ -34,19 +34,19 @@ export default function StrategyEngine() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-indigo-900/40 to-blue-900/40 border border-indigo-500/30 rounded-xl p-6 shadow-xl">
+    <div className="bg-gradient-to-br from-indigo-900/40 to-blue-900/40 border border-primary/30 rounded-xl p-6 shadow-xl">
       <div className="flex items-start justify-between gap-8">
         <div className="flex-1">
-          <h2 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-foreground mb-2 flex items-center gap-2">
             <span>🧠</span> Strategic Strategy Engine
           </h2>
-          <p className="text-sm text-indigo-200 leading-relaxed max-w-2xl">
+          <p className="text-sm text-primary leading-relaxed max-w-2xl">
             Leverage industry-wide intelligence. When triggered, specialized "Scout" agents will crawl the web for trending 
             legal technology topics, analyze your top-performing content, and prepare an optimized content batch for your review.
           </p>
           
           {lastSummary && (
-            <div className="mt-4 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-xs">
+            <div className="mt-4 p-3 rounded-lg bg-primary border border-primary/30 text-primary text-xs">
               {lastSummary}
             </div>
           )}
@@ -55,7 +55,7 @@ export default function StrategyEngine() {
         <button
           onClick={handleDeepDive}
           disabled={isGenerating}
-          className="shrink-0 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold transition-all shadow-lg shadow-indigo-500/20 flex flex-col items-center gap-1"
+          className="shrink-0 px-6 py-3 rounded-xl bg-primary/10 hover:bg-primary/10 disabled:opacity-50 text-foreground font-bold transition-all shadow-lg shadow-indigo-500/20 flex flex-col items-center gap-1"
         >
           <span className="text-2xl">{isGenerating ? '⌛' : '🚀'}</span>
           <span className="text-xs uppercase tracking-tighter">Analyze & Generate</span>
@@ -63,17 +63,17 @@ export default function StrategyEngine() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-        <div className="bg-slate-900/50 rounded-lg p-3 border border-slate-700/50">
-          <div className="text-[10px] text-indigo-400 font-bold uppercase mb-1">External Focus</div>
-          <div className="text-xs text-slate-300">Scans Google Search, X Trends, and Industry News.</div>
+        <div className="bg-background rounded-lg p-3 border border-border">
+          <div className="text-[10px] text-primary font-bold uppercase mb-1">External Focus</div>
+          <div className="text-xs text-muted-foreground">Scans Google Search, X Trends, and Industry News.</div>
         </div>
-        <div className="bg-slate-900/50 rounded-lg p-3 border border-slate-700/50">
-          <div className="text-[10px] text-indigo-400 font-bold uppercase mb-1">Internal Memory</div>
-          <div className="text-xs text-slate-300">Matches new content to your highest-engagement posts.</div>
+        <div className="bg-background rounded-lg p-3 border border-border">
+          <div className="text-[10px] text-primary font-bold uppercase mb-1">Internal Memory</div>
+          <div className="text-xs text-muted-foreground">Matches new content to your highest-engagement posts.</div>
         </div>
-        <div className="bg-slate-900/50 rounded-lg p-3 border border-slate-700/50">
-          <div className="text-[10px] text-indigo-400 font-bold uppercase mb-1">SEO Optimized</div>
-          <div className="text-xs text-slate-300">Automatically includes trending keywords and hashtags.</div>
+        <div className="bg-background rounded-lg p-3 border border-border">
+          <div className="text-[10px] text-primary font-bold uppercase mb-1">SEO Optimized</div>
+          <div className="text-xs text-muted-foreground">Automatically includes trending keywords and hashtags.</div>
         </div>
       </div>
     </div>

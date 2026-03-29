@@ -73,7 +73,7 @@ export interface CrossDeptDelivery {
   toAgentId: string;
 }
 
-export interface CommandCenterCall {
+export interface CeoOfficeCall {
   id: string;
   fromAgentId: string;
   seatIndex: number;
@@ -313,7 +313,7 @@ export type WSEventType =
   | "cli_usage_update"
   | "subtask_update"
   | "cross_dept_delivery"
-  | "command_center_call"
+  | "ceo_office_call"
   | "chat_stream"
   | "task_report"
   | "notification"

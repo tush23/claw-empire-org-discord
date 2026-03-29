@@ -11,13 +11,13 @@ export function VelocityChart({ days }: { days: VelocityDay[] }) {
         {days.map((day) => (
           <div key={day.date} className="flex flex-col items-center gap-0.5 flex-1" title={`${day.date}: ${day.completed} done`}>
             <div className="w-full rounded-t bg-primary/70" style={{ height: `${Math.max((day.completed / maxVal) * 52, day.completed > 0 ? 3 : 0)}px` }} />
-            <div className="w-full rounded-t bg-blue-400/30" style={{ height: `${Math.max((day.created / maxVal) * 52, day.created > 0 ? 3 : 0)}px` }} />
+            <div className="w-full rounded-t bg-primary" style={{ height: `${Math.max((day.created / maxVal) * 52, day.created > 0 ? 3 : 0)}px` }} />
           </div>
         ))}
       </div>
       <div className="flex gap-3 mt-1">
         <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><span className="w-2 h-2 rounded bg-primary/70 inline-block" />Done</span>
-        <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><span className="w-2 h-2 rounded bg-blue-400/30 inline-block" />Created</span>
+        <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><span className="w-2 h-2 rounded bg-primary inline-block" />Created</span>
       </div>
     </div>
   )

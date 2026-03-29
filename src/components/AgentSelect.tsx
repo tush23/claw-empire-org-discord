@@ -79,22 +79,22 @@ export default function AgentSelect({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`w-full flex items-center gap-2 px-2 ${padY} rounded-lg border border-slate-600 bg-slate-700 ${textSize} text-slate-300 outline-none transition hover:border-slate-500 focus:border-blue-500`}
+        className={`w-full flex items-center gap-2 px-2 ${padY} rounded-lg border border-border bg-muted ${textSize} text-muted-foreground outline-none transition hover:border-border focus:border-primary/30`}
       >
         {selected ? (
           <>
             <AgentAvatar agent={selected} spriteMap={spriteMap} size={avatarSize} />
             <span className="truncate">{getAgentName(selected)}</span>
-            <span className="text-slate-500 text-[10px]">({getRoleLabel(selected.role)})</span>
+            <span className="text-muted-foreground text-[10px]">({getRoleLabel(selected.role)})</span>
             {getDepartmentLabel(selected) && (
-              <span className="text-slate-500 text-[10px]">· {getDepartmentLabel(selected)}</span>
+              <span className="text-muted-foreground text-[10px]">· {getDepartmentLabel(selected)}</span>
             )}
           </>
         ) : (
-          <span className="text-slate-500">{effectivePlaceholder}</span>
+          <span className="text-muted-foreground">{effectivePlaceholder}</span>
         )}
         <svg
-          className="ml-auto w-3 h-3 text-slate-500 flex-shrink-0"
+          className="ml-auto w-3 h-3 text-muted-foreground flex-shrink-0"
           viewBox="0 0 12 12"
           fill="none"
           stroke="currentColor"
@@ -106,7 +106,7 @@ export default function AgentSelect({
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute z-50 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border border-slate-600 bg-slate-800 shadow-xl">
+        <div className="absolute z-50 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border border-border bg-card shadow-xl">
           {/* None option */}
           <button
             type="button"
@@ -114,7 +114,7 @@ export default function AgentSelect({
               onChange("");
               setOpen(false);
             }}
-            className={`w-full flex items-center gap-2 px-2 ${padY} ${textSize} text-slate-500 hover:bg-slate-700 transition-colors`}
+            className={`w-full flex items-center gap-2 px-2 ${padY} ${textSize} text-muted-foreground hover:bg-muted transition-colors`}
           >
             {effectivePlaceholder}
           </button>
@@ -128,15 +128,15 @@ export default function AgentSelect({
                 setOpen(false);
               }}
               className={`w-full flex items-center gap-2 px-2 ${padY} ${textSize} transition-colors ${
-                a.id === value ? "bg-blue-600/20 text-blue-300" : "text-slate-300 hover:bg-slate-700"
+                a.id === value ? "bg-primary text-primary" : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <AgentAvatar agent={a} spriteMap={spriteMap} size={avatarSize} />
               <span className="truncate">{getAgentName(a)}</span>
-              <span className="text-slate-500 text-[10px]">({getRoleLabel(a.role)})</span>
-              {getDepartmentLabel(a) && <span className="text-slate-500 text-[10px]">· {getDepartmentLabel(a)}</span>}
+              <span className="text-muted-foreground text-[10px]">({getRoleLabel(a.role)})</span>
+              {getDepartmentLabel(a) && <span className="text-muted-foreground text-[10px]">· {getDepartmentLabel(a)}</span>}
               {a.status === "working" && (
-                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
               )}
             </button>
           ))}

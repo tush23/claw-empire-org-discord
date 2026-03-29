@@ -38,16 +38,16 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
 
   return (
     <>
-      <section className="space-y-4 rounded-xl border border-slate-700/50 bg-slate-800/60 p-4 sm:p-5">
+      <section className="space-y-4 rounded-xl border border-border/50 bg-card/60 p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
+          <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
             {t({ ko: "API 프로바이더", en: "API Providers", ja: "API プロバイダー", zh: "API 提供商" })}
           </h3>
           <div className="flex items-center gap-2">
             <button
               onClick={() => void loadApiProviders()}
               disabled={apiProvidersLoading}
-              className="text-xs text-blue-400 hover:text-blue-300 transition-colors disabled:opacity-50"
+              className="text-xs text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
             >
               🔄 {t({ ko: "새로고침", en: "Refresh", ja: "更新", zh: "刷新" })}
             </button>
@@ -58,7 +58,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                   setApiEditingId(null);
                   setApiForm(DEFAULT_API_FORM);
                 }}
-                className="text-xs px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
+                className="text-xs px-3 py-1 rounded-lg bg-primary hover:bg-primary/80 text-foreground font-medium transition-colors"
               >
                 + {t({ ko: "추가", en: "Add", ja: "追加", zh: "添加" })}
               </button>
@@ -66,7 +66,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
           </div>
         </div>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           {t({
             ko: "로컬 모델(Ollama 등), 프론티어 모델(OpenAI, Anthropic 등), 기타 서비스의 API를 등록하여 언어모델에 접근합니다.",
             en: "Register APIs for local models (Ollama, etc.), frontier models (OpenAI, Anthropic, etc.), and other services.",
@@ -76,8 +76,8 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
         </p>
 
         {apiAddMode && (
-          <div className="space-y-3 border border-blue-500/30 rounded-lg p-4 bg-slate-900/50">
-            <h4 className="text-xs font-semibold text-blue-400 uppercase">
+          <div className="space-y-3 border border-primary/30 rounded-lg p-4 bg-background/50">
+            <h4 className="text-xs font-semibold text-primary uppercase">
               {apiEditingId
                 ? t({ ko: "프로바이더 수정", en: "Edit Provider", ja: "プロバイダー編集", zh: "编辑提供商" })
                 : t({
@@ -89,7 +89,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
             </h4>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {t({ ko: "유형", en: "Type", ja: "タイプ", zh: "类型" })}
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -111,8 +111,8 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                     }}
                     className={`px-2.5 py-1 text-[11px] rounded-md border transition-colors ${
                       apiForm.type === key
-                        ? "bg-blue-600/30 border-blue-500/50 text-blue-300"
-                        : "bg-slate-700/30 border-slate-600/30 text-slate-400 hover:text-slate-200 hover:border-slate-500/50"
+                        ? "bg-primary border-primary/30 text-primary"
+                        : "bg-muted border-border text-muted-foreground hover:text-foreground hover:border-border"
                     }`}
                   >
                     {preset.label}
@@ -122,7 +122,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {t({ ko: "이름", en: "Name", ja: "名前", zh: "名称" })}
               </label>
               <input
@@ -130,26 +130,26 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                 value={apiForm.name}
                 onChange={(e) => setApiForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder={t({ ko: "예: My OpenAI", en: "e.g. My OpenAI", ja: "例: My OpenAI", zh: "如: My OpenAI" })}
-                className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Base URL</label>
+              <label className="block text-xs text-muted-foreground mb-1">Base URL</label>
               <input
                 type="text"
                 value={apiForm.base_url}
                 onChange={(e) => setApiForm((prev) => ({ ...prev, base_url: e.target.value }))}
                 placeholder="https://api.openai.com/v1"
-                className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm font-mono focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm font-mono focus:outline-none focus:border-primary/30"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 API Key{" "}
                 {apiForm.type === "ollama" && (
-                  <span className="text-slate-600">
+                  <span className="text-muted-foreground">
                     (
                     {t({
                       ko: "로컬은 보통 불필요",
@@ -175,7 +175,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                       })
                     : "sk-..."
                 }
-                className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white text-sm font-mono focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm font-mono focus:outline-none focus:border-primary/30"
               />
             </div>
 
@@ -183,7 +183,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
               <button
                 onClick={() => void handleApiProviderSave()}
                 disabled={apiSaving || !apiForm.name.trim() || !apiForm.base_url.trim()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-primary hover:bg-primary text-foreground text-xs font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {apiSaving
                   ? t({ ko: "저장 중...", en: "Saving...", ja: "保存中...", zh: "保存中..." })
@@ -197,7 +197,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                   setApiEditingId(null);
                   setApiForm(DEFAULT_API_FORM);
                 }}
-                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-medium rounded-lg transition-colors"
+                className="px-4 py-2 bg-muted hover:bg-muted text-muted-foreground text-xs font-medium rounded-lg transition-colors"
               >
                 {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
               </button>
@@ -206,11 +206,11 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
         )}
 
         {apiProvidersLoading ? (
-          <div className="text-xs text-slate-500 animate-pulse py-4 text-center">
+          <div className="text-xs text-muted-foreground animate-pulse py-4 text-center">
             {t({ ko: "로딩 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
           </div>
         ) : apiProviders.length === 0 && !apiAddMode ? (
-          <div className="text-xs text-slate-500 py-6 text-center">
+          <div className="text-xs text-muted-foreground py-6 text-center">
             {t({
               ko: "등록된 API 프로바이더가 없습니다. 위의 + 추가 버튼으로 시작하세요.",
               en: "No API providers registered. Click + Add above to get started.",
@@ -233,22 +233,22 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                   key={provider.id}
                   className={`rounded-lg border p-3 transition-colors ${
                     provider.enabled
-                      ? "border-slate-600/50 bg-slate-800/40"
-                      : "border-slate-700/30 bg-slate-900/30 opacity-60"
+                      ? "border-border bg-card"
+                      : "border-border bg-background opacity-60"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${
-                          provider.enabled ? "bg-emerald-400" : "bg-slate-600"
+                          provider.enabled ? "bg-primary" : "bg-muted"
                         }`}
                       />
-                      <span className="text-sm font-medium text-white truncate">{provider.name}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700/50 text-slate-400 uppercase flex-shrink-0">
+                      <span className="text-sm font-medium text-foreground truncate">{provider.name}</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground uppercase flex-shrink-0">
                         {provider.type}
                       </span>
-                      {provider.has_api_key && <span className="text-[10px] text-emerald-400 flex-shrink-0">🔑</span>}
+                      {provider.has_api_key && <span className="text-[10px] text-primary flex-shrink-0">🔑</span>}
                     </div>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       <button
@@ -261,7 +261,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                       </button>
                       <button
                         onClick={() => handleApiEditStart(provider)}
-                        className="text-[10px] px-2 py-1 rounded bg-slate-600/30 text-slate-400 border border-slate-500/30 hover:bg-slate-600/50 hover:text-slate-200 transition-colors"
+                        className="text-[10px] px-2 py-1 rounded bg-muted text-muted-foreground border border-border hover:bg-muted hover:text-foreground transition-colors"
                       >
                         {t({ ko: "수정", en: "Edit", ja: "編集", zh: "编辑" })}
                       </button>
@@ -270,7 +270,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                         className={`text-[10px] px-2 py-1 rounded border transition-colors ${
                           provider.enabled
                             ? "bg-amber-600/20 text-amber-400 border-amber-500/30 hover:bg-amber-600/30"
-                            : "bg-emerald-600/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-600/30"
+                            : "bg-primary/10 text-primary border-primary/30 hover:bg-primary"
                         }`}
                       >
                         {provider.enabled
@@ -279,21 +279,21 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                       </button>
                       <button
                         onClick={() => void handleApiProviderDelete(provider.id)}
-                        className="text-[10px] px-2 py-1 rounded bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600/30 transition-colors"
+                        className="text-[10px] px-2 py-1 rounded bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive transition-colors"
                       >
                         {t({ ko: "삭제", en: "Delete", ja: "削除", zh: "删除" })}
                       </button>
                     </div>
                   </div>
 
-                  <div className="mt-1.5 text-[11px] font-mono text-slate-500 truncate">{provider.base_url}</div>
+                  <div className="mt-1.5 text-[11px] font-mono text-muted-foreground truncate">{provider.base_url}</div>
 
                   {testResult && (
                     <div
                       className={`mt-2 text-[11px] px-2.5 py-1.5 rounded ${
                         testResult.ok
-                          ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                          : "bg-red-500/10 text-red-400 border border-red-500/20"
+                          ? "bg-primary/10 text-primary border border-primary/30"
+                          : "bg-destructive/10 text-destructive border border-destructive/30"
                       }`}
                     >
                       {testResult.ok ? "✓ " : "✗ "}
@@ -305,13 +305,13 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                     <div className="mt-2">
                       <button
                         onClick={() => setApiModelsExpanded((prev) => ({ ...prev, [provider.id]: !prev[provider.id] }))}
-                        className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+                        className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {isExpanded ? "▼" : "▶"}{" "}
                         {t({ ko: "모델 목록", en: "Models", ja: "モデル一覧", zh: "模型列表" })} (
                         {provider.models_cache.length})
                         {provider.models_cached_at && (
-                          <span className="text-slate-600 ml-1">
+                          <span className="text-muted-foreground ml-1">
                             ·{" "}
                             {new Date(provider.models_cached_at).toLocaleString(localeTag, {
                               hour: "2-digit",
@@ -340,18 +340,18 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                             onChange={(e) =>
                               setModelSearchQueries((prev) => ({ ...prev, [provider.id]: e.target.value }))
                             }
-                            className="w-full rounded border border-slate-600 bg-slate-800/70 px-2 py-1 text-[11px] text-white focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded border border-border bg-card px-2 py-1 text-[11px] text-foreground focus:border-primary/30 focus:outline-none"
                           />
-                          <div className="max-h-48 overflow-y-auto rounded border border-slate-700/30 bg-slate-900/40 p-2">
+                          <div className="max-h-48 overflow-y-auto rounded border border-border bg-background p-2">
                             {filteredModels.map((model) => (
                               <div
                                 key={model}
-                                className="flex items-center justify-between text-[11px] font-mono text-slate-400 py-0.5 group/model hover:bg-slate-700/30 rounded px-1 -mx-1"
+                                className="flex items-center justify-between text-[11px] font-mono text-muted-foreground py-0.5 group/model hover:bg-muted rounded px-1 -mx-1"
                               >
                                 <span className="truncate">{model}</span>
                                 <button
                                   onClick={() => void handleApiModelAssign(provider.id, model)}
-                                  className="text-[9px] px-1.5 py-0.5 bg-blue-600/60 hover:bg-blue-500 text-blue-200 rounded opacity-0 group-hover/model:opacity-100 transition-opacity whitespace-nowrap ml-2"
+                                  className="text-[9px] px-1.5 py-0.5 bg-primary hover:bg-primary text-primary rounded opacity-0 group-hover/model:opacity-100 transition-opacity whitespace-nowrap ml-2"
                                   title={t({
                                     ko: "에이전트에 배정",
                                     en: "Assign to agent",
@@ -364,7 +364,7 @@ export default function ApiSettingsTab({ t, localeTag, apiState }: ApiSettingsTa
                               </div>
                             ))}
                             {filteredModels.length === 0 && (
-                              <div className="text-[11px] text-slate-500 text-center py-2">
+                              <div className="text-[11px] text-muted-foreground text-center py-2">
                                 {t({ ko: "검색 결과 없음", en: "No results", ja: "結果なし", zh: "无结果" })}
                               </div>
                             )}

@@ -33,20 +33,20 @@ export default function FilterBar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="relative min-w-[140px] flex-1 sm:min-w-[180px]">
-        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔎</span>
+        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">🔎</span>
         <input
           type="text"
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           placeholder={t({ ko: "업무 검색...", en: "Search tasks...", ja: "タスク検索...", zh: "搜索任务..." })}
-          className="w-full rounded-lg border border-slate-700 bg-slate-800 py-1.5 pl-8 pr-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-lg border border-border bg-card py-1.5 pl-8 pr-3 text-sm text-foreground placeholder-slate-500 outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
         />
       </div>
 
       <select
         value={filterDept}
         onChange={(event) => onFilterDept(event.target.value)}
-        className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-300 outline-none transition focus:border-blue-500"
+        className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-muted-foreground outline-none transition focus:border-primary/30"
       >
         <option value="">{t({ ko: "전체 부서", en: "All Departments", ja: "全部署", zh: "全部门" })}</option>
         {departments.map((department) => (
@@ -68,7 +68,7 @@ export default function FilterBar({
       <select
         value={filterType}
         onChange={(event) => onFilterType(event.target.value)}
-        className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-300 outline-none transition focus:border-blue-500"
+        className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-muted-foreground outline-none transition focus:border-primary/30"
       >
         <option value="">{t({ ko: "전체 유형", en: "All Types", ja: "全タイプ", zh: "全部类型" })}</option>
         {TASK_TYPE_OPTIONS.map((typeOption) => (

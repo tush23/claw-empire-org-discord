@@ -80,7 +80,7 @@ export default function EmojiPicker({
                       setOpen(false);
                     }}
                     className={`w-8 h-8 rounded-lg text-base flex items-center justify-center transition-all hover:scale-125 hover:bg-[var(--th-bg-surface-hover)] ${
-                      value === emoji ? "ring-2 ring-blue-400 bg-blue-500/15" : ""
+                      value === emoji ? "ring-2 ring-primary bg-primary" : ""
                     }`}
                   >
                     {emoji}

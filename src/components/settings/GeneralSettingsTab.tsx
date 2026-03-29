@@ -30,7 +30,7 @@ function ToggleSettingCard({ label, checked, onToggle, title }: ToggleSettingCar
         aria-pressed={checked}
         aria-label={label}
         onClick={onToggle}
-        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-blue-500" : "bg-slate-600"}`}
+        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-primary" : "bg-muted"}`}
         title={title}
       >
         <div
@@ -62,7 +62,7 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
             type="text"
             value={form.companyName}
             onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors"
             style={{
               background: "var(--th-input-bg)",
               borderColor: "var(--th-input-border)",
@@ -79,7 +79,7 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
             type="text"
             value={form.ceoName}
             onChange={(e) => setForm({ ...form, ceoName: e.target.value })}
-            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors"
             style={{
               background: "var(--th-input-bg)",
               borderColor: "var(--th-input-border)",
@@ -149,7 +149,7 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
           <select
             value={form.defaultProvider}
             onChange={(e) => setForm({ ...form, defaultProvider: e.target.value as CliProvider })}
-            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors"
             style={{
               background: "var(--th-input-bg)",
               borderColor: "var(--th-input-border)",
@@ -170,7 +170,7 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
           <select
             value={form.language}
             onChange={(e) => setForm({ ...form, language: e.target.value as LocalSettings["language"] })}
-            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+            className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors"
             style={{
               background: "var(--th-input-bg)",
               borderColor: "var(--th-input-border)",
@@ -187,13 +187,13 @@ export default function GeneralSettingsTab({ t, form, setForm, saved, onSave }: 
 
       <div className="flex justify-end gap-3">
         {saved && (
-          <span className="text-green-400 text-sm self-center">
+          <span className="text-primary text-sm self-center">
             ✅ {t({ ko: "저장 완료", en: "Saved", ja: "保存完了", zh: "已保存" })}
           </span>
         )}
         <button
           onClick={onSave}
-          className="px-8 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-500/30"
+          className="px-8 py-2.5 bg-primary hover:bg-primary text-foreground text-sm font-semibold rounded-xl transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-500/30"
         >
           {t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
         </button>

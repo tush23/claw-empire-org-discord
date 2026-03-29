@@ -212,7 +212,7 @@ export default function DecisionInboxModal({
   const getKindAvatarFallback = (kind: DecisionInboxItem["kind"]) => {
     if (kind === "project_review_ready") return <Bot className="w-4 h-4 text-primary" />;
     if (kind === "task_timeout_resume") return <Clock className="w-4 h-4 text-amber-500" />;
-    if (kind === "review_round_pick") return <ClipboardList className="w-4 h-4 text-blue-400" />;
+    if (kind === "review_round_pick") return <ClipboardList className="w-4 h-4 text-primary" />;
     return <Zap className="w-4 h-4 text-muted-foreground" />;
   };
 

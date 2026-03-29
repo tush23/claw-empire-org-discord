@@ -142,23 +142,23 @@ function DeptCard({
   const presets = generateTonePresets(state.accent);
 
   return (
-    <div className="bg-slate-800 border border-slate-700 rounded-lg p-4 space-y-3">
+    <div className="bg-card border border-border rounded-lg p-4 space-y-3">
       {/* Header row */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-100">{deptName}</span>
+        <span className="text-sm font-semibold text-foreground">{deptName}</span>
         <button
           onClick={() => {
             onActivate();
             onReset();
           }}
-          className="text-xs text-slate-400 hover:text-slate-200 px-2 py-0.5 rounded border border-slate-600 hover:border-slate-400 transition-colors"
+          className="text-xs text-muted-foreground hover:text-foreground px-2 py-0.5 rounded border border-border hover:border-border transition-colors"
         >
           {labels.reset[language]}
         </button>
       </div>
 
       {/* Preview swatch */}
-      <div className="flex gap-1 h-6 rounded overflow-hidden border border-slate-600">
+      <div className="flex gap-1 h-6 rounded overflow-hidden border border-border">
         <div className="flex-1" style={{ backgroundColor: numToHex(theme.floor1) }} />
         <div className="flex-1" style={{ backgroundColor: numToHex(theme.floor2) }} />
         <div className="flex-1" style={{ backgroundColor: numToHex(theme.wall) }} />
@@ -167,7 +167,7 @@ function DeptCard({
 
       {/* Preset palette */}
       <div className="space-y-1">
-        <span className="text-xs text-slate-400">{labels.presets[language]}</span>
+        <span className="text-xs text-muted-foreground">{labels.presets[language]}</span>
         <div className="flex gap-1.5 flex-wrap">
           {presets.map((preset) => (
             <button
@@ -189,7 +189,7 @@ function DeptCard({
 
       {/* Accent color picker */}
       <div className="flex items-center gap-3">
-        <label className="text-xs text-slate-400 w-20 shrink-0">{labels.accent[language]}</label>
+        <label className="text-xs text-muted-foreground w-20 shrink-0">{labels.accent[language]}</label>
         <input
           type="color"
           value={numToHex(state.accent)}
@@ -201,19 +201,19 @@ function DeptCard({
             onActivate();
             onAccentChange(hexToNum((e.target as HTMLInputElement).value));
           }}
-          className="w-8 h-8 rounded cursor-pointer border border-slate-600 bg-transparent p-0"
+          className="w-8 h-8 rounded cursor-pointer border border-border bg-transparent p-0"
         />
-        <span className="text-xs text-slate-500 font-mono">{numToHex(state.accent)}</span>
+        <span className="text-xs text-muted-foreground font-mono">{numToHex(state.accent)}</span>
       </div>
 
       {/* Tone slider */}
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <label className="text-xs text-slate-400">{labels.tone[language]}</label>
-          <span className="text-xs text-slate-500">{state.tone}</span>
+          <label className="text-xs text-muted-foreground">{labels.tone[language]}</label>
+          <span className="text-xs text-muted-foreground">{state.tone}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">Light</span>
+          <span className="text-xs text-muted-foreground">Light</span>
           <input
             type="range"
             min={0}
@@ -229,7 +229,7 @@ function DeptCard({
             }}
             className="flex-1 accent-slate-400 h-1.5 cursor-pointer"
           />
-          <span className="text-xs text-slate-500">Dark</span>
+          <span className="text-xs text-muted-foreground">Dark</span>
         </div>
       </div>
     </div>
@@ -321,13 +321,13 @@ export default function OfficeRoomManager({
       }}
     >
       {/* Panel */}
-      <div className="w-full md:max-w-md bg-slate-900 flex flex-col h-full shadow-2xl border-l border-slate-700">
+      <div className="w-full md:max-w-md bg-background flex flex-col h-full shadow-2xl border-l border-border">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700 shrink-0">
-          <h2 className="text-base font-semibold text-slate-100">{labels.title[language]}</h2>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+          <h2 className="text-base font-semibold text-foreground">{labels.title[language]}</h2>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-100 transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-slate-700"
+            className="text-muted-foreground hover:text-foreground transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-muted"
             aria-label={labels.close[language]}
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
@@ -357,16 +357,16 @@ export default function OfficeRoomManager({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-4 border-t border-slate-700 shrink-0 flex gap-2">
+        <div className="px-4 py-4 border-t border-border shrink-0 flex gap-2">
           <button
             onClick={resetAll}
-            className="flex-1 py-2 rounded-md text-sm font-medium bg-slate-700 text-slate-200 hover:bg-slate-600 transition-colors"
+            className="flex-1 py-2 rounded-md text-sm font-medium bg-muted text-foreground hover:bg-muted transition-colors"
           >
             {labels.resetAll[language]}
           </button>
           <button
             onClick={onClose}
-            className="flex-1 py-2 rounded-md text-sm font-medium bg-slate-600 text-slate-100 hover:bg-slate-500 transition-colors"
+            className="flex-1 py-2 rounded-md text-sm font-medium bg-muted text-foreground hover:bg-muted transition-colors"
           >
             {labels.close[language]}
           </button>

@@ -36,14 +36,14 @@ export default function ChatComposer({
 }: ChatComposerProps) {
   return (
     <>
-      <div className="flex flex-shrink-0 gap-2 border-t border-gray-700/50 px-4 pb-1 pt-3">
+      <div className="flex flex-shrink-0 gap-2 border-t border-border px-4 pb-1 pt-3">
         <button
           onClick={() => onModeChange(mode === "task" ? "chat" : "task")}
           disabled={!selectedAgent}
           className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
             mode === "task"
-              ? "bg-blue-600 text-white"
-              : "bg-gray-700 text-gray-300 hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-40"
+              ? "bg-primary text-foreground"
+              : "bg-muted text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
           }`}
         >
           <span>📋</span>
@@ -53,7 +53,7 @@ export default function ChatComposer({
         <button
           onClick={() => onModeChange(mode === "announcement" ? "chat" : "announcement")}
           className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
-            mode === "announcement" ? "bg-yellow-500 text-gray-900" : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+            mode === "announcement" ? "bg-yellow-500 text-gray-900" : "bg-muted text-muted-foreground hover:bg-muted"
           }`}
         >
           <span>📢</span>
@@ -65,8 +65,8 @@ export default function ChatComposer({
           disabled={!selectedAgent}
           className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
             mode === "report"
-              ? "bg-emerald-600 text-white"
-              : "bg-gray-700 text-gray-300 hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-40"
+              ? "bg-primary text-foreground"
+              : "bg-muted text-muted-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
           }`}
         >
           <span>📊</span>
@@ -78,16 +78,16 @@ export default function ChatComposer({
 
       <div className="flex-shrink-0 px-4 pb-4 pt-2">
         <div
-          className={`flex items-end gap-2 rounded-2xl border bg-gray-800 transition-colors ${
+          className={`flex items-end gap-2 rounded-2xl border bg-card transition-colors ${
             isDirectiveMode
-              ? "border-red-500/50 focus-within:border-red-400"
+              ? "border-destructive/30 focus-within:border-destructive/30"
               : isAnnouncementMode
                 ? "border-yellow-500/50 focus-within:border-yellow-400"
                 : mode === "task"
-                  ? "border-blue-500/50 focus-within:border-blue-400"
+                  ? "border-primary/30 focus-within:border-primary/30"
                   : mode === "report"
-                    ? "border-emerald-500/50 focus-within:border-emerald-400"
-                    : "border-gray-600 focus-within:border-blue-500"
+                    ? "border-primary/30 focus-within:border-primary/30"
+                    : "border-border focus-within:border-primary/30"
           }`}
         >
           <textarea
@@ -132,7 +132,7 @@ export default function ChatComposer({
                         )
             }
             rows={1}
-            className="min-h-[44px] max-h-32 flex-1 resize-none overflow-y-auto bg-transparent px-4 py-3 text-sm leading-relaxed text-gray-100 placeholder-gray-500 focus:outline-none"
+            className="min-h-[44px] max-h-32 flex-1 resize-none overflow-y-auto bg-transparent px-4 py-3 text-sm leading-relaxed text-foreground placeholder-gray-500 focus:outline-none"
             style={{ scrollbarWidth: "none" }}
             onInput={(e) => {
               const el = e.currentTarget;
@@ -146,15 +146,15 @@ export default function ChatComposer({
             className={`mb-2 mr-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl transition-all ${
               input.trim()
                 ? isDirectiveMode
-                  ? "bg-red-600 text-white hover:bg-red-500"
+                  ? "bg-destructive text-foreground hover:bg-destructive"
                   : isAnnouncementMode
                     ? "bg-yellow-500 text-gray-900 hover:bg-yellow-400"
                     : mode === "task"
-                      ? "bg-blue-600 text-white hover:bg-blue-500"
+                      ? "bg-primary text-foreground hover:bg-primary"
                       : mode === "report"
-                        ? "bg-emerald-600 text-white hover:bg-emerald-500"
-                        : "bg-blue-600 text-white hover:bg-blue-500"
-                : "cursor-not-allowed bg-gray-700 text-gray-600"
+                        ? "bg-primary text-foreground hover:bg-primary"
+                        : "bg-primary text-foreground hover:bg-primary"
+                : "cursor-not-allowed bg-muted text-muted-foreground"
             }`}
             aria-label={tr("전송", "Send", "送信", "发送")}
           >
@@ -163,7 +163,7 @@ export default function ChatComposer({
             </svg>
           </button>
         </div>
-        <p className="mt-1.5 px-1 text-xs text-gray-600">
+        <p className="mt-1.5 px-1 text-xs text-muted-foreground">
           {tr(
             "Enter로 전송, Shift+Enter로 줄바꿈",
             "Press Enter to send, Shift+Enter for a new line",

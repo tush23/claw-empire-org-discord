@@ -43,10 +43,10 @@ function projectNameFromPath(projectPath: string | null | undefined): string {
 }
 
 function statusClass(status: string): string {
-  if (status === "done") return "bg-emerald-500/15 text-emerald-300";
-  if (status === "review") return "bg-blue-500/15 text-blue-300";
+  if (status === "done") return "bg-primary text-primary";
+  if (status === "review") return "bg-primary text-primary";
   if (status === "in_progress") return "bg-amber-500/15 text-amber-300";
-  return "bg-slate-700/70 text-slate-300";
+  return "bg-muted text-muted-foreground";
 }
 
 export default function TaskReportPopup({ report, agents, departments, uiLanguage, onUpdateTask, onClose }: TaskReportPopupProps) {
@@ -143,7 +143,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
   const renderDocuments = (documents: TaskReportDocument[], scopeKey: string) => {
     if (!documents.length) {
       return (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           {t({ ko: "문서가 없습니다", en: "No documents", ja: "ドキュメントなし", zh: "暂无文档" })}
         </p>
       );
@@ -160,44 +160,44 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
         {visibleDocs.map((doc) => {
           const isExpanded = expandedDocs[doc.id] !== false;
           return (
-            <div key={doc.id} className="rounded-lg border border-slate-700/60 bg-slate-800/50 p-3">
+            <div key={doc.id} className="rounded-lg border border-border bg-card p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-slate-100">{doc.title}</p>
-                  <p className="truncate text-[11px] text-slate-500">
+                  <p className="truncate text-xs font-semibold text-foreground">{doc.title}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
                     {doc.source}
                     {doc.path ? ` · ${doc.path}` : ""}
                   </p>
                 </div>
                 <button
                   onClick={() => toggleDoc(doc.id)}
-                  className="rounded-md border border-slate-600 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700"
+                  className="rounded-md border border-border px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
                 >
                   {isExpanded
                     ? t({ ko: "접기", en: "Collapse", ja: "折りたたむ", zh: "收起" })
                     : t({ ko: "확장", en: "Expand", ja: "展開", zh: "展开" })}
                 </button>
               </div>
-              <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded bg-black/30 p-3 text-xs leading-relaxed text-slate-300">
+              <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded bg-black/30 p-3 text-xs leading-relaxed text-muted-foreground">
                 {isExpanded ? doc.content : doc.text_preview}
               </pre>
             </div>
           );
         })}
         {totalPages > 1 && (
-          <div className="mt-1 flex items-center justify-between rounded-lg border border-slate-700/60 bg-slate-900/60 px-3 py-2">
+          <div className="mt-1 flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2">
             <button
               type="button"
               onClick={() => setDocumentPages((prev) => ({ ...prev, [scopeKey]: Math.max(1, currentPage - 1) }))}
               disabled={currentPage <= 1}
               className={`rounded-md px-2 py-1 text-[11px] ${currentPage <= 1
-                ? "cursor-not-allowed bg-slate-800 text-slate-600"
-                : "bg-slate-700 text-slate-200 hover:bg-slate-600"
+                ? "cursor-not-allowed bg-card text-muted-foreground"
+                : "bg-muted text-foreground hover:bg-muted"
                 }`}
             >
               {t({ ko: "이전", en: "Prev", ja: "前へ", zh: "上一页" })}
             </button>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-muted-foreground">
               {t({
                 ko: `페이지 ${currentPage}/${totalPages}`,
                 en: `Page ${currentPage}/${totalPages}`,
@@ -212,8 +212,8 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
               }
               disabled={currentPage >= totalPages}
               className={`rounded-md px-2 py-1 text-[11px] ${currentPage >= totalPages
-                ? "cursor-not-allowed bg-slate-800 text-slate-600"
-                : "bg-slate-700 text-slate-200 hover:bg-slate-600"
+                ? "cursor-not-allowed bg-card text-muted-foreground"
+                : "bg-muted text-foreground hover:bg-muted"
                 }`}
             >
               {t({ ko: "다음", en: "Next", ja: "次へ", zh: "下一页" })}
@@ -226,9 +226,9 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
 
   const renderPlanningSummary = () => (
     <div className="space-y-3">
-      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
+      <div className="rounded-lg border border-primary/30 bg-primary p-3">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-emerald-300">
+          <p className="text-xs font-semibold text-primary">
             {t({
               ko: "기획팀장 최종 취합본",
               en: "Planning Lead Consolidated Summary",
@@ -241,25 +241,25 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
               onClick={refreshArchive}
               disabled={refreshingArchive}
               className={`rounded-md border px-2 py-1 text-[11px] ${refreshingArchive
-                ? "cursor-not-allowed border-emerald-500/20 bg-emerald-500/10 text-emerald-300/70"
-                : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                ? "cursor-not-allowed border-primary/30 bg-primary text-primary/70"
+                : "border-primary/30 bg-primary text-primary hover:bg-primary"
                 }`}
             >
               {refreshingArchive
                 ? t({ ko: "갱신 중...", en: "Refreshing...", ja: "更新中...", zh: "刷新中..." })
                 : t({ ko: "취합 갱신", en: "Refresh Consolidation", ja: "統合更新", zh: "刷新汇总" })}
             </button>
-            <span className="text-[11px] text-emerald-400">{fmtTime(planningSummary?.generated_at)}</span>
+            <span className="text-[11px] text-primary">{fmtTime(planningSummary?.generated_at)}</span>
           </div>
         </div>
-        <pre className="max-h-[75vh] overflow-auto whitespace-pre-wrap p-2 text-sm leading-relaxed text-emerald-100">
+        <pre className="max-h-[75vh] overflow-auto whitespace-pre-wrap p-2 text-sm leading-relaxed text-primary">
           {planningSummary?.content ||
             t({ ko: "요약 내용이 없습니다", en: "No summary text", ja: "サマリーなし", zh: "暂无摘要内容" })}
         </pre>
       </div>
       {branchVerificationLogs.length > 0 && (
-        <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3">
-          <p className="mb-2 text-xs font-semibold text-blue-200">
+        <div className="rounded-lg border border-primary/30 bg-primary p-3">
+          <p className="mb-2 text-xs font-semibold text-primary">
             {t({
               ko: "최종 브랜치 검증",
               en: "Final Branch Verification",
@@ -271,9 +271,9 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
             {branchVerificationLogs.map((log, index) => (
               <div
                 key={`${log.created_at}-${index}`}
-                className="rounded bg-slate-950/40 px-2 py-1.5 text-[11px] text-slate-200"
+                className="rounded bg-background px-2 py-1.5 text-[11px] text-foreground"
               >
-                <span className="mr-2 text-slate-500">{fmtTime(log.created_at)}</span>
+                <span className="mr-2 text-muted-foreground">{fmtTime(log.created_at)}</span>
                 {log.message}
               </div>
             ))}
@@ -281,7 +281,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
         </div>
       )}
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {t({ ko: "문서 원문", en: "Source Documents", ja: "原本文書", zh: "原始文档" })}
         </p>
         {renderDocuments(planningDocs, "planning")}
@@ -301,32 +301,32 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
 
     return (
       <div className="space-y-3">
-        <div className="rounded-lg border border-slate-700/60 bg-slate-800/50 p-3">
+        <div className="rounded-lg border border-border bg-card p-3">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-white">{team.title}</p>
+            <p className="text-sm font-semibold text-foreground">{team.title}</p>
             <span className={`rounded px-2 py-0.5 text-[11px] ${statusClass(team.status)}`}>{team.status}</span>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {teamName} · {teamAgent || "-"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             {t({ ko: "완료", en: "Completed", ja: "完了", zh: "完成" })}: {fmtTime(team.completed_at)}
           </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{team.summary || "-"}</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{team.summary || "-"}</p>
         </div>
 
         {team.linked_subtasks.length > 0 && (
-          <div className="rounded-lg border border-slate-700/50 bg-slate-900/60 p-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-lg border border-border bg-background p-3">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {t({ ko: "연결된 서브태스크", en: "Linked Subtasks", ja: "関連サブタスク", zh: "关联子任务" })}
             </p>
             <div className="space-y-1.5">
               {team.linked_subtasks.map((st) => (
                 <div
                   key={st.id}
-                  className="flex items-center justify-between gap-2 rounded bg-slate-800/70 px-2 py-1.5 text-[11px]"
+                  className="flex items-center justify-between gap-2 rounded bg-card px-2 py-1.5 text-[11px]"
                 >
-                  <span className="min-w-0 flex-1 truncate text-slate-300">{st.title}</span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{st.title}</span>
                   <span className={`rounded px-1.5 py-0.5 ${statusClass(st.status)}`}>{st.status}</span>
                 </div>
               ))}
@@ -335,21 +335,21 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
         )}
 
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {t({ ko: "팀 문서", en: "Team Documents", ja: "チーム文書", zh: "团队文档" })}
           </p>
           {renderDocuments(team.documents ?? [], `team:${team.id}`)}
         </div>
 
         {keyLogs.length > 0 && (
-          <div className="rounded-lg border border-slate-700/50 bg-slate-900/60 p-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
+          <div className="rounded-lg border border-border bg-background p-3">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {t({ ko: "진행 로그", en: "Progress Logs", ja: "進行ログ", zh: "进度日志" })}
             </p>
             <div className="space-y-1">
               {keyLogs.map((lg, idx) => (
-                <div key={`${lg.created_at}-${idx}`} className="text-[11px] text-slate-400">
-                  <span className="mr-2 text-slate-500">{fmtTime(lg.created_at)}</span>
+                <div key={`${lg.created_at}-${idx}`} className="text-[11px] text-muted-foreground">
+                  <span className="mr-2 text-muted-foreground">{fmtTime(lg.created_at)}</span>
                   {lg.message}
                 </div>
               ))}
@@ -363,14 +363,14 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative mx-4 w-full max-w-[95vw] lg:max-w-[90vw] xl:max-w-[1400px] rounded-2xl border border-emerald-500/30 bg-slate-900 shadow-2xl shadow-emerald-500/10 flex flex-col max-h-[95vh]"
+        className="relative mx-4 w-full max-w-[95vw] lg:max-w-[90vw] xl:max-w-[1400px] rounded-2xl border border-primary/30 bg-background shadow-2xl shadow-emerald-500/10 flex flex-col max-h-[95vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-700/50 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="min-w-0">
             <div className="mb-1 flex items-center gap-2">
               <span className="text-xl">&#x1F4CB;</span>
-              <h2 className="truncate text-lg font-bold text-white mr-4">
+              <h2 className="truncate text-lg font-bold text-foreground mr-4">
                 {t({
                   ko: "작업 완료 보고서",
                   en: "Task Completion Report",
@@ -395,23 +395,23 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
                 />
               </div>
             </div>
-            <p className="truncate text-xs text-slate-400 mt-1">{projectPath || "-"}</p>
+            <p className="truncate text-xs text-muted-foreground mt-1">{projectPath || "-"}</p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-card hover:text-foreground"
           >
             &#x2715;
           </button>
         </div>
 
-        <div className="border-b border-slate-700/40 px-6 py-3">
+        <div className="border-b border-border px-6 py-3">
           <div className="flex items-start gap-3">
             <AgentAvatar agent={taskAgent} agents={agents} size={40} rounded="xl" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-semibold text-white">{currentReport.task.title}</p>
+              <p className="truncate text-base font-semibold text-foreground">{currentReport.task.title}</p>
               {currentReport.task.description && (
-                <p className="mt-1.5 text-sm text-slate-300 bg-slate-800/50 p-2 rounded-lg border border-slate-700/50">
+                <p className="mt-1.5 text-sm text-muted-foreground bg-card p-2 rounded-lg border border-border">
                   {currentReport.task.description}
                 </p>
               )}
@@ -421,7 +421,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
                   {labels.map((label, idx) => (
                     <span
                       key={idx}
-                      className="rounded border border-slate-600 bg-slate-700/50 px-1.5 py-0.5 text-[10px] text-slate-400"
+                      className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
                     >
                       #{label}
                     </span>
@@ -430,7 +430,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
               )}
 
               {(currentReport.task.deadline || currentReport.task.story_points || currentReport.task.estimated_hours || currentReport.task.parent_task_id) && (
-                <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+                <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-muted-foreground">
                   {currentReport.task.deadline && (
                     <span className="flex items-center gap-1" title={t({ ko: "마감일", en: "Due Date", ja: "期日", zh: "截止日期" })}>
                       📅 {new Date(currentReport.task.deadline).toLocaleDateString()}
@@ -447,15 +447,15 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
                     </span>
                   )}
                   {currentReport.task.parent_task_id && (
-                    <span className="flex items-center gap-1 text-blue-400 font-medium" title={t({ ko: "상위 업무 ID", en: "Parent Task ID", ja: "親タスクID", zh: "上级任务ID" })}>
+                    <span className="flex items-center gap-1 text-primary font-medium" title={t({ ko: "상위 업무 ID", en: "Parent Task ID", ja: "親タスクID", zh: "上级任务ID" })}>
                       🔗 {currentReport.task.parent_task_id}
                     </span>
                   )}
                 </div>
               )}
 
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                <span className="rounded bg-slate-700/70 px-1.5 py-0.5">{taskDeptName}</span>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="rounded bg-muted px-1.5 py-0.5">{taskDeptName}</span>
                 <span>
                   {taskAgentName} ({currentReport.task.agent_role})
                 </span>
@@ -463,7 +463,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
                   {t({ ko: "완료", en: "Completed", ja: "完了", zh: "完成" })}:{" "}
                   {fmtTime(currentReport.task.completed_at)}
                 </span>
-                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-400">
+                <span className="rounded bg-primary px-1.5 py-0.5 text-primary">
                   {elapsed(currentReport.task.created_at, currentReport.task.completed_at)}
                 </span>
               </div>
@@ -471,13 +471,13 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
           </div>
         </div>
 
-        <div className="border-b border-slate-700/40 px-6 py-2.5">
+        <div className="border-b border-border px-6 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveTab("planning")}
               className={`rounded-lg px-3 py-1.5 text-xs ${activeTab === "planning"
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                ? "bg-primary text-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
                 }`}
             >
               {t({ ko: "기획팀장 취합본", en: "Planning Summary", ja: "企画サマリー", zh: "规划汇总" })}
@@ -491,7 +491,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
                 <button
                   key={team.id}
                   onClick={() => setActiveTab(team.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs ${activeTab === team.id ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  className={`rounded-lg px-3 py-1.5 text-xs ${activeTab === team.id ? "bg-primary text-foreground" : "bg-card text-muted-foreground hover:bg-muted"
                     }`}
                 >
                   {label}
@@ -507,7 +507,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
           ) : selectedTeam ? (
             renderTeamReport(selectedTeam)
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               {t({
                 ko: "표시할 보고서가 없습니다",
                 en: "No report to display",
@@ -518,9 +518,9 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
           )}
         </div>
 
-        <div className="border-t border-slate-700/50 px-6 py-3">
+        <div className="border-t border-border px-6 py-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               {t({
                 ko: `팀 보고서 ${teamReports.length}개`,
                 en: `${teamReports.length} team reports`,
@@ -530,7 +530,7 @@ export default function TaskReportPopup({ report, agents, departments, uiLanguag
             </span>
             <button
               onClick={onClose}
-              className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-500"
+              className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-foreground transition hover:bg-primary"
             >
               {t({ ko: "확인", en: "OK", ja: "OK", zh: "确认" })}
             </button>

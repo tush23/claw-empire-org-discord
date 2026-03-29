@@ -38,18 +38,18 @@ export default function AnalyticsDashboard() {
     loadData()
   }, [])
 
-  if (isLoading) return <div className="p-8 text-center text-slate-400">Loading metrics...</div>
+  if (isLoading) return <div className="p-8 text-center text-muted-foreground">Loading metrics...</div>
 
   return (
     <div className="space-y-6">
       <StrategyEngine />
-      
+
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Metric Intelligence</h2>
+        <h2 className="text-lg font-bold text-foreground">Metric Intelligence</h2>
         <button
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="text-xs px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white transition-colors flex items-center gap-2"
+          className="text-xs px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 text-foreground transition-colors flex items-center gap-2"
         >
           <span>{isRefreshing ? 'Scraping...' : '🔄 Refresh Metrics'}</span>
         </button>
@@ -58,20 +58,20 @@ export default function AnalyticsDashboard() {
       {/* Summary Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {data?.summary.map((s: any) => (
-          <div key={s.platform} className="bg-slate-800 border border-slate-700 rounded-xl p-4">
-            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">{s.platform}</div>
+          <div key={s.platform} className="bg-card border border-border rounded-xl p-4">
+            <div className="text-[10px] uppercase font-bold text-muted-foreground mb-1">{s.platform}</div>
             <div className="grid grid-cols-2 gap-4 mt-2">
               <div>
-                <div className="text-2xl font-bold text-white">{s.total_likes}</div>
-                <div className="text-[10px] text-slate-400">Total Likes</div>
+                <div className="text-2xl font-bold text-foreground">{s.total_likes}</div>
+                <div className="text-[10px] text-muted-foreground">Total Likes</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-white">{s.total_comments}</div>
-                <div className="text-[10px] text-slate-400">Comments</div>
+                <div className="text-2xl font-bold text-foreground">{s.total_comments}</div>
+                <div className="text-[10px] text-muted-foreground">Comments</div>
               </div>
             </div>
-            <div className="mt-4 pt-4 border-t border-slate-700/50">
-              <div className="text-[10px] text-slate-400">Posts tracked: <span className="text-white">{s.total_posts}</span></div>
+            <div className="mt-4 pt-4 border-t border-border/50">
+              <div className="text-[10px] text-muted-foreground">Posts tracked: <span className="text-foreground">{s.total_posts}</span></div>
             </div>
           </div>
         ))}
@@ -80,14 +80,14 @@ export default function AnalyticsDashboard() {
       <EngagementHeatmap history={data?.history || []} />
 
       {/* Recent Snapshots */}
-      <div className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-700 bg-slate-800/80">
-          <h3 className="text-sm font-semibold text-slate-300">Historical Benchmarks</h3>
+      <div className="bg-card/50 border border-border rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-border bg-card/80">
+          <h3 className="text-sm font-semibold text-foreground">Historical Benchmarks</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-700 text-slate-500 uppercase tracking-wider">
+              <tr className="border-b border-border text-muted-foreground uppercase tracking-wider">
                 <th className="px-4 py-3 font-semibold">Content</th>
                 <th className="px-4 py-3 font-semibold text-center">Platform</th>
                 <th className="px-4 py-3 font-semibold text-right">Likes</th>
@@ -95,16 +95,16 @@ export default function AnalyticsDashboard() {
                 <th className="px-4 py-3 font-semibold text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50">
+            <tbody className="divide-y divide-border/50">
               {data?.history.map((h: any) => (
-                <tr key={h.id} className="hover:bg-slate-700/30 transition-colors">
-                  <td className="px-4 py-3 text-slate-200 max-w-xs truncate">{h.content}</td>
+                <tr key={h.id} className="hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-3 text-foreground max-w-xs truncate">{h.content}</td>
                   <td className="px-4 py-3 text-center">
-                    <span className="px-2 py-0.5 rounded bg-slate-700 text-slate-300 uppercase text-[10px]">{h.platform}</span>
+                    <span className="px-2 py-0.5 rounded bg-muted text-foreground uppercase text-[10px]">{h.platform}</span>
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-blue-400">{h.likes}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-400">{h.shares}</td>
-                  <td className="px-4 py-3 text-right text-slate-500 whitespace-nowrap">
+                  <td className="px-4 py-3 text-right font-mono font-bold text-primary">{h.likes}</td>
+                  <td className="px-4 py-3 text-right font-mono text-muted-foreground">{h.shares}</td>
+                  <td className="px-4 py-3 text-right text-muted-foreground whitespace-nowrap">
                     {new Date(h.captured_at).toLocaleDateString()}
                   </td>
                 </tr>

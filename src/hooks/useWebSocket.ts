@@ -11,7 +11,10 @@ export function useWebSocket() {
 
   useEffect(() => {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${proto}//${location.host}/ws`;
+    // In development, connect directly to the API server instead of through Vite proxy
+    const isDev = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const host = isDev && location.port === "8800" ? `${location.hostname}:8790` : location.host;
+    const url = `${proto}//${host}/ws`;
     let alive = true;
     let ws: WebSocket;
     let reconnectTimer: ReturnType<typeof setTimeout>;

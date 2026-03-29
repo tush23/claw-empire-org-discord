@@ -432,7 +432,7 @@ const PACK_PRESETS: Record<WorkflowPackKey, PackPreset> = {
       dev: {
         name: { ko: "대사엔진팀", en: "Dialogue Engine", ja: "会話エンジン", zh: "对话引擎组" },
         icon: "🗣️",
-        agentPrefix: { ko: "대사 CEO", en: "Dialogue CEO", ja: "台詞演出", zh: "台词导演" },
+        agentPrefix: { ko: "대사 연출가", en: "Dialogue Director", ja: "台詞演出", zh: "台词导演" },
         avatarPool: ["🗣️", "💬", "🎙️"],
       },
       design: {

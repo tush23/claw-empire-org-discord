@@ -19,12 +19,12 @@ const TAB_ITEMS: Array<{ key: SettingsTab; icon: any; label: (t: TFunction) => s
 
 export default function SettingsTabNav({ tab, setTab, t }: SettingsTabNavProps) {
   return (
-    <TabsList className="flex flex-wrap gap-1 border-b border-slate-700/50 pb-1 bg-transparent w-full justify-start rounded-none h-auto">
+    <TabsList className="flex flex-wrap gap-1 border-b border-border pb-1 bg-transparent w-full justify-start rounded-none h-auto">
       {TAB_ITEMS.map((item) => (
         <TabsTrigger
           key={item.key}
           value={item.key}
-          className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-medium transition-colors sm:px-4 sm:py-2.5 sm:text-sm bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-blue-400 data-[state=active]:border-b-2 data-[state=active]:border-blue-400 text-slate-400 hover:text-slate-200 border-b-2 border-transparent rounded-none shadow-none`}
+          className={`flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-medium transition-colors sm:px-4 sm:py-2.5 sm:text-sm bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary/30 text-muted-foreground hover:text-foreground border-b-2 border-transparent rounded-none shadow-none`}
         >
           <item.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>{item.label(t)}</span>

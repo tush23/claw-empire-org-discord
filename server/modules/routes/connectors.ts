@@ -191,12 +191,10 @@ export function registerConnectorRoutes(app: Express, db: DatabaseSync, broadcas
     const results = await Promise.allSettled(
       all.map(async (c) => {
         const health = await c.healthCheck().catch(() => ({ status: "error" as const, lastChecked: new Date() }));
-        return { platform: c.platform, capabilities: c.capabilities, health };
+        return { platform: c.platform, capabilities: c.capabilities, ...health };
       }),
     );
-    res.json({
-      connectors: results.map((r) => (r.status === "fulfilled" ? r.value : null)).filter(Boolean),
-    });
+    res.json(results.map((r) => (r.status === "fulfilled" ? r.value : null)).filter(Boolean));
   });
 
   // ─── SINGLE CONNECTOR STATUS ────────────────────────────────────────────────

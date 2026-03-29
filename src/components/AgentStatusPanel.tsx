@@ -310,7 +310,7 @@ export default function AgentStatusPanel({ agents, uiLanguage, onClose }: AgentS
                                   {t({ ko: "유휴", en: "Idle", ja: "アイドル", zh: "空闲" })}
                                 </span>
                               ) : (
-                                <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-emerald-500 uppercase">
+                                <span className="rounded bg-primary px-1.5 py-0.5 text-primary uppercase">
                                   {t({ ko: "활성", en: "Active", ja: "稼働中", zh: "活跃" })}
                                 </span>
                               )}

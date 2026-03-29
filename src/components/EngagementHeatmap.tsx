@@ -8,11 +8,11 @@ interface HeatmapProps {
 export default function EngagementHeatmap({ history }: HeatmapProps) {
   // Map engagement levels to colors
   const getColor = (likes: number) => {
-    if (likes === 0) return 'bg-slate-800'
-    if (likes < 5) return 'bg-blue-900/40'
-    if (likes < 20) return 'bg-blue-700/60'
-    if (likes < 50) return 'bg-blue-500/80'
-    return 'bg-blue-400'
+    if (likes === 0) return 'bg-card'
+    if (likes < 5) return 'bg-primary'
+    if (likes < 20) return 'bg-primary'
+    if (likes < 50) return 'bg-primary'
+    return 'bg-primary'
   }
 
   const grid = useMemo(() => {
@@ -35,8 +35,8 @@ export default function EngagementHeatmap({ history }: HeatmapProps) {
   }, [history])
 
   return (
-    <div className="bg-slate-800/30 border border-slate-700/50 rounded-xl p-4">
-      <h3 className="text-[10px] uppercase font-bold text-slate-500 mb-3 tracking-widest">28-Day Engagement Heatmap</h3>
+    <div className="bg-card border border-border rounded-xl p-4">
+      <h3 className="text-[10px] uppercase font-bold text-muted-foreground mb-3 tracking-widest">28-Day Engagement Heatmap</h3>
       <div className="flex flex-wrap gap-1.5">
         {grid.map(cell => (
           <div
@@ -46,14 +46,14 @@ export default function EngagementHeatmap({ history }: HeatmapProps) {
           />
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between text-[9px] text-slate-500">
+      <div className="mt-3 flex items-center justify-between text-[9px] text-muted-foreground">
         <span>Earlier</span>
         <div className="flex gap-1 items-center">
           <span>Less</span>
-          <div className="w-2 h-2 rounded-sm bg-slate-800" />
-          <div className="w-2 h-2 rounded-sm bg-blue-900/40" />
-          <div className="w-2 h-2 rounded-sm bg-blue-500/80" />
-          <div className="w-2 h-2 rounded-sm bg-blue-400" />
+          <div className="w-2 h-2 rounded-sm bg-card" />
+          <div className="w-2 h-2 rounded-sm bg-primary" />
+          <div className="w-2 h-2 rounded-sm bg-primary" />
+          <div className="w-2 h-2 rounded-sm bg-primary" />
           <span>More</span>
         </div>
         <span>Today</span>

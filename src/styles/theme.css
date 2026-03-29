@@ -50,6 +50,16 @@
     --input: 240 6% 90%;
     --ring: 142 70% 45%;
     --sidebar: 240 5% 98%;
+
+    /* Theme-aware UI variables (--th-*) - Light Mode */
+    --th-bg-primary: 0 0% 100%;
+    --th-bg-surface: 240 5% 96%;
+    --th-card-bg: 0 0% 100%;
+    --th-card-border: 240 6% 90%;
+    --th-border: 240 6% 90%;
+    --th-text-heading: 240 10% 4%;
+    --th-text-secondary: 240 5% 45%;
+    --th-text-muted: 240 4% 65%;
   }
 
   .dark {
@@ -74,6 +84,16 @@
     --input: 240 4% 16%;
     --ring: 142 70% 45%;
     --sidebar: 240 10% 2%;
+
+    /* Theme-aware UI variables (--th-*) - Dark Mode */
+    --th-bg-primary: 240 10% 4%;
+    --th-bg-surface: 240 4% 16%;
+    --th-card-bg: 240 10% 4%;
+    --th-card-border: 240 4% 16%;
+    --th-border: 240 4% 16%;
+    --th-text-heading: 0 0% 98%;
+    --th-text-secondary: 240 5% 65%;
+    --th-text-muted: 240 3% 50%;
   }
 }
 

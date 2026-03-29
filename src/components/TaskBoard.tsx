@@ -179,7 +179,7 @@ export function TaskBoard({
             onClick={() => setShowAllTasks((prev) => !prev)}
             className={`rounded-lg border px-3 py-1.5 text-xs transition ${
               showAllTasks
-                ? "border-cyan-600 bg-cyan-900/40 text-cyan-100 hover:bg-cyan-900/60"
+                ? "border-cyan-600 bg-cyan-900/40 text-cyan-700 hover:bg-cyan-900/60"
                 : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
             title={
@@ -202,7 +202,7 @@ export function TaskBoard({
               {t({ ko: "진행중", en: "Active", ja: "進行中", zh: "进行中" })}
             </span>
             <span className="mx-1 text-muted-foreground/50">/</span>
-            <span className={showAllTasks ? "text-cyan-100" : "text-muted-foreground/50"}>
+            <span className={showAllTasks ? "text-cyan-700" : "text-muted-foreground/50"}>
               {t({ ko: "모두보기", en: "All", ja: "すべて", zh: "全部" })}
             </span>
             <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-foreground/70">
@@ -211,7 +211,7 @@ export function TaskBoard({
           </button>
           <button
             onClick={() => setShowBulkHideModal(true)}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition hover:bg-card hover:text-foreground"
             title={t({
               ko: "완료/보류/취소 상태 업무 숨기기",
               en: "Hide done/pending/cancelled tasks",
@@ -225,7 +225,7 @@ export function TaskBoard({
             onClick={() => {
               setShowBulkImport(true);
             }}
-            className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition hover:bg-card hover:text-foreground"
             title={t({
               ko: "CSV로 업무 일괄 가져오기",
               en: "Bulk import tasks from CSV",
@@ -237,7 +237,7 @@ export function TaskBoard({
           </button>
           <button
             onClick={() => setShowCreate(true)}
-            className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow transition hover:bg-blue-500 active:scale-95"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-semibold text-foreground shadow transition hover:bg-primary active:scale-95"
           >
             + {t({ ko: "새 업무", en: "New Task", ja: "新規タスク", zh: "新建任务" })}
           </button>
@@ -272,7 +272,7 @@ export function TaskBoard({
                     {column.icon} {taskStatusLabel(column.status, t)}
                   </span>
                 </div>
-                <span className="rounded-full bg-black/30 px-2 py-0.5 text-xs font-bold text-white/80">
+                <span className="rounded-full bg-black/30 px-2 py-0.5 text-xs font-bold text-foreground/80">
                   {columnTasks.length}
                 </span>
               </div>

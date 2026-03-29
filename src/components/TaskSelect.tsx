@@ -49,7 +49,7 @@ export default function TaskSelect({ value, onChange, tasks, placeholder, classN
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-left text-sm text-white outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+        className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-sm text-foreground outline-none transition focus:border-primary/30 focus:ring-1 focus:ring-primary"
       >
         <div className="flex-1 truncate">
           {selectedTask ? (
@@ -58,22 +58,22 @@ export default function TaskSelect({ value, onChange, tasks, placeholder, classN
               <span className="truncate font-medium">{selectedTask.title}</span>
             </div>
           ) : (
-            <span className="text-slate-500">{placeholder || defaultPlaceholder}</span>
+            <span className="text-muted-foreground">{placeholder || defaultPlaceholder}</span>
           )}
         </div>
-        <span className="ml-2 text-[10px] text-slate-500">▼</span>
+        <span className="ml-2 text-[10px] text-muted-foreground">▼</span>
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 max-h-80 w-full flex flex-col overflow-hidden rounded-lg border border-slate-700 bg-slate-800 shadow-2xl">
-          <div className="p-2 border-b border-slate-700">
+        <div className="absolute z-50 mt-1 max-h-80 w-full flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl">
+          <div className="p-2 border-b border-border">
             <input
               autoFocus
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t({ ko: "검색...", en: "Search...", ja: "検索...", zh: "搜索..." })}
-              className="w-full rounded bg-slate-900 px-2 py-1.5 text-xs text-white outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded bg-background px-2 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
           <div className="flex-1 overflow-y-auto py-1">
@@ -84,12 +84,12 @@ export default function TaskSelect({ value, onChange, tasks, placeholder, classN
                 setOpen(false);
                 setSearch("");
               }}
-              className="w-full px-3 py-2 text-left text-xs text-slate-400 transition hover:bg-slate-700"
+              className="w-full px-3 py-2 text-left text-xs text-muted-foreground transition hover:bg-muted"
             >
               {t({ ko: "-- 선택 안 함 --", en: "-- None --", ja: "-- 選択なし --", zh: "-- 无 --" })}
             </button>
             {filteredTasks.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-slate-500">
+              <div className="px-3 py-4 text-center text-xs text-muted-foreground">
                 {t({ ko: "검색 결과가 없습니다", en: "No tasks found", ja: "タスクが見つかりません", zh: "未找到任务" })}
               </div>
             ) : (
@@ -102,15 +102,15 @@ export default function TaskSelect({ value, onChange, tasks, placeholder, classN
                     setOpen(false);
                     setSearch("");
                   }}
-                  className={`flex w-full flex-col px-3 py-2 text-left transition hover:bg-slate-700 ${
-                    value === task.id ? "bg-slate-700/50" : ""
+                  className={`flex w-full flex-col px-3 py-2 text-left transition hover:bg-muted ${
+                    value === task.id ? "bg-muted" : ""
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs">{priorityIcon(task.priority)}</span>
-                    <span className="truncate text-xs font-medium text-slate-200">{task.title}</span>
+                    <span className="truncate text-xs font-medium text-foreground">{task.title}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                     <span className="font-mono">{task.id.slice(0, 8)}</span>
                     <span>·</span>
                     <span>{taskStatusLabel(task.status, t as any)}</span>

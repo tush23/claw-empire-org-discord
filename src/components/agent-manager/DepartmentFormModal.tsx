@@ -191,7 +191,7 @@ export default function DepartmentFormModal({
   };
 
   const inputCls =
-    "w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors";
+    "w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors";
   const inputStyle = {
     background: "var(--th-input-bg)",
     borderColor: "var(--th-input-border)",
@@ -241,7 +241,7 @@ export default function DepartmentFormModal({
             </div>
             <div className="flex-1">
               <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
-                {tr("영문 이름", "Name")} <span className="text-red-400">*</span>
+                {tr("영문 이름", "Name")} <span className="text-destructive">*</span>
               </label>
               <input
                 type="text"
@@ -368,7 +368,7 @@ export default function DepartmentFormModal({
           <button
             onClick={handleSave}
             disabled={saving || !form.name.trim()}
-            className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white disabled:opacity-40 shadow-sm shadow-blue-600/20"
+            className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-primary hover:bg-primary active:bg-primary text-foreground disabled:opacity-40 shadow-sm shadow-blue-600/20"
           >
             {saving
               ? tr("처리 중...", "Saving...")
@@ -382,7 +382,7 @@ export default function DepartmentFormModal({
                 <button
                   onClick={handleDelete}
                   disabled={saving}
-                  className="px-3 py-2.5 rounded-lg text-xs font-medium bg-red-600 hover:bg-red-500 text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-2.5 rounded-lg text-xs font-medium bg-destructive hover:bg-destructive text-foreground disabled:opacity-40 transition-colors"
                 >
                   {tr("삭제 확인", "Confirm")}
                 </button>
@@ -397,7 +397,7 @@ export default function DepartmentFormModal({
             ) : (
               <button
                 onClick={() => setConfirmDelete(true)}
-                className="px-3 py-2.5 rounded-lg text-sm font-medium transition-all hover:bg-red-500/15 hover:text-red-400"
+                className="px-3 py-2.5 rounded-lg text-sm font-medium transition-all hover:bg-destructive hover:text-destructive"
                 style={{ border: "1px solid var(--th-input-border)", color: "var(--th-text-muted)" }}
               >
                 {tr("삭제", "Delete")}

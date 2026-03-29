@@ -22,8 +22,8 @@ export default function SkillsLibrary({ agents }: SkillsLibraryProps) {
     return (
       <div className="flex items-center justify-center py-24">
         <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full mx-auto mb-4" />
-          <div className="text-slate-400 text-sm">
+          <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto mb-4" />
+          <div className="text-muted-foreground text-sm">
             {t({
               ko: "skills.sh 데이터 로딩중...",
               en: "Loading skills.sh data...",
@@ -41,7 +41,7 @@ export default function SkillsLibrary({ agents }: SkillsLibraryProps) {
       <div className="flex items-center justify-center py-24">
         <div className="text-center">
           <div className="text-4xl mb-3">⚠️</div>
-          <div className="text-slate-400 text-sm">
+          <div className="text-muted-foreground text-sm">
             {t({
               ko: "스킬 데이터를 불러올 수 없습니다",
               en: "Unable to load skills data",
@@ -49,10 +49,10 @@ export default function SkillsLibrary({ agents }: SkillsLibraryProps) {
               zh: "无法加载技能数据",
             })}
           </div>
-          <div className="text-slate-500 text-xs mt-1">{vm.error}</div>
+          <div className="text-muted-foreground/60 text-xs mt-1">{vm.error}</div>
           <button
             onClick={vm.loadSkills}
-            className="mt-4 px-4 py-2 text-sm bg-blue-600/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-600/30 transition-all"
+            className="mt-4 px-4 py-2 text-sm bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-all"
           >
             {t({ ko: "다시 시도", en: "Retry", ja: "再試行", zh: "重试" })}
           </button>
@@ -174,7 +174,7 @@ export default function SkillsLibrary({ agents }: SkillsLibraryProps) {
         }}
       />
 
-      <div className="text-center text-xs text-slate-600 py-4">
+      <div className="text-center text-xs text-muted-foreground py-4">
         {t({
           ko: "데이터 출처: skills.sh · 설치: npx skills add <owner/repo>",
           en: "Source: skills.sh · Install: npx skills add <owner/repo>",

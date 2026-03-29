@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { FolderOpen, Search, Wrench, Plug, CheckCircle2, AlertTriangle, Info, ChevronRight, Loader2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Badge } from '../ui/Badge'
@@ -21,6 +21,15 @@ export function OnboardingWizard({ open, onConnected }: Props) {
   const [scanResult, setScanResult] = useState<ScanResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [scaffoldDone, setScaffoldDone] = useState(false)
+  
+  const folderInputRef = useRef<HTMLInputElement>(null)
+
+  // Properly set webkitdirectory attribute after mount
+  useEffect(() => {
+    if (folderInputRef.current) {
+      folderInputRef.current.setAttribute('webkitdirectory', '')
+    }
+  }, [])
 
   if (!open) return null
 
@@ -79,6 +88,28 @@ export function OnboardingWizard({ open, onConnected }: Props) {
   const needsScaffold = !!(scanResult && !scanResult.isValid)
   const canInitialize = !!(scanResult?.isValid)
 
+  function handleFolderSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.currentTarget.files
+    if (!files || files.length === 0) return
+    
+    // Try to get the relative path from first file
+    const firstFile = files[0]
+    const webkitPath = (firstFile as any).webkitRelativePath || ''
+    
+    if (webkitPath) {
+      // Extract folder name that was selected for reference
+      const folderName = webkitPath.split('/')[0]
+      // Show folder name as hint, but user should provide full absolute path
+      setOrgPath(folderName)
+      console.log(`📁 Selected folder: ${folderName} — Please provide the absolute path in the field above`)
+    }
+    
+    // Reset the input so selecting the same folder works again
+    if (folderInputRef.current) {
+      folderInputRef.current.value = ''
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl flex flex-col max-h-[85vh]">
@@ -103,7 +134,7 @@ export function OnboardingWizard({ open, onConnected }: Props) {
                 <div key={s} className="flex items-center gap-2">
                   <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black border-2 transition-all ${
                     done ? 'bg-primary/20 border-primary/40 text-primary'
-                    : active ? 'bg-primary border-primary text-white'
+                    : active ? 'bg-primary border-primary text-foreground'
                     : 'bg-muted border-border text-muted-foreground'
                   }`}>
                     {done ? <CheckCircle2 className="w-3 h-3" /> : i + 1}
@@ -131,17 +162,33 @@ export function OnboardingWizard({ open, onConnected }: Props) {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Organization Root Path</label>
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Organization Root Folder</label>
+                <p className="text-xs text-muted-foreground/70 mb-3 p-2 rounded-lg bg-muted/30 border border-border/50">
+                  💡 <strong>How to get absolute path on Mac:</strong> Open Finder → Right-click your folder → Hold Option key → Click "Copy as Pathname" → Paste into field below
+                </p>
                 <div className="flex gap-2">
+                  <input
+                    ref={folderInputRef}
+                    type="file"
+                    onChange={handleFolderSelect}
+                    className="hidden"
+                  />
+                  <Button 
+                    onClick={() => folderInputRef.current?.click()} 
+                    variant="outline" 
+                    size="md"
+                  >
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    Browse
+                  </Button>
                   <div className="relative flex-1">
-                    <FolderOpen className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                     <input
                       type="text"
                       value={orgPath}
                       onChange={e => setOrgPath(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') handleScan() }}
                       placeholder="/Users/you/my-org"
-                      className="w-full pl-9 pr-3 h-10 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full px-3 h-10 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
                   <Button onClick={handleScan} disabled={!orgPath.trim() || scanning} size="md">

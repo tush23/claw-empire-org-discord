@@ -301,7 +301,7 @@ export default function ProjectManagerModal({ agents, departments = [], onClose 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="flex h-[86vh] w-[min(1180px,95vw)] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl md:flex-row">
+      <div className="flex h-[86vh] w-[min(1180px,95vw)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:flex-row">
         <div
           className={`w-full md:w-[330px] ${selectedProjectId || isCreating || githubImportMode ? "hidden md:block" : "block"}`}
         >
@@ -334,7 +334,7 @@ export default function ProjectManagerModal({ agents, departments = [], onClose 
         <section
           className={`flex min-w-0 flex-1 flex-col overflow-hidden ${!selectedProjectId && !isCreating && !githubImportMode ? "hidden md:flex" : "flex"}`}
         >
-          <div className="flex items-center gap-2 border-b border-slate-700 px-3 py-2 md:hidden">
+          <div className="flex items-center gap-2 border-b border-border px-3 py-2 md:hidden">
             <button
               type="button"
               onClick={() => {
@@ -343,7 +343,7 @@ export default function ProjectManagerModal({ agents, departments = [], onClose 
                 setEditingProjectId(null);
                 setGithubImportMode(false);
               }}
-              className="rounded-md px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-card hover:text-foreground"
             >
               ← {t({ ko: "목록", en: "List", ja: "一覧", zh: "列表" })}
             </button>
@@ -362,8 +362,8 @@ export default function ProjectManagerModal({ agents, departments = [], onClose 
             />
           ) : (
             <>
-              <div className="border-b border-slate-700 px-5 py-3">
-                <h3 className="text-sm font-semibold text-white">{formTitle}</h3>
+              <div className="border-b border-border px-5 py-3">
+                <h3 className="text-sm font-semibold text-foreground">{formTitle}</h3>
               </div>
 
               <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 overflow-y-auto overflow-x-hidden p-5 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">

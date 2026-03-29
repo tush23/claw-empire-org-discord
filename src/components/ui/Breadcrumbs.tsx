@@ -32,11 +32,11 @@ export function Breadcrumbs({ view }: BreadcrumbsProps) {
   }, [view, viewLabels]);
 
   return (
-    <nav className="flex items-center space-x-2 text-xs font-medium text-slate-400">
+    <nav className="flex items-center space-x-2 text-xs font-medium text-muted-foreground">
       {items.map((item, i) => (
         <div key={item.label} className="flex items-center">
-          {i > 0 && <span className="mx-2 text-slate-600">/</span>}
-          <span className={item.active ? "text-emerald-400" : "text-slate-500"}>
+          {i > 0 && <span className="mx-2 text-muted-foreground">/</span>}
+          <span className={item.active ? "text-primary" : "text-muted-foreground"}>
             {item.label}
           </span>
         </div>

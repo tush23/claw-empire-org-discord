@@ -48,10 +48,10 @@ export default function ManualAssignmentSelector({
       {(isCreating || !!editingProjectId) && (
         <div className="mt-2 space-y-3">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-medium text-slate-400">
+            <span className="text-xs font-medium text-muted-foreground">
               {t({ ko: "직원 할당 방식", en: "Assignment Mode", ja: "割り当てモード", zh: "分配模式" })}
             </span>
-            <div className="flex gap-1 rounded-lg border border-slate-700 bg-slate-800 p-0.5">
+            <div className="flex gap-1 rounded-lg border border-border bg-card p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -59,7 +59,7 @@ export default function ManualAssignmentSelector({
                   setManualAssignmentWarning(null);
                 }}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-all ${
-                  assignmentMode === "auto" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-slate-200"
+                  assignmentMode === "auto" ? "bg-primary text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t({ ko: "자동 할당", en: "Auto", ja: "自動", zh: "自动" })}
@@ -71,7 +71,7 @@ export default function ManualAssignmentSelector({
                   setManualAssignmentWarning(null);
                 }}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-all ${
-                  assignmentMode === "manual" ? "bg-violet-600 text-white" : "text-slate-400 hover:text-slate-200"
+                  assignmentMode === "manual" ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t({ ko: "직접 선택", en: "Manual", ja: "手動", zh: "手动" })}
@@ -80,11 +80,11 @@ export default function ManualAssignmentSelector({
           </div>
 
           {assignmentMode === "manual" && (
-            <div className="space-y-2 rounded-xl border border-slate-700 bg-slate-900/50 p-3">
+            <div className="space-y-2 rounded-xl border border-border bg-background p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-muted-foreground">
                   {t({ ko: "참여 직원 선택", en: "Select Agents", ja: "エージェント選択", zh: "选择员工" })}
-                  <span className="ml-2 font-medium text-blue-400">
+                  <span className="ml-2 font-medium text-primary">
                     {selectedAgentIds.size}
                     {t({ ko: "명", en: " selected", ja: "人", zh: "人" })}
                   </span>
@@ -93,7 +93,7 @@ export default function ManualAssignmentSelector({
                   <select
                     value={agentFilterDept}
                     onChange={(e) => setAgentFilterDept(e.target.value)}
-                    className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-300 outline-none"
+                    className="rounded border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground outline-none"
                   >
                     <option value="all">{t({ ko: "전체 부서", en: "All Depts", ja: "全部署", zh: "所有部门" })}</option>
                     {departments.map((dept) => (
@@ -105,13 +105,13 @@ export default function ManualAssignmentSelector({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-slate-300">
+                <span className="rounded-full border border-border bg-card px-2 py-0.5 text-muted-foreground">
                   {t({ ko: "총", en: "Total", ja: "合計", zh: "总计" })}: {manualSelectionStats.total}
                 </span>
                 <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-300">
                   {t({ ko: "팀장", en: "Leaders", ja: "リーダー", zh: "组长" })}: {manualSelectionStats.leaders}
                 </span>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
+                <span className="rounded-full border border-primary/30 bg-primary px-2 py-0.5 text-primary">
                   {t({ ko: "하위 직원", en: "Subordinates", ja: "サブ担当", zh: "下属成员" })}:{" "}
                   {manualSelectionStats.subordinates}
                 </span>
@@ -145,7 +145,7 @@ export default function ManualAssignmentSelector({
                       <label
                         key={agent.id}
                         className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 transition-all ${
-                          checked ? "border-blue-500/30 bg-blue-600/10" : "border-transparent hover:bg-slate-800"
+                          checked ? "border-primary/30 bg-primary" : "border-transparent hover:bg-card"
                         }`}
                       >
                         <input
@@ -158,10 +158,10 @@ export default function ManualAssignmentSelector({
                             setSelectedAgentIds(next);
                             setManualAssignmentWarning(null);
                           }}
-                          className="h-3.5 w-3.5 rounded border-slate-600 accent-blue-500"
+                          className="h-3.5 w-3.5 rounded border-border accent-blue-500"
                         />
                         <AgentAvatar agent={agent} spriteMap={spriteMap} size={24} />
-                        <span className="text-xs font-medium text-slate-200">
+                        <span className="text-xs font-medium text-foreground">
                           {language === "ko" ? agent.name_ko || agent.name : agent.name}
                         </span>
                         {dept && (
@@ -204,12 +204,12 @@ export default function ManualAssignmentSelector({
       )}
 
       {!isCreating && !editingProjectId && selectedProject && selectedProject.assignment_mode === "manual" && (
-        <div className="mt-2 rounded-lg border border-violet-500/20 bg-violet-600/10 px-3 py-2">
+        <div className="mt-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-violet-400">
+            <span className="text-xs font-medium text-primary">
               {t({ ko: "직접 선택 모드", en: "Manual Assignment", ja: "手動割り当て", zh: "手动分配" })}
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-muted-foreground">
               {detail?.assigned_agents?.length ?? 0}
               {t({ ko: "명 지정", en: " agents", ja: "人", zh: "人" })}
             </span>
@@ -219,7 +219,7 @@ export default function ManualAssignmentSelector({
               {detail.assigned_agents.map((agent: Agent) => (
                 <span
                   key={agent.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300"
+                  className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
                 >
                   <AgentAvatar agent={agent} spriteMap={spriteMap} size={16} />
                   {language === "ko" ? agent.name_ko || agent.name : agent.name}

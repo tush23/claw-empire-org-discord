@@ -16,7 +16,7 @@ export default function ClassroomOverlay({ t, show, skillName, providers, agents
   if (!show) return null;
 
   return createPortal(
-    <div className="classroom-overlay fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+    <div className="classroom-overlay fixed inset-0 z-[90] flex items-center justify-center bg-background backdrop-blur-sm p-4 animate-in fade-in duration-300">
       <div className="w-full max-w-2xl">
         <div className="classroom-scene">
           <div className="classroom-blackboard">
@@ -35,7 +35,7 @@ export default function ClassroomOverlay({ t, show, skillName, providers, agents
           </div>
 
           <div className="absolute top-[125px] left-1/2 -translate-x-1/2 z-20">
-            <div className="px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-xs font-medium animate-in slide-in-from-top-2 duration-500">
+            <div className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-medium animate-in slide-in-from-top-2 duration-500">
               📝 {skillName}
             </div>
           </div>
@@ -77,7 +77,7 @@ export default function ClassroomOverlay({ t, show, skillName, providers, agents
         </div>
 
         <div className="mt-3 text-center">
-          <div className="text-sm text-emerald-300 font-medium animate-pulse">
+          <div className="text-sm text-primary font-medium animate-pulse">
             {t({
               ko: `"${skillName}" 스킬 교육 진행중...`,
               en: `Training "${skillName}" skill...`,
@@ -85,7 +85,7 @@ export default function ClassroomOverlay({ t, show, skillName, providers, agents
               zh: `"${skillName}" 技能培训中...`,
             })}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-muted-foreground mt-1">
             {t({
               ko: "CLI 대표자들이 열심히 학습하고 있습니다 📖",
               en: "CLI representatives are studying hard 📖",

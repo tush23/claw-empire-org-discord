@@ -112,8 +112,8 @@ export default function ProjectEditorPanel({
   onDelete,
 }: ProjectEditorPanelProps) {
   return (
-    <div className="min-w-0 space-y-3 rounded-xl border border-slate-700 bg-slate-800/50 p-4">
-      <label className="block text-xs text-slate-400">
+    <div className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4">
+      <label className="block text-xs text-muted-foreground">
         {t({ ko: "프로젝트 이름", en: "Project Name", ja: "プロジェクト名", zh: "项目名称" })}
         <input
           type="text"
@@ -123,10 +123,10 @@ export default function ProjectEditorPanel({
             setFormFeedback(null);
           }}
           disabled={!isCreating && !editingProjectId}
-          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+          className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary/30"
         />
       </label>
-      <label className="block text-xs text-slate-400">
+      <label className="block text-xs text-muted-foreground">
         {t({ ko: "프로젝트 경로", en: "Project Path", ja: "プロジェクトパス", zh: "项目路径" })}
         <input
           type="text"
@@ -137,7 +137,7 @@ export default function ProjectEditorPanel({
             setFormFeedback(null);
           }}
           disabled={!isCreating && !editingProjectId}
-          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+          className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary/30"
         />
       </label>
       {pathToolsVisible && (
@@ -151,7 +151,7 @@ export default function ProjectEditorPanel({
                 setManualPathPickerOpen(true);
                 void loadManualPathEntries(projectPath.trim() || undefined);
               }}
-              className="rounded-md border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t({
                 ko: "앱 내 폴더 탐색",
@@ -167,7 +167,7 @@ export default function ProjectEditorPanel({
                 setFormFeedback(null);
                 setPathSuggestionsOpen((prev) => !prev);
               }}
-              className="rounded-md border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pathSuggestionsOpen
                 ? t({ ko: "자동 경로찾기 닫기", en: "Close Auto Finder", ja: "自動候補を閉じる", zh: "关闭自动查找" })
@@ -214,7 +214,7 @@ export default function ProjectEditorPanel({
                   setNativePathPicking(false);
                 }
               }}
-              className="rounded-md border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-foreground transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
             >
               {nativePathPicking
                 ? t({
@@ -234,9 +234,9 @@ export default function ProjectEditorPanel({
             </button>
           </div>
           {pathSuggestionsOpen && (
-            <div className="max-h-40 overflow-y-auto rounded-lg border border-slate-700 bg-slate-800/70">
+            <div className="max-h-40 overflow-y-auto rounded-lg border border-border bg-card">
               {pathSuggestionsLoading ? (
-                <p className="px-3 py-2 text-xs text-slate-400">
+                <p className="px-3 py-2 text-xs text-muted-foreground">
                   {t({
                     ko: "경로 후보를 불러오는 중...",
                     en: "Loading path suggestions...",
@@ -245,7 +245,7 @@ export default function ProjectEditorPanel({
                   })}
                 </p>
               ) : pathSuggestions.length === 0 ? (
-                <p className="px-3 py-2 text-xs text-slate-400">
+                <p className="px-3 py-2 text-xs text-muted-foreground">
                   {t({
                     ko: "추천 경로가 없습니다. 직접 입력해주세요.",
                     en: "No suggested path. Enter one manually.",
@@ -264,7 +264,7 @@ export default function ProjectEditorPanel({
                       setPathSuggestionsOpen(false);
                       setFormFeedback(null);
                     }}
-                    className="w-full px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-slate-700/70"
+                    className="w-full px-3 py-2 text-left text-xs text-foreground transition hover:bg-muted"
                   >
                     {candidate}
                   </button>
@@ -288,14 +288,14 @@ export default function ProjectEditorPanel({
         <div
           className={`rounded-lg border px-3 py-2 text-xs ${
             formFeedback.tone === "error"
-              ? "border-rose-500/60 bg-rose-500/10 text-rose-800 dark:text-rose-200"
-              : "border-cyan-500/50 bg-cyan-500/10 text-cyan-800 dark:text-cyan-100"
+              ? "border-destructive/30 bg-destructive/10 text-destructive dark:text-destructive"
+              : "border-cyan-500/50 bg-cyan-500/10 text-cyan-800 dark:text-cyan-700"
           }`}
         >
           {formFeedback.message}
         </div>
       )}
-      <label className="block text-xs text-slate-400">
+      <label className="block text-xs text-muted-foreground">
         {t({ ko: "핵심 목표", en: "Core Goal", ja: "コア目標", zh: "核心目标" })}
         <textarea
           rows={5}
@@ -305,7 +305,7 @@ export default function ProjectEditorPanel({
             setFormFeedback(null);
           }}
           disabled={!isCreating && !editingProjectId}
-          className="mt-1 w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+          className="mt-1 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary/30"
         />
       </label>
 
@@ -337,7 +337,7 @@ export default function ProjectEditorPanel({
               onSave();
             }}
             disabled={!canSave || saving}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-40"
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-primary disabled:opacity-40"
           >
             {editingProjectId
               ? t({ ko: "수정 저장", en: "Save", ja: "保存", zh: "保存" })
@@ -348,7 +348,7 @@ export default function ProjectEditorPanel({
           <button
             type="button"
             onClick={onCancelEdit}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300"
+            className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground"
           >
             {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
           </button>
@@ -357,7 +357,7 @@ export default function ProjectEditorPanel({
           type="button"
           onClick={onStartEditSelected}
           disabled={!selectedProject || isCreating || !!editingProjectId}
-          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 disabled:opacity-40"
+          className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground disabled:opacity-40"
         >
           {t({ ko: "선택 프로젝트 편집", en: "Edit Selected", ja: "選択編集", zh: "编辑选中项" })}
         </button>
@@ -365,7 +365,7 @@ export default function ProjectEditorPanel({
           type="button"
           onClick={onDelete}
           disabled={!selectedProject}
-          className="rounded-lg border border-red-700/70 px-3 py-1.5 text-xs text-red-300 disabled:opacity-40"
+          className="rounded-lg border border-destructive/30 px-3 py-1.5 text-xs text-destructive disabled:opacity-40"
         >
           {t({ ko: "삭제", en: "Delete", ja: "削除", zh: "删除" })}
         </button>

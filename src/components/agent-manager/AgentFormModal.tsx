@@ -44,7 +44,7 @@ export default function AgentFormModal({
   }, [onClose]);
 
   const inputCls =
-    "w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors";
+    "w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/30 transition-colors";
   const inputStyle = {
     background: "var(--th-input-bg)",
     borderColor: "var(--th-input-border)",
@@ -134,7 +134,7 @@ export default function AgentFormModal({
               <div className="flex-1 min-w-0">
                 <div className="mt-2">
                   <label className="block text-xs mb-1.5 font-medium" style={{ color: "var(--th-text-secondary)" }}>
-                    {tr("영문 이름", "Name")} <span className="text-red-400">*</span>
+                    {tr("영문 이름", "Name")} <span className="text-destructive">*</span>
                   </label>
                   <input
                     type="text"
@@ -270,7 +270,7 @@ export default function AgentFormModal({
                       key={p}
                       onClick={() => setForm({ ...form, cli_provider: p })}
                       className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono border transition-all ${
-                        active ? "bg-blue-500/15 text-blue-400 border-blue-500/30" : ""
+                        active ? "bg-primary/10 text-primary border-primary/30" : ""
                       }`}
                       style={
                         !active ? { borderColor: "var(--th-input-border)", color: "var(--th-text-muted)" } : undefined
@@ -326,7 +326,7 @@ export default function AgentFormModal({
             <div className="flex items-center gap-3">
               {hasFrontmatter && (
                 <span className="text-[10px] flex items-center gap-1" style={{ color: "var(--th-text-muted)" }}>
-                  <span className="text-green-400">✓</span>
+                  <span className="text-primary">✓</span>
                   {tr("프론트매터 감지됨", "Frontmatter detected")}
                 </span>
               )}
@@ -359,7 +359,7 @@ export default function AgentFormModal({
                 <button
                   type="button"
                   onClick={handleClearSkill}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border transition-colors hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-400"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border transition-colors hover:bg-destructive hover:border-destructive/30 hover:text-destructive"
                   style={{ borderColor: "var(--th-input-border)", color: "var(--th-text-muted)" }}
                 >
                   🗑 {tr("초기화", "Clear")}
@@ -389,7 +389,7 @@ export default function AgentFormModal({
           <button
             onClick={onSave}
             disabled={saving || !form.name.trim()}
-            className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white disabled:opacity-40 shadow-sm shadow-blue-600/20"
+            className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-all bg-primary hover:bg-primary active:bg-primary text-foreground disabled:opacity-40 shadow-sm shadow-blue-600/20"
           >
             {saving
               ? tr("처리 중...", "Saving...")

@@ -25,10 +25,10 @@ export type PendingSendAction =
   | { kind: "broadcast"; content: string };
 
 export const STATUS_COLORS: Record<string, string> = {
-  idle: "bg-green-400",
-  working: "bg-blue-400",
+  idle: "bg-primary",
+  working: "bg-primary",
   break: "bg-yellow-400",
-  offline: "bg-gray-500",
+  offline: "bg-muted",
 };
 
 export const STATUS_LABELS: Record<string, LangText> = {

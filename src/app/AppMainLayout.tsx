@@ -452,8 +452,8 @@ export default function AppMainLayout({
           />
 
           {officePackBootstrappingMessage && (
-            <div className="border-b border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 sm:px-4 lg:px-6">
-              <div className="text-xs font-medium text-emerald-100">{officePackBootstrappingMessage}</div>
+            <div className="border-b border-primary/30 bg-primary px-3 py-2.5 sm:px-4 lg:px-6">
+              <div className="text-xs font-medium text-primary">{officePackBootstrappingMessage}</div>
             </div>
           )}
 
@@ -482,7 +482,7 @@ export default function AppMainLayout({
           {labels.updateBannerVisible && labels.effectiveUpdateStatus && (
             <div className="border-b border-amber-500/30 bg-amber-500/10 px-3 py-2.5 sm:px-4 lg:px-6">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 text-xs text-amber-100">
+                <div className="min-w-0 text-xs text-amber-700">
                   <div className="font-medium">{labels.updateTitle}</div>
                   <div className="mt-0.5 text-[11px] text-amber-200/90">{labels.updateHint}</div>
                   {labels.updateTestModeHint && (
@@ -494,14 +494,14 @@ export default function AppMainLayout({
                     href={labels.updateReleaseUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-md border border-amber-300/40 bg-amber-200/10 px-2.5 py-1 text-[11px] text-amber-100 transition hover:bg-amber-200/20"
+                    className="rounded-md border border-amber-300/40 bg-amber-200/10 px-2.5 py-1 text-[11px] text-amber-700 transition hover:bg-amber-200/20"
                   >
                     {labels.updateReleaseLabel}
                   </a>
                   <button
                     type="button"
                     onClick={onDismissUpdate}
-                    className="rounded-md border border-slate-500/40 bg-slate-700/30 px-2.5 py-1 text-[11px] text-slate-100 transition hover:bg-slate-700/50"
+                    className="rounded-md border border-border bg-muted px-2.5 py-1 text-[11px] text-foreground transition hover:bg-muted"
                   >
                     {labels.updateDismissLabel}
                   </button>
@@ -602,7 +602,7 @@ export default function AppMainLayout({
             {view === "docs" && <OrgDocsPanel />}
 
             {view === "marketing" && (
-              <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+              <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
                 <span className="text-4xl mb-2">📣</span>
                 <span className="text-sm font-medium">Marketing Hub (Coming Soon)</span>
               </div>

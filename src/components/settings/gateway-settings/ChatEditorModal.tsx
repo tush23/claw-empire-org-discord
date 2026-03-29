@@ -56,17 +56,17 @@ export default function ChatEditorModal({
 
   return (
     <div className="fixed inset-0 z-[2200] flex items-center justify-center px-4">
-      <button className="absolute inset-0 bg-slate-950/70" onClick={closeEditorModal} aria-label="close modal" />
-      <div className="relative w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-2xl space-y-3">
+      <button className="absolute inset-0 bg-background" onClick={closeEditorModal} aria-label="close modal" />
+      <div className="relative w-full max-w-lg rounded-xl border border-border bg-background p-4 shadow-2xl space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-semibold text-slate-100">
+          <h4 className="text-sm font-semibold text-foreground">
             {editor.mode === "create"
               ? t({ ko: "새 채팅 추가", en: "Add Chat", ja: "チャット追加", zh: "新增聊天" })
               : t({ ko: "채팅 편집", en: "Edit Chat", ja: "チャット編集", zh: "编辑聊天" })}
           </h4>
           <button
             onClick={closeEditorModal}
-            className="px-2 py-1 text-xs rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+            className="px-2 py-1 text-xs rounded border border-border text-muted-foreground hover:bg-card"
           >
             {t({ ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭" })}
           </button>
@@ -74,7 +74,7 @@ export default function ChatEditorModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
+            <label className="block text-xs text-muted-foreground mb-1">
               {t({ ko: "메신저", en: "Messenger", ja: "メッセンジャー", zh: "消息渠道" })}
             </label>
             <select
@@ -88,7 +88,7 @@ export default function ChatEditorModal({
                   receiveEnabled: channelsConfig[nextChannel].receiveEnabled !== false,
                 }));
               }}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
             >
               {MESSENGER_CHANNELS.map((channel) => (
                 <option key={channel} value={channel}>
@@ -99,10 +99,10 @@ export default function ChatEditorModal({
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
+            <label className="block text-xs text-muted-foreground mb-1">
               {t({ ko: "활성 여부", en: "Enabled", ja: "有効", zh: "启用" })}
             </label>
-            <label className="inline-flex items-center gap-2 text-xs text-slate-300 h-[38px]">
+            <label className="inline-flex items-center gap-2 text-xs text-muted-foreground h-[38px]">
               <input
                 type="checkbox"
                 checked={editor.enabled}
@@ -117,7 +117,7 @@ export default function ChatEditorModal({
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
+          <label className="block text-xs text-muted-foreground mb-1">
             {t({ ko: "토큰", en: "Token", ja: "トークン", zh: "令牌" })}
           </label>
           <input
@@ -130,13 +130,13 @@ export default function ChatEditorModal({
               ja: `${CHANNEL_META[editor.channel].label} トークンを入力`,
               zh: `输入 ${CHANNEL_META[editor.channel].label} 令牌`,
             })}
-            className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+            className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
+            <label className="block text-xs text-muted-foreground mb-1">
               {t({ ko: "채팅 이름", en: "Chat Name", ja: "チャット名", zh: "聊天名称" })}
             </label>
             <input
@@ -148,12 +148,12 @@ export default function ChatEditorModal({
                 ja: "例: デザイン通知",
                 zh: "例如：设计组通知",
               })}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">
+            <label className="block text-xs text-muted-foreground mb-1">
               {t({ ko: "채널/대상 ID", en: "Channel/Target ID", ja: "チャンネル/対象 ID", zh: "频道/目标 ID" })}
             </label>
             {editor.channel === "discord" && discordChannels.length > 0 && (
@@ -170,7 +170,7 @@ export default function ChatEditorModal({
                     };
                   });
                 }}
-                className="mb-2 w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-xs focus:outline-none focus:border-blue-500"
+                className="mb-2 w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-xs focus:outline-none focus:border-primary/30"
               >
                 <option value="">
                   {t({
@@ -204,12 +204,12 @@ export default function ChatEditorModal({
                 });
               }}
               placeholder={channelTargetHint(editor.channel)}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm font-mono focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm font-mono focus:outline-none focus:border-primary/30"
             />
             {editor.channel === "discord" && (
               <div className="mt-1 space-y-1">
                 {discordChannelsLoading && (
-                  <div className="text-[11px] text-blue-300">
+                  <div className="text-[11px] text-primary">
                     {t({
                       ko: "Discord 채널 목록 조회 중...",
                       en: "Loading Discord channels...",
@@ -219,7 +219,7 @@ export default function ChatEditorModal({
                   </div>
                 )}
                 {!discordChannelsLoading && !discordChannelsError && editor.token.trim() && (
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-muted-foreground">
                     {discordChannels.length > 0
                       ? t({
                         ko: `${discordChannels.length}개 채널을 자동으로 불러왔습니다.`,
@@ -235,14 +235,14 @@ export default function ChatEditorModal({
                       })}
                   </div>
                 )}
-                {discordChannelsError && <div className="text-[11px] text-red-400">{discordChannelsError}</div>}
+                {discordChannelsError && <div className="text-[11px] text-destructive">{discordChannelsError}</div>}
               </div>
             )}
           </div>
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
+          <label className="block text-xs text-muted-foreground mb-1">
             {t({ ko: "대화 Agent", en: "Conversation Agent", ja: "担当Agent", zh: "对话 Agent" })}
           </label>
           <AgentSelect
@@ -260,7 +260,7 @@ export default function ChatEditorModal({
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
+          <label className="block text-xs text-muted-foreground mb-1">
             {t({ ko: "워크플로우 팩", en: "Workflow Pack", ja: "ワークフローパック", zh: "工作流包" })}
           </label>
           <select
@@ -271,7 +271,7 @@ export default function ChatEditorModal({
                 workflowPackKey: isWorkflowPackKey(e.target.value) ? e.target.value : "development",
               }))
             }
-            className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+            className="w-full px-3 py-2 bg-card border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-primary/30"
           >
             {workflowPackOptions.map((pack) => (
               <option key={pack.key} value={pack.key} disabled={!pack.enabled && pack.key !== editor.workflowPackKey}>
@@ -281,7 +281,7 @@ export default function ChatEditorModal({
             ))}
           </select>
           {workflowPacksLoading && (
-            <div className="mt-1 text-[11px] text-slate-500">
+            <div className="mt-1 text-[11px] text-muted-foreground">
               {t({
                 ko: "팩 목록 불러오는 중...",
                 en: "Loading packs...",
@@ -293,7 +293,7 @@ export default function ChatEditorModal({
         </div>
 
         {(editor.channel === "telegram" || editor.channel === "discord") && (
-          <label className="flex items-center gap-2 text-xs text-slate-300">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input
               type="checkbox"
               checked={editor.receiveEnabled}
@@ -316,18 +316,18 @@ export default function ChatEditorModal({
           </label>
         )}
 
-        {editorError && <div className="text-xs text-red-400">{editorError}</div>}
+        {editorError && <div className="text-xs text-destructive">{editorError}</div>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button
             onClick={closeEditorModal}
-            className="px-3 py-1.5 text-xs rounded border border-slate-600 text-slate-300 hover:bg-slate-800"
+            className="px-3 py-1.5 text-xs rounded border border-border text-muted-foreground hover:bg-card"
           >
             {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
           </button>
           <button
             onClick={handleSaveEditor}
-            className="px-3 py-1.5 text-xs rounded bg-blue-600 text-white hover:bg-blue-500"
+            className="px-3 py-1.5 text-xs rounded bg-primary text-foreground hover:bg-primary"
           >
             {t({ ko: "확인", en: "Confirm", ja: "確認", zh: "确认" })}
           </button>

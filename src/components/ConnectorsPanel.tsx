@@ -36,8 +36,8 @@ export default function ConnectorsPanel() {
     <div className="p-4 space-y-4">
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Social Media Connectors</h2>
-          <TabsList className="bg-slate-700/50 p-1">
+          <h2 className="text-lg font-semibold text-foreground">Social Media Connectors</h2>
+          <TabsList className="bg-muted p-1">
             <TabsTrigger value="connectors" className="gap-2">
               <Plug className="w-4 h-4" />
               Connectors
@@ -59,14 +59,14 @@ export default function ConnectorsPanel() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="text-slate-400 text-sm">Loading connectors...</div>
+            <div className="text-muted-foreground text-sm">Loading connectors...</div>
           </div>
         ) : error ? (
-          <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-4">
+          <div className="text-destructive text-sm bg-destructive/10 border border-destructive/30 rounded-lg p-4">
             {error}
             <button
               onClick={loadConnectors}
-              className="ml-2 text-xs underline hover:text-red-300"
+              className="ml-2 text-xs underline hover:text-destructive"
             >
               Retry
             </button>

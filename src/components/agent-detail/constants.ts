@@ -32,13 +32,13 @@ export function getSubAgentSpriteNum(subAgentId: string): number {
 }
 
 export const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  idle: { label: "idle", color: "text-green-400", bg: "bg-green-500/20" },
-  working: { label: "working", color: "text-blue-400", bg: "bg-blue-500/20" },
+  idle: { label: "idle", color: "text-primary", bg: "bg-primary" },
+  working: { label: "working", color: "text-primary", bg: "bg-primary" },
   break: { label: "break", color: "text-yellow-400", bg: "bg-yellow-500/20" },
   offline: {
     label: "offline",
-    color: "text-slate-400",
-    bg: "bg-slate-500/20",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
 };
 

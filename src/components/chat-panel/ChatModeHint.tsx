@@ -14,7 +14,7 @@ export default function ChatModeHint({ mode, isDirectiveMode, tr }: ChatModeHint
   return (
     <div className="px-4 py-1 flex-shrink-0">
       {isDirectiveMode ? (
-        <p className="text-xs text-red-400 font-medium">
+        <p className="text-xs text-destructive font-medium">
           {tr(
             "업무지시 모드 — 기획팀이 자동으로 주관합니다",
             "Directive mode - Planning team auto-coordinates",
@@ -25,7 +25,7 @@ export default function ChatModeHint({ mode, isDirectiveMode, tr }: ChatModeHint
       ) : (
         <>
           {mode === "task" && (
-            <p className="text-xs text-blue-400">
+            <p className="text-xs text-primary">
               📋{" "}
               {tr(
                 "업무 지시 모드 — 에이전트에게 작업을 할당합니다",
@@ -47,7 +47,7 @@ export default function ChatModeHint({ mode, isDirectiveMode, tr }: ChatModeHint
             </p>
           )}
           {mode === "report" && (
-            <p className="text-xs text-emerald-400">
+            <p className="text-xs text-primary">
               📊{" "}
               {tr(
                 "보고 요청 모드 — 보고서/발표자료 작성 작업을 요청합니다",

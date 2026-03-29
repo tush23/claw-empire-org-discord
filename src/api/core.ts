@@ -245,7 +245,7 @@ async function doBootstrapSession(promptOnUnauthorized: boolean): Promise<boolea
     const response = await fetch(`${base}${SESSION_BOOTSTRAP_PATH}`, {
       method: "GET",
       headers: withAuthHeaders(),
-      credentials: "same-origin",
+      credentials: "include",
     });
     if (response.ok) {
       const payload = (await response.json().catch(() => null)) as { csrf_token?: unknown } | null;
@@ -285,7 +285,7 @@ export async function request<T>(url: string, init?: RequestInit, canRetryAuth =
   const headers = withAuthHeaders(init?.headers, init?.method);
   const requestUrl = `${base}${url}`;
   const r = await fetch(requestUrl, {
-    credentials: "same-origin",
+    credentials: "include",
     ...init,
     headers,
   });

@@ -12,7 +12,7 @@ interface VirtualPadOverlayProps {
 }
 
 const mobilePadButtonClass =
-  "pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300/70 bg-transparent text-sm font-bold text-slate-100 shadow-none active:scale-95 active:bg-slate-500/20";
+  "pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-transparent text-sm font-bold text-foreground shadow-none active:scale-95 active:bg-muted";
 
 export default function VirtualPadOverlay({
   showVirtualPad,

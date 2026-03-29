@@ -88,7 +88,7 @@ export default function AgentsTab({
         <button
           onClick={() => setDeptTab("all")}
           className={`flex items-center gap-1 px-3 py-2 text-xs font-medium transition-colors ${
-            deptTab === "all" ? "text-blue-400 border-b-2 border-blue-400" : "hover:text-slate-200"
+            deptTab === "all" ? "text-primary border-b-2 border-primary/30" : "hover:text-foreground"
           }`}
           style={deptTab !== "all" ? { color: "var(--th-text-muted)" } : undefined}
         >
@@ -106,7 +106,7 @@ export default function AgentsTab({
               }}
               title={tr("더블클릭: 부서 편집", "Double-click: edit dept")}
               className={`flex items-center gap-1 px-3 py-2 text-xs font-medium transition-colors ${
-                deptTab === department.id ? "text-blue-400 border-b-2 border-blue-400" : "hover:text-slate-200"
+                deptTab === department.id ? "text-primary border-b-2 border-primary/30" : "hover:text-foreground"
               }`}
               style={deptTab !== department.id ? { color: "var(--th-text-muted)" } : undefined}
             >
@@ -122,7 +122,7 @@ export default function AgentsTab({
             placeholder={`${tr("검색", "Search")}...`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="px-3 py-1.5 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500/40 transition-shadow w-36"
+            className="px-3 py-1.5 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/40 transition-shadow w-36"
             style={{
               background: "var(--th-input-bg)",
               border: "1px solid var(--th-input-border)",

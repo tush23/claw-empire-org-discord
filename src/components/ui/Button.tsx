@@ -14,7 +14,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       secondary: "bg-muted text-foreground hover:bg-muted/80",
       outline: "border border-border bg-background text-foreground hover:bg-muted",
       ghost: "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-      destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+      destructive: "bg-destructive/10 text-destructive-foreground hover:bg-destructive/90",
       "ghost-destructive": "text-destructive hover:bg-destructive/10",
     };
 

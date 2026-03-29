@@ -35,19 +35,19 @@ export default function ProjectSidebar({
   totalPages,
 }: ProjectSidebarProps) {
   return (
-    <aside className="flex w-full flex-col border-r border-slate-700 bg-slate-900/70 md:w-[330px]">
-      <div className="flex items-center justify-between border-b border-slate-700 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">{headerTitle}</h2>
+    <aside className="flex w-full flex-col border-r border-border bg-background md:w-[330px]">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <h2 className="text-sm font-semibold text-foreground">{headerTitle}</h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-card hover:text-foreground"
         >
           ✕
         </button>
       </div>
 
-      <div className="border-b border-slate-700 px-4 py-3">
+      <div className="border-b border-border px-4 py-3">
         <input
           type="text"
           value={search}
@@ -63,7 +63,7 @@ export default function ProjectSidebar({
             ja: "プロジェクト検索",
             zh: "搜索项目",
           })}
-          className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+          className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary/30"
         />
         <div className="mt-2 flex gap-2">
           <button
@@ -71,21 +71,21 @@ export default function ProjectSidebar({
             onClick={() => {
               void loadProjects(1, search);
             }}
-            className="rounded-md bg-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-600"
+            className="rounded-md bg-muted px-2.5 py-1 text-xs text-foreground hover:bg-muted"
           >
             {t({ ko: "조회", en: "Search", ja: "検索", zh: "查询" })}
           </button>
           <button
             type="button"
             onClick={startCreate}
-            className="rounded-md bg-blue-700 px-2.5 py-1 text-xs text-white hover:bg-blue-600"
+            className="rounded-md bg-primary px-2.5 py-1 text-xs text-foreground hover:bg-primary"
           >
             {t({ ko: "신규", en: "New", ja: "新規", zh: "新建" })}
           </button>
           <button
             type="button"
             onClick={onOpenGitHubImport}
-            className="rounded-md bg-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-600"
+            className="rounded-md bg-muted px-2.5 py-1 text-xs text-foreground hover:bg-muted"
           >
             {t({ ko: "GitHub 가져오기", en: "GitHub Import", ja: "GitHub インポート", zh: "GitHub 导入" })}
           </button>
@@ -94,11 +94,11 @@ export default function ProjectSidebar({
 
       <div className="flex-1 overflow-y-auto">
         {loadingList ? (
-          <div className="px-4 py-6 text-xs text-slate-400">
+          <div className="px-4 py-6 text-xs text-muted-foreground">
             {t({ ko: "불러오는 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
           </div>
         ) : projects.length === 0 ? (
-          <div className="px-4 py-6 text-xs text-slate-500">
+          <div className="px-4 py-6 text-xs text-muted-foreground">
             {t({ ko: "등록된 프로젝트가 없습니다", en: "No projects", ja: "プロジェクトなし", zh: "暂无项目" })}
           </div>
         ) : (
@@ -109,14 +109,14 @@ export default function ProjectSidebar({
                 type="button"
                 onClick={() => onSelectProject(project.id)}
                 className={`w-full px-4 py-3 text-left transition ${
-                  selectedProjectId === project.id ? "bg-blue-900/30" : "hover:bg-slate-800/70"
+                  selectedProjectId === project.id ? "bg-primary" : "hover:bg-card"
                 }`}
               >
-                <p className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
+                <p className="flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
                   {project.name}
                   {project.github_repo && (
                     <svg
-                      className="inline-block h-3.5 w-3.5 shrink-0 text-slate-400"
+                      className="inline-block h-3.5 w-3.5 shrink-0 text-muted-foreground"
                       viewBox="0 0 16 16"
                       fill="currentColor"
                     >
@@ -124,31 +124,31 @@ export default function ProjectSidebar({
                     </svg>
                   )}
                 </p>
-                <p className="truncate text-[11px] text-slate-400">{project.project_path}</p>
-                <p className="mt-1 truncate text-[11px] text-slate-500">{project.core_goal}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{project.project_path}</p>
+                <p className="mt-1 truncate text-[11px] text-muted-foreground">{project.core_goal}</p>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-slate-700 px-4 py-2">
+      <div className="flex items-center justify-between border-t border-border px-4 py-2">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => void loadProjects(page - 1, search)}
-          className="rounded border border-slate-700 px-2 py-1 text-xs text-slate-300 disabled:opacity-40"
+          className="rounded border border-border px-2 py-1 text-xs text-muted-foreground disabled:opacity-40"
         >
           {t({ ko: "이전", en: "Prev", ja: "前へ", zh: "上一页" })}
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted-foreground">
           {page} / {totalPages}
         </span>
         <button
           type="button"
           disabled={page >= totalPages}
           onClick={() => void loadProjects(page + 1, search)}
-          className="rounded border border-slate-700 px-2 py-1 text-xs text-slate-300 disabled:opacity-40"
+          className="rounded border border-border px-2 py-1 text-xs text-muted-foreground disabled:opacity-40"
         >
           {t({ ko: "다음", en: "Next", ja: "次へ", zh: "下一页" })}
         </button>

@@ -111,7 +111,7 @@ export function registerOrgRoutes(ctx: RuntimeContext): void {
     const orgName = (db.prepare("SELECT value FROM settings WHERE key = 'org_name'").get() as { value: string } | undefined)?.value ?? ''
     const syncedAt = (db.prepare("SELECT value FROM settings WHERE key = 'org_synced_at'").get() as { value: string } | undefined)?.value ?? null
     const deptCount = (db.prepare("SELECT COUNT(*) AS c FROM departments").get() as { c: number }).c
-    const agentCount = (db.prepare("SELECT COUNT(*) AS c FROM agents").get() as { c: number }).c
+    const agentCount = (db.prepare("SELECT COUNT(*) AS c FROM agents WHERE COALESCE(workflow_pack_key, 'development') = 'development'").get() as { c: number }).c
     res.json({ connected: true, orgRoot, orgName, syncedAt, departments: deptCount, agents: agentCount })
   })
 

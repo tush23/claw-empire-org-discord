@@ -57,7 +57,7 @@ export default function DepartmentsTab({
           <button
             onClick={onSaveOrder}
             disabled={reorderSaving}
-            className="ml-auto px-4 py-1.5 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 transition-all"
+            className="ml-auto px-4 py-1.5 rounded-lg text-sm font-medium bg-primary hover:bg-primary text-foreground disabled:opacity-50 transition-all"
           >
             {reorderSaving ? tr("저장 중...", "Saving...") : tr("순번 저장", "Save Order")}
           </button>
@@ -90,10 +90,10 @@ export default function DepartmentsTab({
               style={{ background: "var(--th-card-bg)", border: "1px solid var(--th-card-border)" }}
             >
               {showDropBefore && (
-                <div className="pointer-events-none absolute left-2 right-2 top-0 h-0.5 rounded bg-blue-400" />
+                <div className="pointer-events-none absolute left-2 right-2 top-0 h-0.5 rounded bg-primary" />
               )}
               {showDropAfter && (
-                <div className="pointer-events-none absolute left-2 right-2 bottom-0 h-0.5 rounded bg-blue-400" />
+                <div className="pointer-events-none absolute left-2 right-2 bottom-0 h-0.5 rounded bg-primary" />
               )}
 
               <div className="flex flex-col gap-0.5">

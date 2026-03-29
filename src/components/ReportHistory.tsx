@@ -106,20 +106,20 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative mx-4 w-full max-w-2xl rounded-2xl border border-emerald-500/30 bg-slate-900 shadow-2xl shadow-emerald-500/10"
+        className="relative mx-4 w-full max-w-2xl rounded-2xl border border-primary/30 bg-background shadow-2xl shadow-emerald-500/10"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-700/50 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-3">
             <span className="text-2xl">&#x1F4CA;</span>
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-foreground">
               {t({ ko: "작업 보고서 이력", en: "Report History", ja: "レポート履歴", zh: "报告历史" })}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-card hover:text-foreground"
           >
             &#x2715;
           </button>
@@ -129,14 +129,14 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
         <div className="max-h-[70vh] overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="text-sm text-slate-500">
+              <div className="text-sm text-muted-foreground">
                 {t({ ko: "불러오는 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
               </div>
             </div>
           ) : reports.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <span className="mb-2 text-3xl opacity-40">&#x1F4ED;</span>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {t({
                   ko: "완료된 보고서가 없습니다",
                   en: "No completed reports",
@@ -155,12 +155,12 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
                 const visibleRows = rows.slice(gStart, gEnd);
 
                 return (
-                  <div key={projectName} className="overflow-hidden rounded-xl border border-slate-700/50">
-                    <div className="flex items-center justify-between bg-slate-800/70 px-4 py-2">
-                      <p className="truncate text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  <div key={projectName} className="overflow-hidden rounded-xl border border-border">
+                    <div className="flex items-center justify-between bg-card px-4 py-2">
+                      <p className="truncate text-xs font-semibold uppercase tracking-wider text-primary">
                         {projectName}
                       </p>
-                      <span className="text-[11px] text-slate-500">{rows.length}</span>
+                      <span className="text-[11px] text-muted-foreground">{rows.length}</span>
                     </div>
                     <div className="divide-y divide-slate-700/30">
                       {visibleRows.map((r) => {
@@ -171,26 +171,26 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
                           <button
                             key={r.id}
                             onClick={() => handleOpenDetail(r.id)}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-800/50"
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-card"
                           >
                             <AgentAvatar agent={agent} agents={agents} size={34} rounded="xl" />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-white">{r.title}</p>
-                              <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                                <span className="rounded bg-slate-700/80 px-1.5 py-0.5">{deptName}</span>
+                              <p className="truncate text-sm font-medium text-foreground">{r.title}</p>
+                              <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                                <span className="rounded bg-muted px-1.5 py-0.5">{deptName}</span>
                                 <span>{agentName}</span>
-                                <span className="text-slate-600">&middot;</span>
+                                <span className="text-muted-foreground">&middot;</span>
                                 <span>{fmtDate(r.completed_at)}</span>
                               </div>
                             </div>
-                            <span className="flex-shrink-0 text-xs text-emerald-400">&#x2713;</span>
+                            <span className="flex-shrink-0 text-xs text-primary">&#x2713;</span>
                           </button>
                         );
                       })}
                     </div>
                     {groupTotal > 1 && (
-                      <div className="flex items-center justify-between border-t border-slate-700/40 bg-slate-900/40 px-3 py-2">
-                        <span className="text-[11px] text-slate-500">
+                      <div className="flex items-center justify-between border-t border-border bg-background px-3 py-2">
+                        <span className="text-[11px] text-muted-foreground">
                           {gStart + 1}-{gEnd} / {rows.length}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -198,18 +198,18 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
                             type="button"
                             onClick={() => handleGroupPageChange(projectName, groupCurrent - 1, groupTotal)}
                             disabled={groupCurrent <= 0}
-                            className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition hover:border-border hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {t({ ko: "이전", en: "Prev", ja: "前へ", zh: "上一页" })}
                           </button>
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] text-muted-foreground">
                             {groupCurrent + 1} / {groupTotal}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleGroupPageChange(projectName, groupCurrent + 1, groupTotal)}
                             disabled={groupCurrent >= groupTotal - 1}
-                            className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition hover:border-border hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {t({ ko: "다음", en: "Next", ja: "次へ", zh: "下一页" })}
                           </button>
@@ -224,9 +224,9 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-700/50 px-6 py-3">
+        <div className="border-t border-border px-6 py-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               {t({
                 ko: `총 ${reports.length}건`,
                 en: `${reports.length} reports`,
@@ -241,18 +241,18 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
                     type="button"
                     onClick={() => setPage(currentPage - 1)}
                     disabled={currentPage <= 0}
-                    className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition hover:border-border hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {t({ ko: "이전", en: "Prev", ja: "前へ", zh: "上一页" })}
                   </button>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-muted-foreground">
                     {currentPage + 1} / {totalPages}
                   </span>
                   <button
                     type="button"
                     onClick={() => setPage(currentPage + 1)}
                     disabled={currentPage >= totalPages - 1}
-                    className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition hover:border-border hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {t({ ko: "다음", en: "Next", ja: "次へ", zh: "下一页" })}
                   </button>
@@ -260,7 +260,7 @@ export default function ReportHistory({ agents, departments, uiLanguage, onClose
               )}
               <button
                 onClick={onClose}
-                className="rounded-lg bg-slate-700 px-4 py-1.5 text-sm font-medium text-slate-300 transition hover:bg-slate-600"
+                className="rounded-lg bg-muted px-4 py-1.5 text-sm font-medium text-muted-foreground transition hover:bg-muted"
               >
                 {t({ ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭" })}
               </button>

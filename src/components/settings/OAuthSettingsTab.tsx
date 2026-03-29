@@ -49,12 +49,12 @@ export default function OAuthSettingsTab({
   onStartDeviceCodeFlow,
 }: OAuthSettingsTabProps) {
   return (
-    <section className="space-y-4 rounded-xl border border-slate-700/50 bg-slate-800/60 p-4 sm:p-5">
+    <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
+        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
           {t({ ko: "OAuth 인증 현황", en: "OAuth Status", ja: "OAuth 認証状態", zh: "OAuth 认证状态" })}
         </h3>
-        <button onClick={onRefresh} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+        <button onClick={onRefresh} className="text-xs text-primary hover:text-primary transition-colors">
           🔄 {t({ ko: "새로고침", en: "Refresh", ja: "更新", zh: "刷新" })}
         </button>
       </div>
@@ -63,8 +63,8 @@ export default function OAuthSettingsTab({
         <div
           className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm ${
             oauthResult.error
-              ? "bg-red-500/10 text-red-400 border border-red-500/20"
-              : "bg-green-500/10 text-green-400 border border-green-500/20"
+              ? "bg-destructive/10 text-destructive border border-destructive/30"
+              : "bg-primary/10 text-primary border border-primary/30"
           }`}
         >
           <span>
@@ -82,7 +82,7 @@ export default function OAuthSettingsTab({
         <div
           className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${
             oauthStatus.storageReady
-              ? "bg-green-500/10 text-green-400 border border-green-500/20"
+              ? "bg-primary/10 text-primary border border-primary/30"
               : "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
           }`}
         >
@@ -106,7 +106,7 @@ export default function OAuthSettingsTab({
       )}
 
       {oauthLoading ? (
-        <div className="text-center py-8 text-slate-500 text-sm">
+        <div className="text-center py-8 text-muted-foreground text-sm">
           {t({ ko: "로딩 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
         </div>
       ) : oauthStatus ? (

@@ -489,7 +489,7 @@ export default function TerminalPanel({
                 setInterventionMessage(null);
               }}
               className={`px-2 py-1 text-[10px] rounded border transition ${
-                interventionOpen ? "bg-rose-500/20 text-rose-300 border-rose-500/40" : ""
+                interventionOpen ? "bg-destructive/10 text-destructive border-destructive/30" : ""
               }`}
               style={
                 !interventionOpen
@@ -511,7 +511,7 @@ export default function TerminalPanel({
           <button
             onClick={() => setFollow((f) => !f)}
             className={`px-2 py-1 text-[10px] rounded border transition ${
-              follow ? "bg-green-500/20 text-green-400 border-green-500/40" : ""
+              follow ? "bg-primary/10 text-primary border-primary/30" : ""
             }`}
             style={
               !follow
@@ -599,8 +599,8 @@ export default function TerminalPanel({
             <span>{`${interventionPrompt.length} / ${INTERVENTION_PROMPT_MAX_LENGTH}`}</span>
             <span>{tr("Ctrl+Enter로 실행", "Ctrl+Enter to run", "Ctrl+Enterで実行", "Ctrl+Enter 执行")}</span>
           </div>
-          {interventionError && <div className="text-[11px] text-rose-300 break-words">{interventionError}</div>}
-          {interventionMessage && <div className="text-[11px] text-emerald-300 break-words">{interventionMessage}</div>}
+          {interventionError && <div className="text-[11px] text-destructive break-words">{interventionError}</div>}
+          {interventionMessage && <div className="text-[11px] text-primary break-words">{interventionMessage}</div>}
           <div className="flex flex-wrap items-center gap-2">
             {task?.status === "in_progress" && (
               <button
@@ -665,7 +665,7 @@ export default function TerminalPanel({
         <div className="terminal-panel-strip max-h-24 space-y-0.5 overflow-y-auto border-b px-4 py-2">
           {taskLogs.map((log) => {
             const kindColor =
-              log.kind === "error" ? "text-red-400" : log.kind === "system" ? "text-cyan-400" : "text-slate-500";
+              log.kind === "error" ? "text-destructive" : log.kind === "system" ? "text-cyan-400" : "text-muted-foreground";
             const time = taskLogTimeFormatter.format(new Date(log.created_at));
             return (
               <div key={log.id} className={`text-[10px] font-mono ${kindColor}`}>
@@ -809,7 +809,7 @@ export default function TerminalPanel({
               <div
                 key={`${hint.tool}-${hint.phase}-${idx}`}
                 className={`text-[10px] italic break-words ${
-                  hint.phase === "error" ? "text-rose-300/75" : "text-slate-400/85"
+                  hint.phase === "error" ? "text-destructive/75" : "text-muted-foreground/85"
                 }`}
               >
                 {hintLineLabel(hint)}
@@ -817,7 +817,7 @@ export default function TerminalPanel({
             ))}
           </div>
           {progressHints.ok_items.length > 0 && (
-            <div className="mt-1 text-[10px] text-emerald-300/80 break-words">
+            <div className="mt-1 text-[10px] text-primary/80 break-words">
               {`✓ ${progressHints.ok_items.map((item) => compactHintText(item, 44)).join(" · ")}`}
             </div>
           )}

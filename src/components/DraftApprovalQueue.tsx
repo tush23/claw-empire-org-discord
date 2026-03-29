@@ -11,10 +11,10 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   'pending_approval': 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  'approved': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  'rejected': 'bg-red-500/20 text-red-400 border-red-500/30',
-  'published': 'bg-green-500/20 text-green-400 border-green-500/30',
-  'failed': 'bg-red-500/10 text-red-500 border-red-500/20',
+  'approved': 'bg-primary/10 text-primary border-primary/30',
+  'rejected': 'bg-destructive/10 text-destructive border-destructive/30',
+  'published': 'bg-primary/10 text-primary border-primary/30',
+  'failed': 'bg-destructive/10 text-destructive border-destructive/30',
 }
 
 export default function DraftApprovalQueue() {
@@ -176,7 +176,7 @@ export default function DraftApprovalQueue() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-slate-400 text-sm">Loading drafts...</div>
+        <div className="text-muted-foreground text-sm">Loading drafts...</div>
       </div>
     )
   }
@@ -188,7 +188,7 @@ export default function DraftApprovalQueue() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as typeof filter)}
-            className="text-xs px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-700 text-white focus:outline-none focus:border-blue-500"
+            className="text-xs px-3 py-1.5 rounded-lg border border-border bg-muted text-foreground focus:outline-none focus:border-primary/30"
           >
             <option value="pending_approval">Pending</option>
             <option value="all">All</option>
@@ -197,39 +197,39 @@ export default function DraftApprovalQueue() {
           </select>
           <button
             onClick={handleSyncBulk}
-            className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors flex items-center gap-1.5"
+            className="text-xs px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-foreground transition-colors flex items-center gap-1.5"
           >
             <span>📥</span>
             Import from Sheets
           </button>
-          <span className="text-xs text-slate-400">{drafts.length} drafts</span>
+          <span className="text-xs text-muted-foreground">{drafts.length} drafts</span>
         </div>
         {successMsg && (
-          <div className="text-xs text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-1.5">
+          <div className="text-xs text-primary bg-primary border border-primary/30 rounded-lg px-3 py-1.5">
             {successMsg}
           </div>
         )}
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="bg-blue-600/10 border border-blue-500/20 rounded-lg p-3 flex items-center justify-between">
-          <span className="text-xs text-blue-400 font-medium">{selectedIds.size} items selected</span>
+        <div className="bg-primary border border-primary/30 rounded-lg p-3 flex items-center justify-between">
+          <span className="text-xs text-primary font-medium">{selectedIds.size} items selected</span>
           <div className="flex items-center gap-2">
             <button
               onClick={handleBulkApprove}
-              className="text-[10px] px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors"
+              className="text-[10px] px-3 py-1 rounded bg-primary hover:bg-primary text-foreground font-bold transition-colors"
             >
               Approve Selected
             </button>
             <button
               onClick={handleBulkReject}
-              className="text-[10px] px-3 py-1 rounded bg-red-600/80 hover:bg-red-500 text-white font-bold transition-colors"
+              className="text-[10px] px-3 py-1 rounded bg-destructive hover:bg-destructive text-foreground font-bold transition-colors"
             >
               Reject Selected
             </button>
             <button
               onClick={() => setSelectedIds(new Set())}
-              className="text-[10px] px-3 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
+              className="text-[10px] px-3 py-1 rounded bg-muted hover:bg-muted text-muted-foreground transition-colors"
             >
               Clear
             </button>
@@ -238,13 +238,13 @@ export default function DraftApprovalQueue() {
       )}
 
       {error && (
-        <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+        <div className="text-destructive text-sm bg-destructive/10 border border-destructive/30 rounded-lg p-3">
           {error}
         </div>
       )}
 
       {drafts.length === 0 ? (
-        <div className="text-center py-12 text-slate-500 text-sm">
+        <div className="text-center py-12 text-muted-foreground text-sm">
           No {filter === 'all' ? '' : filter.replace('_', ' ')} drafts
         </div>
       ) : (
@@ -253,31 +253,31 @@ export default function DraftApprovalQueue() {
             <div
               key={draft.id}
               className={`rounded-xl border p-4 flex gap-4 ${
-                STATUS_COLORS[draft.status] ?? 'bg-slate-700/30 border-slate-600/50'
+                STATUS_COLORS[draft.status] ?? 'bg-muted border-border'
               }`}
             >
               <input
                 type="checkbox"
                 checked={selectedIds.has(draft.id)}
                 onChange={() => toggleSelect(draft.id)}
-                className="mt-1 shrink-0 w-4 h-4 rounded border-slate-600 bg-slate-800 text-blue-600 focus:ring-blue-500"
+                className="mt-1 shrink-0 w-4 h-4 rounded border-border bg-card text-primary focus:ring-primary"
               />
               <div className="flex-1">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-[10px] px-2 py-0.5 rounded font-medium bg-slate-500/20 text-slate-300">
+                      <span className="text-[10px] px-2 py-0.5 rounded font-medium bg-muted text-muted-foreground">
                         {PLATFORM_LABELS[draft.platform] ?? draft.platform}
                       </span>
                       <span className={`text-[10px] px-2 py-0.5 rounded font-medium ${
-                        STATUS_COLORS[draft.status]?.split(' ')[0] ?? 'bg-slate-500/20'
-                      } ${STATUS_COLORS[draft.status]?.split(' ')[1] ?? 'text-slate-300'}`}>
+                        STATUS_COLORS[draft.status]?.split(' ')[0] ?? 'bg-muted'
+                      } ${STATUS_COLORS[draft.status]?.split(' ')[1] ?? 'text-muted-foreground'}`}>
                         {draft.status.replace('_', ' ')}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-indigo-500/20 text-indigo-400">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-primary/10 text-primary">
                         Voice Score: 95%
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-blue-500/20 text-blue-400">
+                        <span className="text-[10px] px-2 py-0.5 rounded font-bold bg-primary text-primary">
                         SEO Optimized
                         </span>
                         {draft.platform_post_url && (
@@ -286,7 +286,7 @@ export default function DraftApprovalQueue() {
                           href={draft.platform_post_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[10px] text-blue-400 hover:underline"
+                          className="text-[10px] text-primary hover:underline"
                         >
                           View Post
                         </a>
@@ -297,18 +297,18 @@ export default function DraftApprovalQueue() {
                       <textarea
                         value={editContent}
                         onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full text-sm px-3 py-2 rounded-lg border border-slate-600 bg-slate-800 text-white focus:outline-none focus:border-blue-500"
+                        className="w-full text-sm px-3 py-2 rounded-lg border border-border bg-card text-foreground focus:outline-none focus:border-primary/30"
                         rows={4}
                       />
                     ) : (
-                      <p className="text-sm text-white whitespace-pre-wrap">{draft.content}</p>
+                      <p className="text-sm text-foreground whitespace-pre-wrap">{draft.content}</p>
                     )}
 
-                    <div className="flex items-center gap-4 mt-3 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-4 mt-3 text-[10px] text-muted-foreground">
                       <span>Created: {formatTime(draft.created_at)}</span>
                       {draft.scheduled_at && <span>Scheduled: {formatTime(draft.scheduled_at)}</span>}
                       {draft.rejection_reason && (
-                        <span className="text-red-400">Rejected: {draft.rejection_reason}</span>
+                        <span className="text-destructive">Rejected: {draft.rejection_reason}</span>
                       )}
                     </div>
                   </div>
@@ -320,7 +320,7 @@ export default function DraftApprovalQueue() {
                           <>
                             <button
                               onClick={() => handleSaveEdit(draft.id)}
-                              className="text-xs px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-foreground transition-colors"
                             >
                               Save
                             </button>
@@ -329,7 +329,7 @@ export default function DraftApprovalQueue() {
                                 setEditingId(null)
                                 setEditContent('')
                               }}
-                              className="text-xs px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-lg bg-muted hover:bg-muted text-foreground transition-colors"
                             >
                               Cancel
                             </button>
@@ -338,19 +338,19 @@ export default function DraftApprovalQueue() {
                           <>
                             <button
                               onClick={() => handleApprove(draft.id)}
-                              className="text-xs px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-foreground transition-colors"
                             >
                               Approve
                             </button>
                             <button
                               onClick={() => setShowRejectModal(draft.id)}
-                              className="text-xs px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-500 text-white transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-lg bg-destructive hover:bg-destructive text-foreground transition-colors"
                             >
                               Reject
                             </button>
                             <button
                               onClick={() => handleEdit(draft)}
-                              className="text-xs px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white transition-colors"
+                              className="text-xs px-3 py-1.5 rounded-lg bg-muted hover:bg-muted text-foreground transition-colors"
                             >
                               Edit
                             </button>
@@ -361,7 +361,7 @@ export default function DraftApprovalQueue() {
                     {['pending_approval', 'rejected', 'failed'].includes(draft.status) && (
                       <button
                         onClick={() => handleDelete(draft.id)}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-slate-600/50 hover:bg-slate-500 text-white transition-colors"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-muted hover:bg-muted text-foreground transition-colors"
                       >
                         Delete
                       </button>
@@ -376,12 +376,12 @@ export default function DraftApprovalQueue() {
 
       {showRejectModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-slate-800 rounded-xl border border-slate-600 p-6 w-full max-w-md">
-            <h3 className="text-sm font-semibold text-white mb-3">Reject Draft</h3>
+          <div className="bg-card rounded-xl border border-border p-6 w-full max-w-md">
+            <h3 className="text-sm font-semibold text-foreground mb-3">Reject Draft</h3>
             <textarea
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              className="w-full text-sm px-3 py-2 rounded-lg border border-slate-600 bg-slate-700 text-white focus:outline-none focus:border-blue-500"
+              className="w-full text-sm px-3 py-2 rounded-lg border border-border bg-muted text-foreground focus:outline-none focus:border-primary/30"
               rows={3}
               placeholder="Reason for rejection..."
               autoFocus
@@ -392,14 +392,14 @@ export default function DraftApprovalQueue() {
                   setShowRejectModal(null)
                   setRejectReason('')
                 }}
-                className="text-xs px-4 py-2 rounded-lg bg-slate-600 hover:bg-slate-500 text-white transition-colors"
+                className="text-xs px-4 py-2 rounded-lg bg-muted hover:bg-muted text-foreground transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleReject(showRejectModal)}
                 disabled={!rejectReason.trim()}
-                className="text-xs px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white transition-colors"
+                className="text-xs px-4 py-2 rounded-lg bg-destructive hover:bg-destructive disabled:opacity-50 text-foreground transition-colors"
               >
                 Reject
               </button>

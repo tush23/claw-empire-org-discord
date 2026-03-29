@@ -18,23 +18,23 @@ export const STATUS_BADGES: Record<string, { label: LangText; color: string }> =
   },
   review: {
     label: { ko: "검토", en: "Review", ja: "レビュー", zh: "审核" },
-    color: "bg-purple-500/20 text-purple-400 border-purple-500/40",
+    color: "bg-primary/10 text-primary border-purple-500/40",
   },
   done: {
     label: { ko: "완료", en: "Done", ja: "完了", zh: "完成" },
-    color: "bg-green-500/20 text-green-400 border-green-500/40",
+    color: "bg-primary/10 text-primary border-primary/30",
   },
   inbox: {
     label: { ko: "수신함", en: "Inbox", ja: "受信箱", zh: "收件箱" },
-    color: "bg-slate-500/20 text-slate-400 border-slate-500/40",
+    color: "bg-muted text-muted-foreground border-border",
   },
   planned: {
     label: { ko: "예정", en: "Planned", ja: "予定", zh: "计划" },
-    color: "bg-blue-500/20 text-blue-400 border-blue-500/40",
+    color: "bg-primary/10 text-primary border-primary/30",
   },
   cancelled: {
     label: { ko: "취소", en: "Cancelled", ja: "キャンセル", zh: "已取消" },
-    color: "bg-red-500/20 text-red-400 border-red-500/40",
+    color: "bg-destructive text-destructive border-destructive/30",
   },
 };
 

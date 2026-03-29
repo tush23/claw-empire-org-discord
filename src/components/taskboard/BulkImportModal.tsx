@@ -98,23 +98,23 @@ export default function BulkImportModal({
     );
 
     const confidenceColor = (c: number) => {
-        if (c >= 0.75) return "text-emerald-400";
+        if (c >= 0.75) return "text-primary";
         if (c >= 0.4) return "text-yellow-400";
-        return "text-red-400";
+        return "text-destructive";
     };
 
     const VALID_TASK_TYPES = ["general", "development", "design", "analysis", "presentation", "documentation"] as const;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-            <div className="w-full max-w-4xl mx-4 rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl flex flex-col max-h-[90vh]">
+            <div className="w-full max-w-4xl mx-4 rounded-2xl border border-border bg-background shadow-2xl flex flex-col max-h-[90vh]">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 flex-shrink-0">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-border flex-shrink-0">
                     <div>
-                        <h2 className="text-lg font-bold text-white">
+                        <h2 className="text-lg font-bold text-foreground">
                             📊 {t({ ko: "CSV 일괄 가져오기", en: "CSV Bulk Import", ja: "CSVバルクインポート", zh: "CSV批量导入" })}
                         </h2>
-                        <p className="text-xs text-slate-400 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                             {step === "input" && t({ ko: "CSV 내용을 붙여넣거나 파일을 업로드하세요", en: "Paste CSV or upload a file", ja: "CSVを貼り付けるかファイルをアップロード", zh: "粘贴CSV或上传文件" })}
                             {step === "preview" && t({ ko: `${preview.length}개 업무 미리보기 — 담당자와 부서를 수정할 수 있습니다`, en: `Preview ${preview.length} tasks — edit assignments before importing`, ja: `${preview.length}件のタスクをプレビュー`, zh: `预览 ${preview.length} 个任务` })}
                             {step === "done" && t({ ko: "가져오기 완료", en: "Import complete", ja: "インポート完了", zh: "导入完成" })}
@@ -122,7 +122,7 @@ export default function BulkImportModal({
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-slate-400 hover:text-white transition text-xl leading-none"
+                        className="text-muted-foreground hover:text-foreground transition text-xl leading-none"
                     >
                         ✕
                     </button>
@@ -144,14 +144,14 @@ export default function BulkImportModal({
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current?.click()}
-                                    className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition"
+                                    className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-card transition"
                                 >
                                     📁 {t({ ko: "파일 선택", en: "Choose file", ja: "ファイル選択", zh: "选择文件" })}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setCsvContent(EXAMPLE_CSV)}
-                                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:bg-slate-800 transition"
+                                    className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-card transition"
                                 >
                                     {t({ ko: "예시 사용", en: "Use example", ja: "サンプルを使用", zh: "使用示例" })}
                                 </button>
@@ -159,7 +159,7 @@ export default function BulkImportModal({
                                     <button
                                         type="button"
                                         onClick={() => setCsvContent("")}
-                                        className="text-xs text-slate-500 hover:text-red-400 transition"
+                                        className="text-xs text-muted-foreground hover:text-destructive transition"
                                     >
                                         {t({ ko: "지우기", en: "Clear", ja: "クリア", zh: "清除" })}
                                     </button>
@@ -170,19 +170,19 @@ export default function BulkImportModal({
                                 value={csvContent}
                                 onChange={(e) => setCsvContent(e.target.value)}
                                 placeholder={`title,description,department,priority\n"Fix login bug","OAuth broken",dev,5\n"Add dark mode","Dark theme",design,3`}
-                                className="w-full h-52 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 font-mono text-xs text-slate-200 placeholder-slate-500 focus:border-blue-500 focus:outline-none resize-none"
+                                className="w-full h-52 rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs text-foreground placeholder-slate-500 focus:border-primary/30 focus:outline-none resize-none"
                                 spellCheck={false}
                             />
 
-                            <div className="rounded-lg bg-slate-800/60 border border-slate-700 p-3 text-xs text-slate-400">
-                                <p className="font-semibold text-slate-300 mb-1">
+                            <div className="rounded-lg bg-card border border-border p-3 text-xs text-muted-foreground">
+                                <p className="font-semibold text-muted-foreground mb-1">
                                     {t({ ko: "지원 컬럼", en: "Supported columns", ja: "対応カラム", zh: "支持的列" })}
                                 </p>
                                 <p>
-                                    <span className="text-emerald-400">title*</span>,{" "}
+                                    <span className="text-primary">title*</span>,{" "}
                                     description, department, priority (1–5), task_type, labels, assignee, due_date, status, estimated_hours, story_points, parent_task
                                 </p>
-                                <p className="mt-1 text-slate-500">
+                                <p className="mt-1 text-muted-foreground">
                                     {t({ ko: "department·assignee 미입력 시 자동 배정됩니다", en: "dept/assignee auto-assigned if blank", ja: "未入力の場合は自動割り当て", zh: "留空则自动分配" })}
                                 </p>
                             </div>
@@ -198,7 +198,7 @@ export default function BulkImportModal({
                                 </div>
                             )}
                             {parseErrors.length > 0 && (
-                                <div className="rounded-lg bg-red-900/30 border border-red-700 p-2 text-xs text-red-300">
+                                <div className="rounded-lg bg-destructive/10 border border-destructive/30 p-2 text-xs text-destructive">
                                     {parseErrors.map((e, i) => <div key={i}>✗ Row {e.row}: {e.message}</div>)}
                                 </div>
                             )}
@@ -206,7 +206,7 @@ export default function BulkImportModal({
                             <div className="overflow-x-auto">
                                 <table className="w-full text-xs border-collapse">
                                     <thead>
-                                        <tr className="border-b border-slate-700 text-left text-slate-400">
+                                        <tr className="border-b border-border text-left text-muted-foreground">
                                             <th className="py-2 pr-2 w-6">
                                                 <input
                                                     type="checkbox"
@@ -239,7 +239,7 @@ export default function BulkImportModal({
                                             return (
                                                 <tr
                                                     key={idx}
-                                                    className={`border-b border-slate-800/60 ${isSkipped ? "opacity-40" : ""} ${isDup ? "bg-yellow-900/10" : ""}`}
+                                                    className={`border-b border-border ${isSkipped ? "opacity-40" : ""} ${isDup ? "bg-yellow-900/10" : ""}`}
                                                 >
                                                     <td className="py-1.5 pr-2">
                                                         <input
@@ -250,21 +250,21 @@ export default function BulkImportModal({
                                                         />
                                                     </td>
                                                     <td className="py-1.5 pr-3">
-                                                        <div className="font-medium text-white max-w-[160px] truncate" title={item.title}>
+                                                        <div className="font-medium text-foreground max-w-[160px] truncate" title={item.title}>
                                                             {item.title}
                                                         </div>
                                                         {isDup && (
                                                             <div className="text-[10px] text-yellow-400">⚠ duplicate</div>
                                                         )}
                                                         {item.description && (
-                                                            <div className="text-[10px] text-slate-500 max-w-[160px] truncate">{item.description}</div>
+                                                            <div className="text-[10px] text-muted-foreground max-w-[160px] truncate">{item.description}</div>
                                                         )}
                                                     </td>
                                                     <td className="py-1.5 pr-3">
                                                         <select
                                                             value={item.department_id ?? ""}
                                                             onChange={(e) => updatePreviewItem(idx, { department_id: e.target.value || null })}
-                                                            className="rounded bg-slate-700 border border-slate-600 px-1.5 py-0.5 text-xs text-slate-200 max-w-[110px]"
+                                                            className="rounded bg-muted border border-border px-1.5 py-0.5 text-xs text-foreground max-w-[110px]"
                                                         >
                                                             <option value="">{t({ ko: "미지정", en: "None", ja: "未指定", zh: "未指定" })}</option>
                                                             {departments.map((d) => (
@@ -278,7 +278,7 @@ export default function BulkImportModal({
                                                         <select
                                                             value={item.assigned_agent_id ?? ""}
                                                             onChange={(e) => updatePreviewItem(idx, { assigned_agent_id: e.target.value || null })}
-                                                            className="rounded bg-slate-700 border border-slate-600 px-1.5 py-0.5 text-xs text-slate-200 max-w-[110px]"
+                                                            className="rounded bg-muted border border-border px-1.5 py-0.5 text-xs text-foreground max-w-[110px]"
                                                         >
                                                             <option value="">{t({ ko: "자동", en: "Auto", ja: "自動", zh: "自动" })}</option>
                                                             {agents
@@ -294,7 +294,7 @@ export default function BulkImportModal({
                                                         <select
                                                             value={item.task_type}
                                                             onChange={(e) => updatePreviewItem(idx, { task_type: e.target.value as any })}
-                                                            className="rounded bg-slate-700 border border-slate-600 px-1.5 py-0.5 text-xs text-slate-200"
+                                                            className="rounded bg-muted border border-border px-1.5 py-0.5 text-xs text-foreground"
                                                         >
                                                             {VALID_TASK_TYPES.map((tt) => (
                                                                 <option key={tt} value={tt}>{tt}</option>
@@ -308,14 +308,14 @@ export default function BulkImportModal({
                                                             max={5}
                                                             value={item.priority}
                                                             onChange={(e) => updatePreviewItem(idx, { priority: Number(e.target.value) })}
-                                                            className="w-10 rounded bg-slate-700 border border-slate-600 px-1 py-0.5 text-xs text-slate-200 text-center"
+                                                            className="w-10 rounded bg-muted border border-border px-1 py-0.5 text-xs text-foreground text-center"
                                                         />
                                                     </td>
                                                     <td className="py-1.5">
                                                         <span className={`font-mono ${confidenceColor(item.confidence)}`}>
                                                             {Math.round(item.confidence * 100)}%
                                                         </span>
-                                                        <div className="text-[10px] text-slate-500 max-w-[100px] truncate" title={item.match_reason}>
+                                                        <div className="text-[10px] text-muted-foreground max-w-[100px] truncate" title={item.match_reason}>
                                                             {item.match_reason}
                                                         </div>
                                                     </td>
@@ -348,11 +348,11 @@ export default function BulkImportModal({
                         <div className="flex flex-col items-center justify-center gap-4 py-8">
                             <div className="text-5xl">✅</div>
                             <div className="text-center">
-                                <p className="text-xl font-bold text-white">
+                                <p className="text-xl font-bold text-foreground">
                                     {t({ ko: `${result.created}개 업무 생성 완료`, en: `${result.created} tasks created`, ja: `${result.created}件のタスクを作成`, zh: `已创建 ${result.created} 个任务` })}
                                 </p>
                                 {result.errors > 0 && (
-                                    <p className="text-sm text-red-400 mt-1">
+                                    <p className="text-sm text-destructive mt-1">
                                         {result.errors} {t({ ko: "개 오류", en: "errors", ja: "エラー", zh: "个错误" })}
                                     </p>
                                 )}
@@ -361,15 +361,15 @@ export default function BulkImportModal({
                     )}
 
                     {error && (
-                        <div className="mt-3 rounded-lg bg-red-900/30 border border-red-700 p-2 text-xs text-red-300">
+                        <div className="mt-3 rounded-lg bg-destructive/10 border border-destructive/30 p-2 text-xs text-destructive">
                             {error}
                         </div>
                     )}
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between px-6 py-4 border-t border-slate-700 flex-shrink-0">
-                    <div className="text-xs text-slate-500">
+                <div className="flex items-center justify-between px-6 py-4 border-t border-border flex-shrink-0">
+                    <div className="text-xs text-muted-foreground">
                         {step === "preview" && (
                             <span>
                                 {preview.filter((p) => !(p as any)._skip).length} /{" "}
@@ -382,14 +382,14 @@ export default function BulkImportModal({
                         {step === "preview" && (
                             <button
                                 onClick={() => setStep("input")}
-                                className="rounded-lg border border-slate-600 px-4 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition"
+                                className="rounded-lg border border-border px-4 py-1.5 text-xs text-muted-foreground hover:bg-card transition"
                             >
                                 ← {t({ ko: "돌아가기", en: "Back", ja: "戻る", zh: "返回" })}
                             </button>
                         )}
                         <button
                             onClick={onClose}
-                            className="rounded-lg border border-slate-600 px-4 py-1.5 text-xs text-slate-300 hover:bg-slate-800 transition"
+                            className="rounded-lg border border-border px-4 py-1.5 text-xs text-muted-foreground hover:bg-card transition"
                         >
                             {step === "done"
                                 ? t({ ko: "닫기", en: "Close", ja: "閉じる", zh: "关闭" })
@@ -399,7 +399,7 @@ export default function BulkImportModal({
                             <button
                                 onClick={handlePreview}
                                 disabled={loading || !csvContent.trim()}
-                                className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 transition disabled:opacity-50"
+                                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-primary transition disabled:opacity-50"
                             >
                                 {loading
                                     ? t({ ko: "분석 중...", en: "Analysing...", ja: "分析中...", zh: "分析中..." })
@@ -410,7 +410,7 @@ export default function BulkImportModal({
                             <button
                                 onClick={handleImport}
                                 disabled={loading || preview.filter((p) => !(p as any)._skip).length === 0}
-                                className="rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 transition disabled:opacity-50"
+                                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-primary transition disabled:opacity-50"
                             >
                                 {loading
                                     ? t({ ko: "가져오는 중...", en: "Importing...", ja: "インポート中...", zh: "导入中..." })

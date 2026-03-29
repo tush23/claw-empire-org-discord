@@ -20,7 +20,7 @@ export default function CliSettingsTab({
         <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: "var(--th-text-primary)" }}>
           {t({ ko: "CLI 도구 상태", en: "CLI Tool Status", ja: "CLI ツール状態", zh: "CLI 工具状态" })}
         </h3>
-        <button onClick={onRefresh} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+        <button onClick={onRefresh} className="text-xs text-primary hover:text-primary transition-colors">
           🔄 {t({ ko: "새로고침", en: "Refresh", ja: "更新", zh: "刷新" })}
         </button>
       </div>
@@ -43,12 +43,12 @@ export default function CliSettingsTab({
               const defaultReasoning = selectedModel?.defaultReasoningLevel || "";
 
               return (
-                <div key={provider} className="bg-slate-700/30 rounded-lg p-3 space-y-2">
+                <div key={provider} className="bg-muted rounded-lg p-3 space-y-2">
                   <div className="flex items-center gap-3">
                     <span className="text-lg">{info?.icon ?? "?"}</span>
                     <div className="flex-1">
-                      <div className="text-sm text-white">{info?.label ?? provider}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-sm text-foreground">{info?.label ?? provider}</div>
+                      <div className="text-xs text-muted-foreground">
                         {status.version ??
                           (status.installed
                             ? t({
@@ -63,7 +63,7 @@ export default function CliSettingsTab({
                     <div className="flex gap-2">
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full ${
-                          status.installed ? "bg-green-500/20 text-green-400" : "bg-slate-600/50 text-slate-400"
+                          status.installed ? "bg-primary text-primary" : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {status.installed
@@ -73,7 +73,7 @@ export default function CliSettingsTab({
                       {status.installed && (
                         <span
                           className={`text-xs px-2 py-0.5 rounded-full ${
-                            status.authenticated ? "bg-blue-500/20 text-blue-400" : "bg-yellow-500/20 text-yellow-400"
+                            status.authenticated ? "bg-primary text-primary" : "bg-yellow-500/20 text-yellow-400"
                           }`}
                         >
                           {status.authenticated
@@ -87,13 +87,13 @@ export default function CliSettingsTab({
                   {isReady && (
                     <div className="space-y-1.5 pl-0 sm:pl-8">
                       <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                        <span className="w-auto shrink-0 text-xs text-slate-400 sm:w-20">
+                        <span className="w-auto shrink-0 text-xs text-muted-foreground sm:w-20">
                           {hasSubModel
                             ? t({ ko: "메인 모델:", en: "Main model:", ja: "メインモデル:", zh: "主模型:" })
                             : t({ ko: "모델:", en: "Model:", ja: "モデル:", zh: "模型:" })}
                         </span>
                         {cliModelsLoading ? (
-                          <span className="text-xs text-slate-500 animate-pulse">
+                          <span className="text-xs text-muted-foreground animate-pulse">
                             {t({ ko: "로딩 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
                           </span>
                         ) : modelList.length > 0 ? (
@@ -115,7 +115,7 @@ export default function CliSettingsTab({
                               setForm(newForm);
                               persistSettings(newForm);
                             }}
-                            className="w-full min-w-0 rounded border border-slate-600 bg-slate-700/50 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none sm:flex-1"
+                            className="w-full min-w-0 rounded border border-border bg-muted px-2 py-1 text-xs text-foreground focus:border-primary/30 focus:outline-none sm:flex-1"
                           >
                             <option value="">{t({ ko: "기본값", en: "Default", ja: "デフォルト", zh: "默认" })}</option>
                             {modelList.map((m) => (
@@ -125,7 +125,7 @@ export default function CliSettingsTab({
                             ))}
                           </select>
                         ) : (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted-foreground">
                             {t({ ko: "모델 목록 없음", en: "No models", ja: "モデル一覧なし", zh: "无模型列表" })}
                           </span>
                         )}
@@ -133,7 +133,7 @@ export default function CliSettingsTab({
 
                       {provider === "codex" && reasoningLevels && reasoningLevels.length > 0 && (
                         <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                          <span className="w-auto shrink-0 text-xs text-slate-400 sm:w-20">
+                          <span className="w-auto shrink-0 text-xs text-muted-foreground sm:w-20">
                             {t({ ko: "추론 레벨:", en: "Reasoning:", ja: "推論レベル:", zh: "推理级别:" })}
                           </span>
                           <select
@@ -148,7 +148,7 @@ export default function CliSettingsTab({
                               setForm(newForm);
                               persistSettings(newForm);
                             }}
-                            className="w-full min-w-0 rounded border border-slate-600 bg-slate-700/50 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none sm:flex-1"
+                            className="w-full min-w-0 rounded border border-border bg-muted px-2 py-1 text-xs text-foreground focus:border-primary/30 focus:outline-none sm:flex-1"
                           >
                             {reasoningLevels.map((rl) => (
                               <option key={rl.effort} value={rl.effort}>
@@ -162,7 +162,7 @@ export default function CliSettingsTab({
                       {hasSubModel && (
                         <>
                           <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                            <span className="w-auto shrink-0 text-xs text-slate-400 sm:w-20">
+                            <span className="w-auto shrink-0 text-xs text-muted-foreground sm:w-20">
                               {t({
                                 ko: "알바생 모델:",
                                 en: "Sub-agent model:",
@@ -171,7 +171,7 @@ export default function CliSettingsTab({
                               })}
                             </span>
                             {cliModelsLoading ? (
-                              <span className="text-xs text-slate-500 animate-pulse">
+                              <span className="text-xs text-muted-foreground animate-pulse">
                                 {t({ ko: "로딩 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
                               </span>
                             ) : modelList.length > 0 ? (
@@ -193,7 +193,7 @@ export default function CliSettingsTab({
                                   setForm(newForm);
                                   persistSettings(newForm);
                                 }}
-                                className="w-full min-w-0 rounded border border-slate-600 bg-slate-700/50 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none sm:flex-1"
+                                className="w-full min-w-0 rounded border border-border bg-muted px-2 py-1 text-xs text-foreground focus:border-primary/30 focus:outline-none sm:flex-1"
                               >
                                 <option value="">
                                   {t({ ko: "기본값", en: "Default", ja: "デフォルト", zh: "默认" })}
@@ -205,7 +205,7 @@ export default function CliSettingsTab({
                                 ))}
                               </select>
                             ) : (
-                              <span className="text-xs text-slate-500">
+                              <span className="text-xs text-muted-foreground">
                                 {t({ ko: "모델 목록 없음", en: "No models", ja: "モデル一覧なし", zh: "无模型列表" })}
                               </span>
                             )}
@@ -219,7 +219,7 @@ export default function CliSettingsTab({
                             if (provider !== "codex" || !subLevels || subLevels.length === 0) return null;
                             return (
                               <div className="flex min-w-0 flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                                <span className="w-auto shrink-0 text-xs text-slate-400 sm:w-20">
+                                <span className="w-auto shrink-0 text-xs text-muted-foreground sm:w-20">
                                   {t({ ko: "알바 추론:", en: "Sub reasoning:", ja: "サブ推論:", zh: "子推理:" })}
                                 </span>
                                 <select
@@ -234,7 +234,7 @@ export default function CliSettingsTab({
                                     setForm(newForm);
                                     persistSettings(newForm);
                                   }}
-                                  className="w-full min-w-0 rounded border border-slate-600 bg-slate-700/50 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none sm:flex-1"
+                                  className="w-full min-w-0 rounded border border-border bg-muted px-2 py-1 text-xs text-foreground focus:border-primary/30 focus:outline-none sm:flex-1"
                                 >
                                   {subLevels.map((rl) => (
                                     <option key={rl.effort} value={rl.effort}>
@@ -254,12 +254,12 @@ export default function CliSettingsTab({
             })}
         </div>
       ) : (
-        <div className="text-center py-4 text-slate-500 text-sm">
+        <div className="text-center py-4 text-muted-foreground text-sm">
           {t({ ko: "로딩 중...", en: "Loading...", ja: "読み込み中...", zh: "加载中..." })}
         </div>
       )}
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-muted-foreground">
         {t({
           ko: "각 에이전트의 CLI 도구는 오피스에서 에이전트 클릭 후 변경할 수 있습니다. Copilot/Antigravity 모델은 OAuth 탭에서 설정합니다.",
           en: "Each agent's CLI tool can be changed in Office by clicking an agent. Configure Copilot/Antigravity models in OAuth tab.",
