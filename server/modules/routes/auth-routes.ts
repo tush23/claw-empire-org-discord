@@ -163,4 +163,37 @@ export function registerAuthRoutes(ctx: RuntimeContext): void {
     clearSessionCookie(res);
     res.json({ ok: true });
   });
+
+  /**
+   * POST /api/auth/switch-org
+   * Switch the active organization for the current session.
+   */
+  app.post("/api/auth/switch-org", (req, res) => {
+    const { orgId } = req.body;
+    if (!orgId) {
+      return res.status(400).json({ error: "missing_org_id" });
+    }
+
+    const cookies = parseCookies(req.header("cookie"));
+    const sessionId = cookies["aion_session"];
+
+    if (!sessionId) {
+      return res.status(401).json({ error: "unauthorized" });
+    }
+
+    const session = metaDb.prepare("SELECT * FROM sessions WHERE id = ?").get(sessionId) as any;
+    if (!session) {
+      return res.status(401).json({ error: "unauthorized" });
+    }
+
+    // Verify membership
+    const membership = metaDb.prepare("SELECT * FROM org_members WHERE user_id = ? AND org_id = ?").get(session.user_id, orgId);
+    if (!membership) {
+      return res.status(403).json({ error: "not_a_member" });
+    }
+
+    metaDb.prepare("UPDATE sessions SET active_org_id = ? WHERE id = ?").run(orgId, sessionId);
+
+    res.json({ ok: true });
+  });
 }

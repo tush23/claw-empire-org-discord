@@ -145,4 +145,33 @@ describe("Auth Routes", () => {
     
     expect(meRes.body.status).toBe("unauthenticated");
   });
+
+  it("POST /api/auth/switch-org should update active org in session", async () => {
+    // 1. Setup user and two orgs
+    const regRes = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Test User", email: "switch@example.com", password: "password123" });
+    const cookie = regRes.header["set-cookie"];
+    const userId = metaDb.prepare("SELECT id FROM users WHERE email = 'switch@example.com'").get() as any;
+
+    metaDb.prepare("INSERT INTO orgs (id, name, db_path, created_by) VALUES (?, ?, ?, ?)").run("org-1", "Org 1", "path-1", userId.id);
+    metaDb.prepare("INSERT INTO orgs (id, name, db_path, created_by) VALUES (?, ?, ?, ?)").run("org-2", "Org 2", "path-2", userId.id);
+    metaDb.prepare("INSERT INTO org_members (user_id, org_id, role) VALUES (?, ?, ?)").run(userId.id, "org-1", "owner");
+    metaDb.prepare("INSERT INTO org_members (user_id, org_id, role) VALUES (?, ?, ?)").run(userId.id, "org-2", "owner");
+
+    // 2. Switch to org-2
+    const res = await request(app)
+      .post("/api/auth/switch-org")
+      .set("Cookie", cookie)
+      .send({ orgId: "org-2" });
+
+    expect(res.status).toBe(200);
+
+    // 3. Verify in /api/auth/me
+    const meRes = await request(app)
+      .get("/api/auth/me")
+      .set("Cookie", cookie);
+    
+    expect(meRes.body.activeOrg.id).toBe("org-2");
+  });
 });
