@@ -15,13 +15,13 @@
 ## Phase 2 — Frontend & Onboarding
 
 - [x] **2.1 Frontend API**: Create `src/api/auth.ts` with wrapper functions. d205aaa
-- [ ] **2.2 Auth Gate UI**: Implement `AuthGate.tsx` (Login/Register cards).
+- [x] **2.2 Auth Gate UI**: Implement `AuthGate.tsx` (Login/Register cards). 0eda515
 
-- [ ] **2.3 Org Selection UI**: Implement `OrgPicker.tsx` for organization listing/creation.
-- [ ] **2.4 Sidebar Org Switcher**: Add `OrgSwitcher.tsx` to the sidebar with dropdown and "New workspace" options.
-- [ ] **2.5 App Auth State Machine**: Update `App.tsx` with loading/gate/picker/ready phases.
-- [ ] **2.6 Onboarding Wizard Expansion**: Add "Org Identity" (Step 0) to `OnboardingWizard.tsx`.
-- [ ] **2.7 Context Reset Logic**: Ensure `window.location.reload()` is called on org switch to clear React state.
+- [x] **2.3 Org Selection UI**: Implement `OrgPicker.tsx` for organization listing/creation. 45e5cb9
+- [x] **2.4 Sidebar Org Switcher**: Add `OrgSwitcher.tsx` to the sidebar with dropdown and "New workspace" options. c2c7abc
+- [x] **2.5 App Auth State Machine**: Update `App.tsx` with loading/gate/picker/ready phases. c9f2158
+- [x] **2.6 Onboarding Wizard Expansion**: Add "Org Identity" (Step 0) to `OnboardingWizard.tsx`. 0229005
+- [x] **2.7 Context Reset Logic**: Ensure `window.location.reload()` is called on org switch to clear React state. c9f2158
 
 ## Verification
 
