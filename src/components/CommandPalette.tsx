@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Dialog, DialogContent, DialogTitle } from "@radix-ui/react-dialog";
+import { Dialog, DialogContent, DialogTitle } from "./ui/Dialog";
 import {
   Command,
   CommandInput,
@@ -10,29 +10,33 @@ import {
   CommandSeparator,
 } from "./ui/Command";
 import {
-  LayoutDashboard,
-  Briefcase,
-  Users,
+  LayoutGrid,
+  BarChart3,
   CheckSquare,
-  Wrench,
-  Settings,
-  Terminal,
-  Link,
+  Users,
   BookOpen,
+  Megaphone,
+  Plug,
+  Map,
+  FileText,
+  Terminal,
+  Settings2,
   PlusCircle,
-  HelpCircle,
-  ExternalLink,
 } from "lucide-react";
 import type { View } from "../app/types";
+import { useI18n } from "../i18n";
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNavigate: (view: View) => void;
-  onCreateTask: () => void;
+  onCreateTask: (input: { title: string }) => void;
 }
 
 export function CommandPalette({ open, onOpenChange, onNavigate, onCreateTask }: CommandPaletteProps) {
+  const { t } = useI18n();
+  const tr = (ko: string, en: string, ja = en, zh = en) => t({ ko, en, ja, zh });
+
   const runCommand = React.useCallback(
     (command: () => void) => {
       onOpenChange(false);
@@ -41,69 +45,58 @@ export function CommandPalette({ open, onOpenChange, onNavigate, onCreateTask }:
     [onOpenChange]
   );
 
+  const handleCreateTask = React.useCallback(() => {
+    const title = window.prompt(
+      tr("새 업무 제목을 입력하세요:", "Enter new task title:", "新しいタスクのタイトルを入力してください:", "请输入新任务标题:")
+    );
+    if (title?.trim()) {
+      onCreateTask({ title: title.trim() });
+    }
+  }, [onCreateTask, tr]);
+
+  const NAV_COMMANDS: Array<{ view: View; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { view: "office",         label: tr("오피스", "Office", "オフィス", "办公室"), icon: LayoutGrid },
+    { view: "dashboard",      label: tr("대시보드", "Dashboard", "ダッシュボード", "仪表盘"), icon: BarChart3 },
+    { view: "tasks",          label: tr("업무 관리", "Tasks", "タスク管理", "任务管理"), icon: CheckSquare },
+    { view: "agents",         label: tr("직원관리", "Agents", "社員管理", "员工管理"), icon: Users },
+    { view: "skills",         label: tr("문서고", "Library", "ライブラリ", "文档库"), icon: BookOpen },
+    { view: "marketing",      label: tr("마케팅 허브", "Marketing Hub", "マーケティング", "营销中心"), icon: Megaphone },
+    { view: "connectors",     label: tr("커넥터", "Connectors", "コネクタ", "连接器"), icon: Plug },
+    { view: "org-guide",      label: tr("조직 가이드", "Org Guide", "組織ガイド", "组织指南"), icon: Map },
+    { view: "docs",           label: tr("문서", "Docs", "ドキュメント", "文档"), icon: FileText },
+    { view: "system-console", label: tr("시스템 콘솔", "System Console", "システムコンソール", "系统终端"), icon: Terminal },
+    { view: "settings",       label: tr("설정", "Settings", "設定", "设置"), icon: Settings2 },
+  ];
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="fixed left-[50%] top-[50%] z-50 w-full max-w-[550px] translate-x-[-50%] translate-y-[-50%] overflow-hidden rounded-xl border border-border bg-card p-0 shadow-2xl outline-none duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
+      <DialogContent showClose={false} className="p-0 max-w-xl overflow-hidden">
         <DialogTitle className="sr-only">Command Palette</DialogTitle>
         <Command>
-          <CommandInput placeholder="Type a command or search..." />
+          <CommandInput placeholder={tr("명령어 검색...", "Search commands...", "コマンドを検索...", "搜索命令...")} />
           <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup heading="Navigation">
-              <CommandItem onSelect={() => runCommand(() => onNavigate("office"))}>
-                <Briefcase className="h-4 w-4" />
-                <span>CEO Office</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("dashboard"))}>
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("tasks"))}>
-                <CheckSquare className="h-4 w-4" />
-                <span>Tasks</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("agents"))}>
-                <Users className="h-4 w-4" />
-                <span>Agents</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("skills"))}>
-                <Wrench className="h-4 w-4" />
-                <span>Skills</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("system-console"))}>
-                <Terminal className="h-4 w-4" />
-                <span>System Console</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("connectors"))}>
-                <Link className="h-4 w-4" />
-                <span>Connectors</span>
+            <CommandEmpty>{tr("검색 결과가 없습니다.", "No results found.", "結果が見つかりません。", "未找到结果。")}</CommandEmpty>
+            
+            <CommandGroup heading={tr("명령어", "Actions", "アクション", "操作")}>
+              <CommandItem onSelect={() => runCommand(handleCreateTask)}>
+                <PlusCircle className="h-4 w-4 text-primary" />
+                <span>{tr("새 업무 생성", "Create New Task", "新しいタスクを作成", "创建新任务")}</span>
               </CommandItem>
             </CommandGroup>
+
             <CommandSeparator />
-            <CommandGroup heading="Actions">
-              <CommandItem onSelect={() => runCommand(() => onCreateTask())}>
-                <PlusCircle className="h-4 w-4" />
-                <span>Create New Task</span>
-              </CommandItem>
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="Resources">
-              <CommandItem onSelect={() => runCommand(() => onNavigate("org-guide"))}>
-                <HelpCircle className="h-4 w-4" />
-                <span>Organization Guide</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("docs"))}>
-                <BookOpen className="h-4 w-4" />
-                <span>Documentation</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("marketing"))}>
-                <ExternalLink className="h-4 w-4" />
-                <span>Marketing Site</span>
-              </CommandItem>
-              <CommandItem onSelect={() => runCommand(() => onNavigate("settings"))}>
-                <Settings className="h-4 w-4" />
-                <span>Settings</span>
-              </CommandItem>
+
+            <CommandGroup heading={tr("이동", "Navigate", "移動", "导航")}>
+              {NAV_COMMANDS.map((cmd) => (
+                <CommandItem
+                  key={cmd.view}
+                  value={cmd.label}
+                  onSelect={() => runCommand(() => onNavigate(cmd.view))}
+                >
+                  <cmd.icon className="h-4 w-4 text-muted-foreground" />
+                  <span>{cmd.label}</span>
+                </CommandItem>
+              ))}
             </CommandGroup>
           </CommandList>
         </Command>
