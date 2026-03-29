@@ -1,6 +1,20 @@
 import { useState } from "react";
 import type { Department, Agent, CompanySettings } from "../types";
-import { useI18n, localeName } from "../i18n";
+import { useI18n } from "../i18n";
+import { 
+  LayoutGrid, 
+  BarChart3, 
+  CheckSquare, 
+  Users, 
+  BookOpen, 
+  Megaphone, 
+  Plug, 
+  Map, 
+  FileText, 
+  Terminal, 
+  Settings2,
+  LucideIcon
+} from "lucide-react";
 
 type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors" | "org-guide" | "docs" | "marketing";
 
@@ -14,18 +28,18 @@ interface SidebarProps {
   connected: boolean;
 }
 
-const NAV_ITEMS: { view: View; icon: string; sprite?: string }[] = [
-  { view: "office", icon: "🏢" },
-  { view: "agents", icon: "👥", sprite: "/sprites/3-D-1.png" },
-  { view: "skills", icon: "📚" },
-  { view: "dashboard", icon: "📊" },
-  { view: "tasks", icon: "📋" },
-  { view: "marketing", icon: "📣" },
-  { view: "connectors", icon: "🔌" },
-  { view: "org-guide", icon: "🗺️" },
-  { view: "docs", icon: "📖" },
-  { view: "system-console", icon: "🖥️" },
-  { view: "settings", icon: "⚙️" },
+const NAV_ITEMS: { view: View; icon: LucideIcon; sprite?: string }[] = [
+  { view: "office", icon: LayoutGrid },
+  { view: "agents", icon: Users, sprite: "/sprites/3-D-1.png" },
+  { view: "skills", icon: BookOpen },
+  { view: "dashboard", icon: BarChart3 },
+  { view: "tasks", icon: CheckSquare },
+  { view: "marketing", icon: Megaphone },
+  { view: "connectors", icon: Plug },
+  { view: "org-guide", icon: Map },
+  { view: "docs", icon: FileText },
+  { view: "system-console", icon: Terminal },
+  { view: "settings", icon: Settings2 },
 ];
 
 export default function Sidebar({ currentView, onChangeView, departments, agents, settings, stats, connected }: SidebarProps) {
@@ -91,18 +105,18 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
             }`}
           >
-            <span className={`text-lg shrink-0 transition-transform group-hover:scale-110 ${currentView === item.view ? "scale-110" : ""}`}>
-              {item.sprite ? (
+            {item.sprite ? (
+              <span className={`shrink-0 transition-transform group-hover:scale-110 ${currentView === item.view ? "scale-110" : ""}`}>
                 <img
                   src={item.sprite}
                   alt=""
                   className="w-5 h-5 object-cover rounded-full"
                   style={{ imageRendering: "pixelated" }}
                 />
-              ) : (
-                item.icon
-              )}
-            </span>
+              </span>
+            ) : (
+              <item.icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
+            )}
             {!collapsed && <span className="font-medium truncate">{navLabels[item.view]}</span>}
             {item.view === "connectors" && pendingDrafts > 0 && (
               <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
