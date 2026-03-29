@@ -458,3 +458,25 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   },
   officePackProfiles: {},
 };
+
+// Auth & Multi-Org
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface Org {
+  id: string;
+  name: string;
+  tagline: string;
+  role: string;
+}
+
+export interface AuthMe {
+  status: "authenticated" | "unauthenticated";
+  user: User | null;
+  orgs: Org[];
+  activeOrg: Org | null;
+  csrf_token?: string;
+}

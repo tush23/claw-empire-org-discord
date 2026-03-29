@@ -240,25 +240,18 @@ function withAuthHeaders(init?: HeadersInit, method?: string): Headers {
   return headers;
 }
 
-async function doBootstrapSession(promptOnUnauthorized: boolean): Promise<boolean> {
+async function doBootstrapSession(): Promise<boolean> {
   try {
-    const response = await fetch(`${base}${SESSION_BOOTSTRAP_PATH}`, {
+    const response = await fetch(`${base}/api/auth/me`, {
       method: "GET",
-      headers: withAuthHeaders(),
       credentials: "include",
     });
     if (response.ok) {
-      const payload = (await response.json().catch(() => null)) as { csrf_token?: unknown } | null;
-      const csrfToken = normalizeCsrfToken(typeof payload?.csrf_token === "string" ? payload.csrf_token : "");
-      writeStoredCsrfToken(csrfToken);
-      return true;
-    }
-    if (response.status === 401 && promptOnUnauthorized) {
-      const nextToken = promptForApiAuthToken(Boolean(readStoredApiAuthToken()));
-      if (nextToken) {
-        writeStoredApiAuthToken(nextToken);
-        return doBootstrapSession(false);
+      const payload = (await response.json().catch(() => null)) as { status: string; csrf_token?: string } | null;
+      if (payload?.csrf_token) {
+        writeStoredCsrfToken(payload.csrf_token);
       }
+      return payload?.status === "authenticated";
     }
   } catch {
     // ignore bootstrap failures; main request will surface any errors
@@ -267,14 +260,12 @@ async function doBootstrapSession(promptOnUnauthorized: boolean): Promise<boolea
 }
 
 export async function bootstrapSession(options?: {
-  promptOnUnauthorized?: boolean;
   force?: boolean;
 }): Promise<boolean> {
   const force = options?.force === true;
   if (!force && readStoredCsrfToken()) return true;
-  const promptOnUnauthorized = options?.promptOnUnauthorized ?? true;
   if (!sessionBootstrapPromise) {
-    sessionBootstrapPromise = doBootstrapSession(promptOnUnauthorized).finally(() => {
+    sessionBootstrapPromise = doBootstrapSession().finally(() => {
       sessionBootstrapPromise = null;
     });
   }
