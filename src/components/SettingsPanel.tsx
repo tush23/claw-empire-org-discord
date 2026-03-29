@@ -13,6 +13,7 @@ import OAuthSettingsTab from "./settings/OAuthSettingsTab";
 import SettingsTabNav from "./settings/SettingsTabNav";
 import type { AccountDraftMap, AccountDraftPatch, LocalSettings, SettingsTab } from "./settings/types";
 import { useApiProvidersState } from "./settings/useApiProvidersState";
+import { Tabs, TabsContent } from "./ui/Tabs";
 
 interface SettingsPanelProps {
   settings: CompanySettings;
@@ -399,65 +400,71 @@ export default function SettingsPanel({
         ⚙️ {t({ ko: "설정", en: "Settings", ja: "設定", zh: "设置" })}
       </h2>
 
-      <SettingsTabNav tab={tab} setTab={setTab} t={t} />
+      <Tabs value={tab} onValueChange={(v) => setTab(v as SettingsTab)} className="w-full">
+        <SettingsTabNav tab={tab} setTab={setTab} t={t} />
 
-      {tab === "general" && (
-        <GeneralSettingsTab t={t} form={form} setForm={setForm} saved={saved} onSave={handleSave} />
-      )}
+        <TabsContent value="general">
+          <GeneralSettingsTab t={t} form={form} setForm={setForm} saved={saved} onSave={handleSave} />
+        </TabsContent>
 
-      {tab === "cli" && (
-        <CliSettingsTab
-          t={t}
-          cliStatus={cliStatus}
-          cliModels={cliModels}
-          cliModelsLoading={cliModelsLoading}
-          form={form}
-          setForm={setForm}
-          persistSettings={persistSettings}
-          onRefresh={refreshCliTab}
-        />
-      )}
+        <TabsContent value="cli">
+          <CliSettingsTab
+            t={t}
+            cliStatus={cliStatus}
+            cliModels={cliModels}
+            cliModelsLoading={cliModelsLoading}
+            form={form}
+            setForm={setForm}
+            persistSettings={persistSettings}
+            onRefresh={refreshCliTab}
+          />
+        </TabsContent>
 
-      {tab === "oauth" && (
-        <OAuthSettingsTab
-          t={t}
-          localeTag={localeTag}
-          form={form}
-          setForm={setForm}
-          persistSettings={persistSettings}
-          oauthLoading={oauthLoading}
-          oauthStatus={oauthStatus}
-          oauthResult={oauthResult}
-          onOauthResultClear={onOauthResultClear}
-          onRefresh={refreshOAuthTab}
-          models={models}
-          modelsLoading={modelsLoading}
-          refreshing={refreshing}
-          disconnecting={disconnecting}
-          savingAccountId={savingAccountId}
-          accountDrafts={accountDrafts}
-          onConnect={handleConnect}
-          onDisconnect={handleDisconnect}
-          onRefreshToken={handleRefreshOAuthToken}
-          onUpdateAccountDraft={updateAccountDraft}
-          onActivateAccount={handleActivateAccount}
-          onSaveAccount={handleSaveAccount}
-          onToggleAccount={handleToggleAccount}
-          onDeleteAccount={handleDeleteAccount}
-          deviceCode={deviceCode}
-          deviceStatus={deviceStatus}
-          deviceError={deviceError}
-          onStartDeviceCodeFlow={startDeviceCodeFlow}
-        />
-      )}
+        <TabsContent value="oauth">
+          <OAuthSettingsTab
+            t={t}
+            localeTag={localeTag}
+            form={form}
+            setForm={setForm}
+            persistSettings={persistSettings}
+            oauthLoading={oauthLoading}
+            oauthStatus={oauthStatus}
+            oauthResult={oauthResult}
+            onOauthResultClear={onOauthResultClear}
+            onRefresh={refreshOAuthTab}
+            models={models}
+            modelsLoading={modelsLoading}
+            refreshing={refreshing}
+            disconnecting={disconnecting}
+            savingAccountId={savingAccountId}
+            accountDrafts={accountDrafts}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            onRefreshToken={handleRefreshOAuthToken}
+            onUpdateAccountDraft={updateAccountDraft}
+            onActivateAccount={handleActivateAccount}
+            onSaveAccount={handleSaveAccount}
+            onToggleAccount={handleToggleAccount}
+            onDeleteAccount={handleDeleteAccount}
+            deviceCode={deviceCode}
+            deviceStatus={deviceStatus}
+            deviceError={deviceError}
+            onStartDeviceCodeFlow={startDeviceCodeFlow}
+          />
+        </TabsContent>
 
-      {tab === "api" && <ApiSettingsTab t={t} localeTag={localeTag} apiState={apiState} />}
+        <TabsContent value="api">
+          <ApiSettingsTab t={t} localeTag={localeTag} apiState={apiState} />
+        </TabsContent>
 
-      {tab === "gateway" && (
-        <GatewaySettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
-      )}
+        <TabsContent value="gateway">
+          <GatewaySettingsTab t={t} form={form} setForm={setForm} persistSettings={persistSettings} />
+        </TabsContent>
 
-      {tab === "workflow_packs" && <WorkflowPacksSettingsTab t={t} />}
+        <TabsContent value="workflow_packs">
+          <WorkflowPacksSettingsTab t={t} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
