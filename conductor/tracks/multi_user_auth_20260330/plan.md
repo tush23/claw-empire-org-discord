@@ -5,7 +5,7 @@
 - [x] **1.1 Meta Database**: Create `server/db/meta.ts` with identity schema. 578f1e9
 - [x] **1.2 Org Pool**: Create `server/db/org-pool.ts` for managing multi-org SQLite files. 1b56639
 - [x] **1.3 Request DB Proxy**: Implement `AsyncLocalStorage` proxy in `server/db/request-db-proxy.ts`. 01cbef9
-- [ ] **1.4 Legacy Migration**: Create `server/db/migrate-legacy.ts` to move existing `aion.sqlite` to an "Org" file.
+- [x] **1.4 Legacy Migration**: Create `server/db/migrate-legacy.ts` to move existing `aion.sqlite` to an "Org" file. c37cfe7
 - [ ] **1.5 Security Helpers**: Implement password hashing and session/cookie management.
 - [ ] **1.6 Auth Routes**: `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`.
 - [ ] **1.7 Organization Routes**: `POST /api/orgs`, `GET /api/org/status` (multi-tenant version).
