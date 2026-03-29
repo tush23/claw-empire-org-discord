@@ -9,9 +9,9 @@
 - [x] **1.5 Security Helpers**: Implement password hashing and session/cookie management. 409d8ee
 - [x] **1.6 Auth Routes**: `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`. 01b5885
 - [x] **1.7 Organization Routes**: `POST /api/orgs`, `GET /api/org/status` (multi-tenant version). c7beb07
-- [ ] **1.8 Middleware Wiring**: Update `server/security/auth.ts` to use session cookies and scope the DB.
-
+- [x] **1.8 Middleware Wiring**: Update `server/security/auth.ts` to use session cookies and scope the DB. 52c5c57
 - [ ] **1.9 WebSocket Auth**: Ensure real-time connections verify sessions and scope.
+
 
 ## Phase 2 — Frontend & Onboarding
 
