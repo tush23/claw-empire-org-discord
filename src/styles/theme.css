@@ -84,6 +84,13 @@
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+    font-family: "Sora", "Inter", system-ui, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, "Fira Code", monospace;
   }
 }
