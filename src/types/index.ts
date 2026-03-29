@@ -214,7 +214,7 @@ export interface MeetingMinute {
 }
 
 // Messages
-export type SenderType = "director" | "agent" | "system";
+export type SenderType = "ceo" | "agent" | "system";
 export type ReceiverType = "agent" | "department" | "all";
 export type MessageType = "chat" | "task_assign" | "announcement" | "directive" | "report" | "status_update";
 
@@ -325,6 +325,8 @@ export type WSEventType =
   | "draft_rejected"
   | "draft_failed"
   | "org_action"
+  | "org_initialized"
+  | "org_resynced"
   | "calendar_task_created";
 
 export interface WSEvent {
@@ -422,7 +424,7 @@ export interface CompanySettings {
 
 export const DEFAULT_SETTINGS: CompanySettings = {
   companyName: "AION",
-  ceoName: "Director",
+  ceoName: "CEO",
   autoAssign: true,
   yoloMode: false,
   autoUpdateEnabled: false,

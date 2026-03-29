@@ -136,7 +136,7 @@ export default function ChatMessageList({
               msg.sender_agent ?? agents.find((agent) => agent.id === msg.sender_id) ?? buildFallbackSenderAgent(msg);
             const senderNameFromPayload = normalizeMessageSenderName(msg);
             const senderName = isCeo
-              ? tr("디렉터", "Director", "ディレクター", "总监")
+              ? tr("CEO", "CEO", "CEO", "CEO")
               : isSystem
                 ? tr("시스템", "System", "시스템", "系统")
                 : getAgentName(senderAgent) || senderNameFromPayload || tr("알 수 없음", "Unknown", "不明", "未知");
@@ -215,7 +215,7 @@ export default function ChatMessageList({
             if (isCeo) {
               return (
                 <div key={msg.id} className="flex flex-col items-end gap-1">
-                  <span className="px-1 text-xs text-gray-500">{tr("디렉터", "Director", "ディレクター", "总监")}</span>
+                  <span className="px-1 text-xs text-gray-500">{tr("CEO", "CEO", "CEO", "CEO")}</span>
                   <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2.5 text-sm text-white shadow-md">
                     <MessageContent content={msg.content} />
                   </div>

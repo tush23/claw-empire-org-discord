@@ -209,7 +209,7 @@ export default function Dashboard({ stats, agents, tasks, companyName, onPrimary
 
       <DashboardHudStats hudStats={hudStats} numberFormatter={numberFormatter} />
 
-      {/* Org Command Center Row */}
+      {/* Org CEO Office Row */}
       <div className="flex flex-wrap gap-3 mb-4">
         <OrgHealthScore
           completionRate={completionRate}

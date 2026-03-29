@@ -104,10 +104,10 @@ export function useAppLabels({
       {
         id: "ceoOffice",
         name: pickLang(uiLanguage, {
-          ko: "커맨드 센터",
-          en: "Command Center",
-          ja: "コマンドセンター",
-          zh: "指挥中心",
+          ko: "CEO 집무실",
+          en: "CEO Office",
+          ja: "CEOオフィス",
+          zh: "CEO办公室",
         }),
       },
       ...departments,

@@ -5,8 +5,8 @@ This plan outlines the complete professional rebranding and structural migration
 ## Objective
 - **Complete Rebranding:** Replace all instances of "AION" and "AION" with **AION**.
 - **Professional Aesthetic:** Implement the "Emerald-SaaS" design system.
-- **Structural Overhaul:** Transition to a "Command Center" layout with a collapsible sidebar and breadcrumb navigation.
-- **Tone Shift:** Update all UI labels, tooltips, and documentation to "Enterprise-grade."
+- **Structural Overhaul:** Transition to a "CEO Office" layout with a collapsible sidebar and breadcrumb navigation.
+- **Tone Shift:** Update all UI labels (CEO -> CEO, Empire -> Organization, etc.).
 
 ## Implementation Steps
 
@@ -20,16 +20,15 @@ This plan outlines the complete professional rebranding and structural migration
 2.  **Tailwind v4:** Configure the dynamic primary-color engine.
 3.  **Atomic UI:** Scaffold the `src/components/ui/` directory with Radix-powered primitives.
 
-### Phase 3: Structural Command Center
+### Phase 3: Structural CEO Office
 1.  **AION Sidebar:** Implement the collapsible "Slim" sidebar with icons-only state.
 2.  **Navigation Context:** Implement the Breadcrumb system (`Organization / Department / Node`).
 3.  **Shell Refactor:** Replace `AppMainLayout.tsx` with the new AION Shell.
 
 ### Phase 4: Tone & Content Refactor
-1.  **Label Updates:** Standardize all UI labels (CEO -> Director, Empire -> Organization, etc.).
+1.  **Label Updates:** Standardize all UI labels (CEO -> CEO, Empire -> Organization, etc.).
 2.  **Cleanup:** Remove all legacy `index.part01-05.css` files and inline `!important` style overrides.
 
 ## Verification
 - **Brand Consistency:** No mentions of "Claw" or "Empire" remain in the public UI or logs.
 - **Functional Integrity:** All local storage data (settings, themes) migrated correctly to AION keys.
-- **Visual Polish:** High-contrast, emerald-themed professional SaaS interface with 8px grid alignment.

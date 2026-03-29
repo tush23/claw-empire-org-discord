@@ -5,8 +5,8 @@ This plan outlines the complete professional rebranding and structural migration
 ## Objective
 - **Complete Rebranding:** Replace all instances of "AION" and "AION" with **AION**.
 - **Professional Aesthetic:** Implement the "Emerald-SaaS" design system (Shadcn/UI + Tailwind v4).
-- **Structural Overhaul:** Transition from an "Office Sim" to a "Command Center" layout with a collapsible sidebar and breadcrumb navigation.
-- **Tone Shift:** Update all UI labels, tooltips, and documentation from "Game-like" (Empire, CEO, Lobster) to "Enterprise-grade" (Organization, Director, AION).
+- **Structural Overhaul:** Transition from an "Office Sim" to a "CEO Office" layout with a collapsible sidebar and breadcrumb navigation.
+- **Tone Shift:** Update all UI labels, tooltips, and documentation from "Game-like" (Empire, CEO, Lobster) to "Enterprise-grade" (Organization, CEO, AION).
 
 ## Implementation Steps
 

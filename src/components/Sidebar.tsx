@@ -168,10 +168,10 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
         <div className="px-4 py-4 border-t border-border/50">
           <div className="flex items-center gap-3 p-2 rounded-xl bg-muted/30 border border-border/30">
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
-              {settings.ceoName?.charAt(0) || "D"}
+              {settings.ceoName?.charAt(0) || "C"}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-semibold text-foreground truncate">{settings.ceoName || "Director"}</div>
+              <div className="text-[11px] font-semibold text-foreground truncate">{settings.ceoName || "CEO"}</div>
               <div className="text-[9px] text-muted-foreground uppercase tracking-tighter">System Administrator</div>
             </div>
           </div>

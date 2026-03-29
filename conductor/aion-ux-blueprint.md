@@ -1,4 +1,4 @@
-# AION UX Blueprint: The Founder's Command Center (Comprehensive)
+# AION UX Blueprint: The Founder's CEO Office (Comprehensive)
 
 This document specifies the complete granular UX architecture for **AION** (Autonomous Intelligent Organizational Network).
 
@@ -9,7 +9,7 @@ This document specifies the complete granular UX architecture for **AION** (Auto
 ### 1.1 The "AION Slim" Sidebar
 *   **Behavior:** Collapsible (Expanded: 240px, Slim: 64px).
 *   **Sections:**
-    *   **Strategic:** Command Deck (Home), Mission Control (Tasks), Project Nexus (New).
+    *   **Strategic:** CEO Deck (Home), Mission Control (Tasks), Project Nexus (New).
     *   **Personnel:** Network Registry (Agents/Nodes), Capability Matrix.
     *   **Intelligence:** Knowledge Base (Skills), Report Archive (New).
     *   **Ops:** External Pipelines (Connectors), System Console (Terminal).

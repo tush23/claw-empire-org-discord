@@ -67,10 +67,10 @@ type SupportedLocale = UiLanguage;
 
 const LOCALE_TEXT = {
   ceoOffice: {
-    ko: "커맨드 센터",
-    en: "COMMAND CENTER",
-    ja: "コマンドセンター",
-    zh: "指挥中心",
+    ko: "CEO 집무실",
+    en: "CEO OFFICE",
+    ja: "CEOオフィス",
+    zh: "CEO办公室",
   },
   collabTable: {
     ko: "6인 협업 테이블",
@@ -83,10 +83,10 @@ const LOCALE_TEXT = {
   statsProgress: { ko: "진행", en: "In Progress", ja: "進行", zh: "进行中" },
   statsDone: { ko: "완료", en: "Done", ja: "完了", zh: "已完成" },
   hint: {
-    ko: "WASD/방향키/가상패드: 디렉터 이동  |  Enter: 상호작용",
-    en: "WASD/Arrow/Virtual Pad: Director Move  |  Enter: Interact",
-    ja: "WASD/矢印キー/仮想パッド: ディレクター移動  |  Enter: 操作",
-    zh: "WASD/方向键/虚拟手柄: 总监移动  |  Enter: 交互",
+    ko: "WASD/방향키/가상패드: CEO 이동  |  Enter: 상호작용",
+    en: "WASD/Arrow/Virtual Pad: CEO Move  |  Enter: Interact",
+    ja: "WASD/矢印キー/仮想パッド: CEO移動  |  Enter: 操作",
+    zh: "WASD/方向键/虚拟手柄: CEO移动  |  Enter: 交互",
   },
   mobileEnter: {
     ko: "Enter",
