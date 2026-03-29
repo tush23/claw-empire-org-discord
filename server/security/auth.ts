@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage } from "node:http";
+import type { DatabaseSync } from "node:sqlite";
 
 import {
   ALLOWED_ORIGINS,
@@ -9,6 +10,9 @@ import {
   SESSION_AUTH_TOKEN,
   SESSION_COOKIE_NAME,
 } from "../config/runtime.ts";
+import { requestDbStore } from "../db/request-db-proxy.ts";
+import { getOrgDb } from "../db/org-pool.ts";
+import { csrfTokenForSession } from "./session-helpers.ts";
 
 const CSRF_TOKEN = createHash("sha256").update(`csrf:${SESSION_AUTH_TOKEN}`, "utf8").digest("hex");
 const TASK_INTERRUPT_TOKEN_SCOPE = "task_interrupt_v1";
@@ -64,7 +68,12 @@ export function bearerToken(req: Request): string | null {
   return m?.[1]?.trim() ?? null;
 }
 
-export function getCsrfToken(): string {
+export function getCsrfToken(req?: Request): string {
+  const cookies = parseCookies(req?.header("cookie"));
+  const sessionId = cookies["aion_session"];
+  if (sessionId) {
+    return csrfTokenForSession(sessionId);
+  }
   return CSRF_TOKEN;
 }
 
@@ -84,7 +93,8 @@ export function shouldRequireCsrf(req: Request): boolean {
 export function hasValidCsrfToken(req: Request): boolean {
   const token = csrfTokenFromRequest(req);
   if (!token) return false;
-  return safeSecretEquals(token, CSRF_TOKEN);
+  const expected = getCsrfToken(req);
+  return safeSecretEquals(token, expected);
 }
 
 export function buildTaskInterruptControlToken(taskId: string, sessionId: string): string {
@@ -132,6 +142,10 @@ export function issueSessionCookie(req: Request, res: Response): void {
 export function isPublicApiPath(pathname: string): boolean {
   if (pathname === "/api/health") return true;
   if (pathname === "/api/auth/session") return true;
+  if (pathname === "/api/auth/me") return true;
+  if (pathname === "/api/auth/login") return true;
+  if (pathname === "/api/auth/register") return true;
+  if (pathname === "/api/auth/has-users") return true;
   if (pathname === "/api/inbox") return true;
   if (pathname === "/api/openapi.json") return true;
   if (pathname === "/api/docs" || pathname.startsWith("/api/docs/")) return true;
@@ -170,13 +184,22 @@ export function isIncomingMessageAuthenticated(req: IncomingMessage): boolean {
   return cookie === SESSION_AUTH_TOKEN;
 }
 
+export function isIncomingMessageSessionAuthenticated(req: IncomingMessage, metaDb: DatabaseSync): boolean {
+  if (isIncomingMessageAuthenticated(req)) return true;
+  const cookies = parseCookies(req.headers.cookie);
+  const sessionId = cookies["aion_session"];
+  if (!sessionId) return false;
+  const session = metaDb.prepare("SELECT id FROM sessions WHERE id = ? AND expires_at > ?").get(sessionId, Date.now());
+  return !!session;
+}
+
 export function isIncomingMessageOriginTrusted(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
   if (!origin || Array.isArray(origin)) return true;
   return isTrustedOrigin(origin);
 }
 
-export function installSecurityMiddleware(app: Express): void {
+export function installSecurityMiddleware(app: Express, { metaDb }: { metaDb: DatabaseSync }): void {
   const corsMiddleware = cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
@@ -210,13 +233,54 @@ export function installSecurityMiddleware(app: Express): void {
     res.json({ ok: true, csrf_token: CSRF_TOKEN });
   });
 
+  // Session-based Auth & DB Scoping
+  app.use((req, res, next) => {
+    const cookies = parseCookies(req.header("cookie"));
+    const sessionId = cookies["aion_session"];
+
+    if (!sessionId) {
+      // Fall through to legacy auth check
+      return next();
+    }
+
+    const session = metaDb.prepare(`
+      SELECT s.active_org_id, o.db_path
+      FROM sessions s
+      LEFT JOIN orgs o ON s.active_org_id = o.id
+      WHERE s.id = ? AND s.expires_at > ?
+    `).get(sessionId, Date.now()) as any;
+
+    if (!session) {
+      // Expired or invalid session
+      return next();
+    }
+
+    // Attach orgDb if active org exists
+    if (session.db_path) {
+      const orgDb = getOrgDb(session.db_path);
+      return requestDbStore.run(orgDb, () => next());
+    }
+
+    next();
+  });
+
   app.use((req, res, next) => {
     if (!req.path.startsWith("/api/")) return next();
     if (isPublicApiPath(req.path)) return next();
-    if (!isAuthenticated(req)) {
+    
+    const isSessionAuth = !!requestDbStore.getStore();
+    if (!isSessionAuth && !isAuthenticated(req)) {
       return res.status(401).json({ error: "unauthorized" });
     }
-    issueSessionCookie(req, res);
+
+    // CSRF check
+    if (shouldRequireCsrf(req) && !hasValidCsrfToken(req)) {
+      return res.status(403).json({ error: "csrf_mismatch" });
+    }
+
+    if (!isSessionAuth) {
+      issueSessionCookie(req, res);
+    }
     return next();
   });
 }
