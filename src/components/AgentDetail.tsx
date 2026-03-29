@@ -15,6 +15,9 @@ import type {
 import AgentAvatar from "./AgentAvatar";
 import AgentDetailTabContent from "./agent-detail/AgentDetailTabContent";
 import { CLI_LABELS, oauthAccountLabel, roleLabel, STATUS_CONFIG, statusLabel } from "./agent-detail/constants";
+import { Button } from "./ui/Button";
+import { Card, CardHeader, CardContent, CardTitle } from "./ui/Card";
+import { Badge } from "./ui/Badge";
 
 interface AgentDetailProps {
   agent: Agent;
@@ -355,19 +358,21 @@ export default function AgentDetail({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm">
-      <div className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden rounded-2xl border border-border bg-background shadow-2xl flex flex-col">
+      <Card className="w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[85vh] overflow-hidden shadow-2xl flex flex-col border-primary/20">
         <div
           className="relative px-6 py-5 border-b border-border shrink-0"
           style={{
             background: department ? `linear-gradient(135deg, ${department.color}15, transparent)` : undefined,
           }}
         >
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-muted/50 hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute top-3 right-3 h-8 w-8 rounded-full bg-muted/50"
           >
             ✕
-          </button>
+          </Button>
 
           <div className="flex items-center gap-4">
             <div className="relative">
@@ -392,10 +397,10 @@ export default function AgentDetail({
 
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-foreground">{localeName(language, agent)}</h2>
-                <span className={`text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded border border-primary/20 bg-primary/5 text-primary`}>
+                <CardTitle>{localeName(language, agent)}</CardTitle>
+                <Badge variant="primary">
                   {statusLabel(statusCfg.label, t)}
-                </span>
+                </Badge>
               </div>
               <div className="text-xs text-muted-foreground mt-0.5 font-medium">
                 {department?.icon} {department ? localeName(language, department) : ""} · {roleLabel(agent.role, t)}
@@ -484,21 +489,24 @@ export default function AgentDetail({
                     </div>
                     
                     <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/30">
-                      <button
+                      <Button
+                        size="sm"
+                        className="h-7 px-2.5"
                         disabled={savingCli || !canSaveCli}
                         onClick={() => {
                           void handleSaveCli();
                         }}
-                        className="text-[10px] font-bold px-2.5 py-1 bg-primary text-primary-foreground rounded-md shadow-sm transition-all hover:bg-primary/90 disabled:opacity-50"
                       >
                         {savingCli ? "..." : t({ ko: "저장", en: "Save", ja: "保存", zh: "保存" })}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="h-7 px-2.5"
                         onClick={handleCancelCliEdit}
-                        className="text-[10px] font-bold px-2.5 py-1 bg-muted text-muted-foreground rounded-md transition-all hover:bg-muted/80"
                       >
                         {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
@@ -532,14 +540,14 @@ export default function AgentDetail({
           </div>
 
           <div className="mt-4 flex items-center gap-2">
-            <span className="text-[10px] text-primary font-black tracking-tighter">LV.{xpLevel}</span>
+            <span className="text-[10px] text-primary font-black tracking-tighter uppercase">LV.{xpLevel}</span>
             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden border border-border/30">
               <div
                 className="h-full bg-primary rounded-full transition-all duration-1000 shadow-[0_0_8px_rgba(var(--primary),0.4)]"
                 style={{ width: `${xpProgress}%` }}
               />
             </div>
-            <span className="text-[10px] text-muted-foreground font-mono font-bold">{agent.stats_xp} XP</span>
+            <span className="text-[10px] text-muted-foreground font-mono font-bold uppercase">{agent.stats_xp} XP</span>
           </div>
         </div>
 
@@ -566,51 +574,51 @@ export default function AgentDetail({
           ))}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          <div className="p-4">
-            <AgentDetailTabContent
-              tab={tab}
-              t={t}
-              language={language}
-              agent={agent}
-              departments={departments}
-              agentTasks={agentTasks}
-              agentSubAgents={agentSubAgents}
-              subtasksByTask={subtasksByTask}
-              expandedTaskId={expandedTaskId}
-              setExpandedTaskId={setExpandedTaskId}
-              onChat={onChat}
-              onAssignTask={onAssignTask}
-              onOpenTerminal={onOpenTerminal}
-            />
-          </div>
-        </div>
+        <CardContent className="flex-1 min-h-0 overflow-y-auto p-4">
+          <AgentDetailTabContent
+            tab={tab}
+            t={t}
+            language={language}
+            agent={agent}
+            departments={departments}
+            agentTasks={agentTasks}
+            agentSubAgents={agentSubAgents}
+            subtasksByTask={subtasksByTask}
+            expandedTaskId={expandedTaskId}
+            setExpandedTaskId={setExpandedTaskId}
+            onChat={onChat}
+            onAssignTask={onAssignTask}
+            onOpenTerminal={onOpenTerminal}
+          />
+        </CardContent>
 
         <div className="p-5 border-t border-border bg-muted/30 backdrop-blur-md shrink-0">
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={() => onChat(agent)}
-              className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-widest transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/20"
+              className="flex-1 shadow-primary/20"
             >
               💬 {t({ ko: "대화하기", en: "Chat", ja: "チャット", zh: "对话" })}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => onAssignTask(agent.id)}
-              className="flex-1 py-2.5 rounded-xl bg-background border border-primary/30 text-primary text-xs font-bold uppercase tracking-widest transition-all hover:bg-primary/5 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-primary/5"
+              className="flex-1 border-primary/30 text-primary shadow-primary/5"
             >
               📋 {t({ ko: "업무 배정", en: "Assign Task", ja: "タスク割り当て", zh: "分配任务" })}
-            </button>
+            </Button>
           </div>
           {agent.status === "working" && agent.current_task_id && onOpenTerminal && (
-            <button
+            <Button
+              variant="secondary"
               onClick={() => onOpenTerminal(agent.current_task_id!)}
-              className="w-full mt-3 py-2 rounded-lg bg-muted border border-border text-foreground text-[11px] font-bold uppercase tracking-wider transition-all hover:bg-muted/80 flex items-center justify-center gap-2"
+              className="w-full mt-3 h-9 font-bold"
             >
               &#128421; {t({ ko: "터미널 보기", en: "View Terminal", ja: "ターミナル表示", zh: "查看终端" })}
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

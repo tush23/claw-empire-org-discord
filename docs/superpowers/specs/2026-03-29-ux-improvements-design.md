@@ -1,4 +1,4 @@
-# UX Improvements Design Spec — AION Command Center
+# UX Improvements Design Spec — AION CEO Office
 **Date:** 2026-03-29
 **Branch:** feat/aion-rebranding
 **Status:** Approved — Ready for Implementation
@@ -255,7 +255,7 @@ Replace any emoji icons in these components with Lucide equivalents as encounter
 
 ### 4.1 Update `docs/DESIGN.md`
 Full rewrite to reflect actual implemented state + new spec. Sections:
-1. Design Philosophy (Emerald-SaaS Command Center)
+1. Design Philosophy (Emerald-SaaS CEO Office)
 2. Color System (current HSL tokens from theme.css)
 3. Typography (Sora + Inter + JetBrains Mono)
 4. Icon System (lucide-react, icon map)

@@ -27,7 +27,7 @@
 | `server/connectors/dept-tool-bridge.test.ts` | Create | Unit tests for schema generation and result parsing |
 | `server/modules/routes/core/tasks/execution-run.ts` | Modify | Inject dept tool schemas into agent system prompt |
 
-### Phase 1 — Org Command Center (Dashboard v2)
+### Phase 1 — Org CEO Office (Dashboard v2)
 | File | Action | Purpose |
 |------|--------|---------|
 | `server/modules/routes/ops/settings-stats.ts` | Modify | Add velocity + bottleneck endpoints inside `registerOpsSettingsStatsRoutes` |
@@ -259,7 +259,7 @@ git commit -m "feat(bridge): add dept tool injection bridge for CLI subprocess a
 
 ---
 
-## Phase 1: Org Command Center (Dashboard v2)
+## Phase 1: Org CEO Office (Dashboard v2)
 
 ### Task 1: API — Velocity, Bottlenecks, Connector List Endpoints
 
@@ -612,7 +612,7 @@ Inside the Dashboard component function, after existing memos:
 In the Dashboard return JSX, find the `<DashboardHudStats` section. After the HUD stats row, add:
 
 ```tsx
-{/* Org Command Center Row */}
+{/* Org CEO Office Row */}
 <div className="flex flex-wrap gap-3 mb-4">
   <OrgHealthScore
     completionRate={completionRate}

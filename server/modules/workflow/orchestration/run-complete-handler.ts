@@ -592,6 +592,17 @@ export function createRunCompleteHandler(deps: CreateRunCompleteHandlerDeps) {
 
       const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(taskId);
       broadcast("task_update", updatedTask);
+
+      // Auto-resync org knowledge when a task completes (picks up SKILL.md/knowledge file changes)
+      try {
+        const orgRoot = (db.prepare("SELECT value FROM settings WHERE key = 'org_root'").get() as { value: string } | undefined)?.value
+        if (orgRoot) {
+          import('../../org/initializer.js').then(({ initializeOrgRoot }) => {
+            initializeOrgRoot(orgRoot, db).catch(() => {/* non-fatal */})
+          })
+        }
+      } catch { /* non-fatal */ }
+
       if (task) {
         notifyTaskStatus(taskId, task.title, "review", resolveLang(task.description ?? task.title));
         notifyDiscordStep(

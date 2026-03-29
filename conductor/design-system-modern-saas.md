@@ -24,14 +24,14 @@ This plan outlines the complete professional rebranding and structural migration
 2.  **Tailwind v4:** Configure the dynamic primary-color engine to allow UI-driven accent customization.
 3.  **Atomic UI:** Scaffold the `src/components/ui/` directory with Radix-powered primitives.
 
-### Phase 3: Structural Command Center
+### Phase 3: Structural CEO Office
 1.  **AION Sidebar:** Implement the collapsible "Slim" sidebar with icons-only state for maximum workspace.
 2.  **Navigation Context:** Implement the Breadcrumb system (`Organization / Department / Agent`).
 3.  **Shell Refactor:** Replace `AppMainLayout.tsx` with the new AION Shell, removing all "Office-Sim" visual legacy.
 
 ### Phase 4: Tone & Content Refactor
 1.  **Label Updates:** 
-    *   "CEO" -> "Director" or "System Lead"
+    *   "CEO" -> "CEO"
     *   "Empire" -> "Organization" or "Network"
     *   "Agents" -> "Autonomous Units" or "Network Nodes" (where appropriate)
 2.  **Cleanup:** Remove all legacy `index.part01-05.css` files and inline `!important` style overrides.
@@ -41,3 +41,6 @@ This plan outlines the complete professional rebranding and structural migration
 - **Functional Integrity:** All local storage data (settings, themes) migrated correctly to AION keys.
 - **Visual Polish:** High-contrast, emerald-themed professional SaaS interface with 8px grid alignment.
 - **Performance:** Ensure zero regression in loading speed or websocket connectivity during the transition.
+ion.
+ transition.
+ion.

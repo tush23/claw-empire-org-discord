@@ -60,6 +60,38 @@ export function createPromptEnrichmentService(deps: PromptEnrichmentDeps) {
       messengerTargetId,
     } = params;
 
+    // 0. Org global knowledge (knowledge/*.md files from org_root)
+    let orgKnowledgeBlock = ''
+    try {
+      const orgRoot = (db.prepare("SELECT value FROM settings WHERE key = 'org_root'").get() as { value: string } | undefined)?.value
+      const globalPrompt = (db.prepare("SELECT value FROM settings WHERE key = 'org_global_prompt'").get() as { value: string } | undefined)?.value
+
+      const parts: string[] = []
+
+      if (globalPrompt) {
+        parts.push(globalPrompt)
+      }
+
+      if (orgRoot) {
+        const knowledgeDir = path.join(orgRoot, 'knowledge')
+        if (fs.existsSync(knowledgeDir)) {
+          const mdFiles = fs.readdirSync(knowledgeDir)
+            .filter(f => f.endsWith('.md'))
+            .sort()
+          for (const f of mdFiles) {
+            const content = fs.readFileSync(path.join(knowledgeDir, f), 'utf-8').trim()
+            if (content) parts.push(content)
+          }
+        }
+      }
+
+      if (parts.length > 0) {
+        orgKnowledgeBlock = '[Org Knowledge]\n' + parts.join('\n\n---\n\n')
+      }
+    } catch {
+      // Non-fatal — org knowledge is a best-effort enrichment
+    }
+
     // 1. Fetch relevant memories (Keyword-based ranking)
     const memories = memoryService.findRelevantMemories(agentId, query, memoryLimit) as any[];
     let memoryBlock = "";
@@ -143,7 +175,7 @@ Use these tools when you need more specific details not present in the proactive
     const convCtx = getRecentConversationContext(agentId, convLimit, messengerChannel, messengerTargetId);
 
     // 6. Combine Context Blocks
-    return [skillBlock, patternsBlock, memoryBlock, ledgerBlock, convCtx].filter(Boolean).join("\n\n");
+    return [orgKnowledgeBlock, skillBlock, patternsBlock, memoryBlock, ledgerBlock, convCtx].filter(Boolean).join("\n\n");
   }
 
   return {

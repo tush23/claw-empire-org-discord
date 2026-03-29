@@ -74,6 +74,6 @@ See `docs/DESIGN.md` §4 for the full icon map.
 ## 4. Rebranding & Tone
 - **Tone:** Shift from "Game-like/Empire" to "Enterprise/Network."
 - **Nomenclature:**
-    - "CEO" -> "CEO" or "CEO"
+    - "CEO" -> "CEO"
     - "Empire" -> "Organization" or "Network"
     - "Agents" -> "Autonomous Units" or "Network Nodes"

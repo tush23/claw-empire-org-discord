@@ -2,6 +2,9 @@
 import type { RuntimeContext } from '../../types/runtime-context.ts'
 import { connectorRegistry } from '../../connectors/registry.js'
 import { generateOrgDocs } from '../org-docs.js'
+import { scanOrgRoot } from '../org/scanner.ts'
+import { scaffoldOrgRoot } from '../org/scaffolder.ts'
+import { initializeOrgRoot } from '../org/initializer.ts'
 
 export function registerOrgRoutes(ctx: RuntimeContext): void {
   const { app, db } = ctx
@@ -95,6 +98,92 @@ export function registerOrgRoutes(ctx: RuntimeContext): void {
       res.json({ markdown, generatedAt: new Date().toISOString() })
     } catch (err) {
       res.status(500).json({ error: String(err) })
+    }
+  })
+
+  // GET /api/org/status — current org connection state
+  app.get('/api/org/status', (_req, res) => {
+    const orgRoot = (db.prepare("SELECT value FROM settings WHERE key = 'org_root'").get() as { value: string } | undefined)?.value ?? null
+    if (!orgRoot) {
+      res.json({ connected: false })
+      return
+    }
+    const orgName = (db.prepare("SELECT value FROM settings WHERE key = 'org_name'").get() as { value: string } | undefined)?.value ?? ''
+    const syncedAt = (db.prepare("SELECT value FROM settings WHERE key = 'org_synced_at'").get() as { value: string } | undefined)?.value ?? null
+    const deptCount = (db.prepare("SELECT COUNT(*) AS c FROM departments").get() as { c: number }).c
+    const agentCount = (db.prepare("SELECT COUNT(*) AS c FROM agents").get() as { c: number }).c
+    res.json({ connected: true, orgRoot, orgName, syncedAt, departments: deptCount, agents: agentCount })
+  })
+
+  // POST /api/org/scan — scan a local path without writing anything
+  app.post('/api/org/scan', async (req, res) => {
+    const { path: orgPath } = (req as any).body ?? {}
+    if (!orgPath || typeof orgPath !== 'string') {
+      res.status(400).json({ error: 'path is required' })
+      return
+    }
+    try {
+      const result = await scanOrgRoot(orgPath)
+      res.json(result)
+    } catch (err: any) {
+      res.status(500).json({ error: err.message })
+    }
+  })
+
+  // POST /api/org/scaffold — create missing structure in an empty folder
+  app.post('/api/org/scaffold', async (req, res) => {
+    const { path: orgPath } = (req as any).body ?? {}
+    if (!orgPath || typeof orgPath !== 'string') {
+      res.status(400).json({ error: 'path is required' })
+      return
+    }
+    try {
+      const result = await scaffoldOrgRoot(orgPath)
+      res.json(result)
+    } catch (err: any) {
+      res.status(500).json({ error: err.message })
+    }
+  })
+
+  // POST /api/org/initialize — sync scanned folder into SQLite
+  app.post('/api/org/initialize', async (req, res) => {
+    const { path: orgPath } = (req as any).body ?? {}
+    if (!orgPath || typeof orgPath !== 'string') {
+      res.status(400).json({ error: 'path is required' })
+      return
+    }
+    try {
+      const result = await initializeOrgRoot(orgPath, db)
+      if (result.success) {
+        const { broadcast } = ctx as any
+        if (typeof broadcast === 'function') {
+          broadcast('org_initialized', { departments: result.departments, agents: result.agents })
+        }
+      }
+      res.json(result)
+    } catch (err: any) {
+      res.status(500).json({ error: err.message })
+    }
+  })
+
+  // POST /api/org/resync — re-run initialize on current org_root
+  app.post('/api/org/resync', async (_req, res) => {
+    const orgRoot = (db.prepare("SELECT value FROM settings WHERE key = 'org_root'").get() as { value: string } | undefined)?.value
+    if (!orgRoot) {
+      res.status(400).json({ error: 'No org_root configured. Run /api/org/initialize first.' })
+      return
+    }
+    try {
+      const result = await initializeOrgRoot(orgRoot, db)
+      if (result.success) {
+        const { broadcast } = ctx as any
+        if (typeof broadcast === 'function') {
+          broadcast('org_resynced', { syncedAt: new Date().toISOString() })
+        }
+      }
+      res.json(result)
+    } catch (err: any) {
+      res.status(500).json({ error: err.message })
     }
   })
 }

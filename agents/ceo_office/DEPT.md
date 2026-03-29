@@ -1,6 +1,6 @@
 ---
 name: CEO Office
-description: Strategic command center — sets direction, delegates across teams, and resolves cross-team conflicts
+description: Strategic CEO office — sets direction, delegates across teams, and resolves cross-team conflicts
 icon: 👑
 color: "#f59e0b"
 ---
