@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Bell, Bot, Clock, ClipboardList, Zap, RefreshCw } from "lucide-react";
 import type { UiLanguage } from "../i18n";
 import { pickLang } from "../i18n";
 import type { Agent } from "../types";
@@ -6,6 +7,11 @@ import AgentAvatar, { buildSpriteMap } from "./AgentAvatar";
 import MessageContent from "./MessageContent";
 import type { DecisionInboxItem } from "./chat/decision-inbox";
 import { formatDecisionInboxTime as formatTime, type DecisionInboxModalProps } from "./chat/decision-inbox-modal.meta";
+import { Button } from "./ui/Button";
+import { Card, CardHeader, CardContent, CardTitle } from "./ui/Card";
+import { Badge } from "./ui/Badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/Dialog";
+import { ScrollArea } from "./ui/ScrollArea";
 
 export default function DecisionInboxModal({
   open,
@@ -204,49 +210,38 @@ export default function DecisionInboxModal({
     return t({ ko: "에이전트 요청", en: "Agent Request", ja: "エージェント要請", zh: "代理请求" });
   };
   const getKindAvatarFallback = (kind: DecisionInboxItem["kind"]) => {
-    if (kind === "project_review_ready") return "🧑‍💼";
-    if (kind === "task_timeout_resume") return "⏱️";
-    if (kind === "review_round_pick") return "🧾";
-    return "🤖";
+    if (kind === "project_review_ready") return <Bot className="w-4 h-4 text-primary" />;
+    if (kind === "task_timeout_resume") return <Clock className="w-4 h-4 text-amber-500" />;
+    if (kind === "review_round_pick") return <ClipboardList className="w-4 h-4 text-blue-400" />;
+    return <Zap className="w-4 h-4 text-muted-foreground" />;
   };
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="relative mx-4 w-full max-w-3xl rounded-2xl border border-primary/20 bg-background shadow-2xl shadow-primary/5 overflow-hidden flex flex-col max-h-[90vh]"
-        onClick={(event) => event.stopPropagation()}
-      >
+    <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
+      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/50 px-6 py-4 bg-muted/30 shrink-0">
+        <DialogHeader className="flex-row items-center justify-between px-6 pt-6 pb-4 border-b border-border mb-0">
           <div className="flex items-center gap-3">
-            <span className="text-2xl">🧭</span>
-            <h2 className="text-lg font-bold text-foreground">
-              {t({ ko: "미결 의사결정", en: "Pending Decisions", ja: "未決の意思決定", zh: "待处理决策" })}
-            </h2>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary tracking-tight">
+            <Bell className="w-5 h-5 text-primary" />
+            <DialogTitle>
+              {t({ ko: "미결 의사결정", en: "Pending Decisions", ja: "未決의사결정", zh: "待处理决策" })}
+            </DialogTitle>
+            <Badge variant="primary">
               {items.length}
-            </span>
+            </Badge>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onRefresh}
-              className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            >
+          <div className="flex items-center gap-2 pr-8">
+            <Button variant="outline" size="sm" onClick={onRefresh} className="gap-2">
+              <RefreshCw className="w-4 h-4" />
               {t({ ko: "새로고침", en: "Refresh", ja: "更新", zh: "刷新" })}
-            </button>
-            <button
-              onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            >
-              ✕
-            </button>
+            </Button>
           </div>
-        </div>
+        </DialogHeader>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <ScrollArea className="flex-1 px-6 py-4">
           {loading ? (
             <div className="py-16 text-center text-sm text-muted-foreground animate-pulse">
               {t({
@@ -269,7 +264,7 @@ export default function DecisionInboxModal({
           ) : (
             <div className="space-y-4">
               {items.map((item) => (
-                <div key={item.id} className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+                <Card key={item.id} className="overflow-hidden">
                   <div className="bg-muted/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-border/50">
                     {(() => {
                       const agent = item.agentId ? agentById.get(item.agentId) : undefined;
@@ -283,7 +278,7 @@ export default function DecisionInboxModal({
                               className="border border-border bg-background"
                             />
                           ) : (
-                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-lg">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background">
                               {item.agentAvatar || getKindAvatarFallback(item.kind)}
                             </span>
                           )}
@@ -292,9 +287,9 @@ export default function DecisionInboxModal({
                               {isKorean ? item.agentNameKo : item.agentName}
                             </p>
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] font-bold text-primary/80 uppercase tracking-tighter bg-primary/5 px-1.5 py-0.5 rounded border border-primary/10">
+                              <Badge variant="primary" className="bg-primary/5 py-0">
                                 {getKindLabel(item.kind)}
-                              </span>
+                              </Badge>
                               <span className="text-[10px] text-muted-foreground font-medium">{formatTime(item.createdAt, uiLanguage)}</span>
                             </div>
                           </div>
@@ -302,12 +297,14 @@ export default function DecisionInboxModal({
                       );
                     })()}
                     {item.agentId ? (
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onOpenChat(item.agentId!)}
-                        className="rounded-lg border border-border px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:border-primary/50 hover:bg-primary/5 hover:text-primary active:scale-95"
+                        className="h-7 px-2 font-bold"
                       >
                         {t({ ko: "채팅 열기", en: "Open Chat", ja: "チャットを開く", zh: "打开聊天" })}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
 
@@ -394,22 +391,21 @@ export default function DecisionInboxModal({
 
                               <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
                                 {skipOption ? (
-                                  <button
-                                    type="button"
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => handleSkipReviewRound(item)}
                                     disabled={isItemBusy}
-                                    className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95 disabled:opacity-50"
                                   >
                                     {isItemBusy
                                       ? t({ ko: "전송 중...", en: "Sending...", ja: "送信中...", zh: "发送中..." })
                                       : `${skipOption.label}`}
-                                  </button>
+                                  </Button>
                                 ) : null}
-                                <button
-                                  type="button"
+                                <Button
+                                  size="sm"
                                   onClick={() => handleSubmitReviewPick(item)}
                                   disabled={isItemBusy}
-                                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-primary/30 active:scale-95 disabled:opacity-50"
                                 >
                                   {isItemBusy
                                     ? t({ ko: "전송 중...", en: "Sending...", ja: "送信中...", zh: "发送中..." })
@@ -419,7 +415,7 @@ export default function DecisionInboxModal({
                                         ja: "選択内容を適用",
                                         zh: "应用所选项",
                                       })}
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           );
@@ -464,11 +460,11 @@ export default function DecisionInboxModal({
                       )}
                     </div>
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           )}
-        </div>
+        </ScrollArea>
 
         {/* Followup Footer Overlay */}
         {followupItem ? (
@@ -504,28 +500,25 @@ export default function DecisionInboxModal({
               className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
             />
             <div className="mt-4 flex items-center justify-end gap-3">
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 onClick={handleCancelFollowup}
                 disabled={isFollowupSubmitting}
-                className="rounded-xl border border-border px-5 py-2.5 text-xs font-bold text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-95 disabled:opacity-50"
               >
                 {t({ ko: "취소", en: "Cancel", ja: "キャンセル", zh: "取消" })}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 onClick={handleSubmitFollowup}
                 disabled={!canSubmitFollowup}
-                className="rounded-xl bg-primary px-6 py-2.5 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-primary/30 active:scale-95 disabled:opacity-50"
               >
                 {isFollowupSubmitting
                   ? t({ ko: "전송 중...", en: "Sending...", ja: "送信中...", zh: "发送中..." })
                   : t({ ko: "지시 전달", en: "Send Instructions", ja: "指示を送信", zh: "发送指令" })}
-              </button>
+              </Button>
             </div>
           </div>
         ) : null}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
