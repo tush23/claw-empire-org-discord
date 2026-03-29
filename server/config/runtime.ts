@@ -91,3 +91,9 @@ export const IS_PRODUCTION = !process.env.VITE_DEV && fs.existsSync(path.join(DI
 // ---------------------------------------------------------------------------
 export const DEFAULT_DB_PATH = path.join(process.cwd(), "aion.sqlite");
 export const LEGACY_DB_PATH = path.join(process.cwd(), "aion.sqlite");
+
+// ---------------------------------------------------------------------------
+// Multi-User / Multi-Org Support
+// ---------------------------------------------------------------------------
+export const DATA_DIR = path.join(process.cwd(), "data");
+export const META_DB_PATH = path.join(DATA_DIR, "aion-meta.sqlite");
