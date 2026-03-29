@@ -10,10 +10,10 @@
 - [x] **1.6 Auth Routes**: `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`. 01b5885
 - [x] **1.7 Organization Routes**: `POST /api/orgs`, `GET /api/org/status` (multi-tenant version). c7beb07
 - [x] **1.8 Middleware Wiring**: Update `server/security/auth.ts` to use session cookies and scope the DB. 52c5c57
-- [ ] **1.9 WebSocket Auth**: Ensure real-time connections verify sessions and scope.
-
+- [x] **1.9 WebSocket Auth**: Ensure real-time connections verify sessions and scope. f1d70fd
 
 ## Phase 2 — Frontend & Onboarding
+
 
 - [ ] **2.1 Frontend API**: Create `src/api/auth.ts` with wrapper functions.
 - [ ] **2.2 Auth Gate UI**: Implement `AuthGate.tsx` (Login/Register cards).
