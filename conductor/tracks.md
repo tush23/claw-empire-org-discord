@@ -25,6 +25,6 @@ Phase 1 & 2 complete. Foundation, Google Sheets, X, Reddit, InboundRouter, and A
 
 ---
 
-- [ ] **Track: Multi-User Auth + Multi-Org Support**
+- [x] **Track: Multi-User Auth + Multi-Org Support**
 *Link: [./tracks/multi_user_auth_20260330/](./tracks/multi_user_auth_20260330/)*
 Implementation of user-based authentication and isolated multi-tenant organizations.
