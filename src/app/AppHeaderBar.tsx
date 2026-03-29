@@ -2,6 +2,19 @@ import type { WorkflowPackKey } from "../types";
 import type { View } from "./types";
 import NotificationBell from "../components/NotificationBell";
 import { Breadcrumbs } from "../components/ui/Breadcrumbs";
+import { 
+  Menu, 
+  Sun, 
+  Moon, 
+  Search, 
+  Bell, 
+  Folder, 
+  DoorOpen, 
+  Settings, 
+  ClipboardList, 
+  Compass, 
+  Loader2 
+} from "lucide-react";
 
 type OfficePackOption = {
   key: WorkflowPackKey;
@@ -83,7 +96,7 @@ export default function AppHeaderBar({
           className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition lg:hidden bg-muted text-muted-foreground border border-border hover:text-primary hover:border-primary/30"
           aria-label="Open navigation"
         >
-          ☰
+          <Menu className="w-5 h-5" />
         </button>
         
         <div className="flex flex-col">
@@ -132,10 +145,20 @@ export default function AppHeaderBar({
       <div className="flex items-center gap-2">
         <div className="hidden sm:flex items-center gap-1.5 mr-2">
           <button
+            onClick={() => {/* will be wired in later task */}}
+            id="cmd-k-trigger"
+            className="hidden md:flex items-center gap-2 px-3 h-8 rounded-lg border border-border bg-muted/50 text-xs text-muted-foreground hover:bg-muted transition-colors"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Search</span>
+            <kbd className="ml-1 px-1.5 py-0.5 text-[10px] font-mono bg-background border border-border rounded">⌘K</kbd>
+          </button>
+
+          <button
             onClick={onOpenTasks}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground transition-all shadow-lg shadow-primary/20 active:scale-95"
           >
-            📋 {tasksPrimaryLabel}
+            <ClipboardList className="w-4 h-4" /> {tasksPrimaryLabel}
           </button>
           
           <button
@@ -147,7 +170,7 @@ export default function AppHeaderBar({
                 : "bg-muted border-border text-muted-foreground hover:bg-muted/80 hover:text-foreground"
             } disabled:opacity-50 active:scale-95`}
           >
-            <span>{decisionInboxLoading ? "⏳" : "🧭"}</span>
+            <span>{decisionInboxLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}</span>
             <span className="hidden md:inline">{decisionLabel}</span>
             {decisionInboxCount > 0 && (
               <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-black px-1">
@@ -163,14 +186,14 @@ export default function AppHeaderBar({
             className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors mobile-hidden"
             title="Projects"
           >
-            🗂
+            <Folder className="w-[18px] h-[18px]" />
           </button>
           <button 
             onClick={onOpenRoomManager} 
             className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors mobile-hidden"
             title={roomManagerLabel}
           >
-            🚪
+            <DoorOpen className="w-[18px] h-[18px]" />
           </button>
           <NotificationBell unreadCount={notificationCount} onCountChange={onNotificationCountChange} />
           <button
@@ -178,15 +201,7 @@ export default function AppHeaderBar({
             className="p-2 text-muted-foreground hover:text-primary hover:bg-muted rounded-lg transition-all active:rotate-45"
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           >
-            {theme === "dark" ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-            )}
+            {theme === "dark" ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
           </button>
         </div>
 
@@ -232,16 +247,16 @@ export default function AppHeaderBar({
                   </div>
                 )}
                 <button onClick={() => { onOpenAgentStatus(); onCloseMobileHeaderMenu(); }} className="flex w-full items-center gap-2 p-2 rounded-lg text-sm text-foreground hover:bg-muted hover:text-primary transition-all">
-                  ⚙️ {agentStatusLabel}
+                  <Settings className="w-4 h-4" /> {agentStatusLabel}
                 </button>
                 <button onClick={() => { onOpenReportHistory(); onCloseMobileHeaderMenu(); }} className="flex w-full items-center gap-2 p-2 rounded-lg text-sm text-foreground hover:bg-muted hover:text-primary transition-all">
-                  📋 {reportLabel}
+                  <ClipboardList className="w-4 h-4" /> {reportLabel}
                 </button>
                 <button onClick={() => { onOpenRoomManager(); onCloseMobileHeaderMenu(); }} className="flex w-full items-center gap-2 p-2 rounded-lg text-sm text-foreground hover:bg-muted hover:text-primary transition-all">
-                  🚪 {roomManagerLabel}
+                  <DoorOpen className="w-4 h-4" /> {roomManagerLabel}
                 </button>
                 <button onClick={() => { onOpenProjectManager(); onCloseMobileHeaderMenu(); }} className="flex w-full items-center gap-2 p-2 rounded-lg text-sm text-foreground hover:bg-muted hover:text-primary transition-all">
-                  🗂 Projects
+                  <Folder className="w-4 h-4" /> Projects
                 </button>
               </div>
             </>
