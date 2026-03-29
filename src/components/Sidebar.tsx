@@ -15,6 +15,8 @@ import {
   Settings2,
   LucideIcon
 } from "lucide-react";
+import { Separator } from "./ui/Separator";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/Tooltip";
 
 type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors" | "org-guide" | "docs" | "marketing";
 
@@ -40,6 +42,13 @@ const NAV_ITEMS: { view: View; icon: LucideIcon; sprite?: string }[] = [
   { view: "docs", icon: FileText },
   { view: "system-console", icon: Terminal },
   { view: "settings", icon: Settings2 },
+];
+
+const NAV_SECTIONS: Array<{ label: string; views: View[] }> = [
+  { label: "Workspace", views: ["office", "dashboard", "tasks"] },
+  { label: "Personnel", views: ["agents", "skills"] },
+  { label: "Operations", views: ["marketing", "connectors", "org-guide", "docs"] },
+  { label: "System", views: ["system-console", "settings"] },
 ];
 
 export default function Sidebar({ currentView, onChangeView, departments, agents, settings, stats, connected }: SidebarProps) {
@@ -93,39 +102,66 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 space-y-1 px-3 overflow-y-auto overflow-x-hidden">
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.view}
-            onClick={() => onChangeView(item.view)}
-            title={collapsed ? navLabels[item.view] : ""}
-            className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm transition-all group ${
-              currentView === item.view 
-                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(var(--primary),0.05)]" 
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-            }`}
-          >
-            {item.sprite ? (
-              <span className={`shrink-0 transition-transform group-hover:scale-110 ${currentView === item.view ? "scale-110" : ""}`}>
-                <img
-                  src={item.sprite}
-                  alt=""
-                  className="w-5 h-5 object-cover rounded-full"
-                  style={{ imageRendering: "pixelated" }}
-                />
-              </span>
-            ) : (
-              <item.icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
-            )}
-            {!collapsed && <span className="font-medium truncate">{navLabels[item.view]}</span>}
-            {item.view === "connectors" && pendingDrafts > 0 && (
-              <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
-                {pendingDrafts}
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
+      <TooltipProvider>
+        <nav className="flex-1 py-4 space-y-4 px-3 overflow-y-auto overflow-x-hidden">
+          {NAV_SECTIONS.map((section, idx) => (
+            <div key={section.label} className="space-y-1">
+              {idx > 0 && collapsed && <Separator className="my-4 opacity-50" />}
+              {!collapsed && (
+                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground/40 select-none px-3 pt-3 pb-1">
+                  {section.label}
+                </div>
+              )}
+              {section.views.map((viewName) => {
+                const item = NAV_ITEMS.find((i) => i.view === viewName);
+                if (!item) return null;
+                const isActive = currentView === viewName;
+
+                return (
+                  <Tooltip key={viewName} delayDuration={0}>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => onChangeView(viewName)}
+                        className={`flex items-center gap-3 w-full px-3 py-2 text-sm transition-all group relative ${
+                          isActive
+                            ? collapsed
+                              ? "bg-primary/10 text-primary border border-primary/20 rounded-lg shadow-[0_0_10px_rgba(var(--primary),0.05)]"
+                              : "bg-primary/10 text-primary border-l-2 border-primary rounded-r-lg"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-l-2 border-transparent"
+                        }`}
+                      >
+                        {item.sprite ? (
+                          <span className={`shrink-0 transition-transform group-hover:scale-110 ${isActive ? "scale-110" : ""}`}>
+                            <img
+                              src={item.sprite}
+                              alt=""
+                              className="w-5 h-5 object-cover rounded-full"
+                              style={{ imageRendering: "pixelated" }}
+                            />
+                          </span>
+                        ) : (
+                          <item.icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${isActive ? "scale-110" : ""}`} />
+                        )}
+                        {!collapsed && <span className="font-medium truncate">{navLabels[viewName]}</span>}
+                        {viewName === "connectors" && pendingDrafts > 0 && (
+                          <span className={`ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground shadow-lg ${collapsed ? 'absolute top-1.5 right-1.5' : ''}`}>
+                            {pendingDrafts}
+                          </span>
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    {collapsed && (
+                      <TooltipContent side="right">
+                        {navLabels[viewName]}
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </TooltipProvider>
 
       {/* User Context */}
       {!collapsed && (
