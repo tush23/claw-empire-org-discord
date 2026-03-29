@@ -3,7 +3,7 @@
 ## Phase 1 — Backend Foundation
 
 - [x] **1.1 Meta Database**: Create `server/db/meta.ts` with identity schema. 578f1e9
-- [ ] **1.2 Org Pool**: Create `server/db/org-pool.ts` for managing multi-org SQLite files.
+- [x] **1.2 Org Pool**: Create `server/db/org-pool.ts` for managing multi-org SQLite files. 1b56639
 - [ ] **1.3 Request DB Proxy**: Implement `AsyncLocalStorage` proxy in `server/db/request-db-proxy.ts`.
 - [ ] **1.4 Legacy Migration**: Create `server/db/migrate-legacy.ts` to move existing `aion.sqlite` to an "Org" file.
 - [ ] **1.5 Security Helpers**: Implement password hashing and session/cookie management.
