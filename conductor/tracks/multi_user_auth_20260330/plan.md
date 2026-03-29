@@ -14,9 +14,9 @@
 
 ## Phase 2 — Frontend & Onboarding
 
-
-- [ ] **2.1 Frontend API**: Create `src/api/auth.ts` with wrapper functions.
+- [x] **2.1 Frontend API**: Create `src/api/auth.ts` with wrapper functions. d205aaa
 - [ ] **2.2 Auth Gate UI**: Implement `AuthGate.tsx` (Login/Register cards).
+
 - [ ] **2.3 Org Selection UI**: Implement `OrgPicker.tsx` for organization listing/creation.
 - [ ] **2.4 Sidebar Org Switcher**: Add `OrgSwitcher.tsx` to the sidebar with dropdown and "New workspace" options.
 - [ ] **2.5 App Auth State Machine**: Update `App.tsx` with loading/gate/picker/ready phases.
