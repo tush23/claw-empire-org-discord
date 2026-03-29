@@ -18,6 +18,7 @@ import {
 import {
   installSecurityMiddleware,
   isIncomingMessageAuthenticated,
+  isIncomingMessageSessionAuthenticated,
   isIncomingMessageOriginTrusted,
 } from "./security/auth.ts";
 import { assertRuntimeFunctionsResolved, createDeferredRuntimeProxy } from "./modules/deferred-runtime.ts";
@@ -51,12 +52,23 @@ import { applyDeptToolsSchema } from "./modules/bootstrap/schema/dept-tools-sche
 import { applyDefaultSeeds } from "./modules/bootstrap/schema/seeds.ts";
 import { createPersistenceService } from "./modules/services/persistence.ts";
 
+// Multi-User / Multi-Org Support
+import { metaDb } from "./db/meta.ts";
+import { runLegacyMigration } from "./db/migrate-legacy.ts";
+import { createRequestDbProxy } from "./db/request-db-proxy.ts";
+import { registerAuthRoutes } from "./modules/routes/auth-routes.ts";
+import { registerOrgsRoutes } from "./modules/routes/orgs-routes.ts";
+
 export type { TaskCreationAuditInput } from "./modules/bootstrap/security-audit.ts";
 
 const app = express();
-installSecurityMiddleware(app);
+installSecurityMiddleware(app, { metaDb });
 
-const { dbPath, db, logsDir } = initializeDatabaseRuntime();
+const { dbPath, db: fallbackDb, logsDir } = initializeDatabaseRuntime();
+
+// Multi-tenant migration and proxy
+runLegacyMigration(metaDb);
+const db = createRequestDbProxy(fallbackDb);
 
 const serverLogStream = fs.createWriteStream(path.join(logsDir, "server.log"), { flags: "a" });
 const originalConsoleLog = console.log;
@@ -118,6 +130,7 @@ const securityAudit = createSecurityAuditTools({
 const runtimeContext: Record<string, any> & BaseRuntimeContext = {
   app,
   db,
+  metaDb,
   dbPath,
   logsDir,
   distDir,
@@ -140,6 +153,7 @@ const runtimeContext: Record<string, any> & BaseRuntimeContext = {
   normalizeOAuthProvider: oauthRuntime.normalizeOAuthProvider,
   getNextOAuthLabel: oauthRuntime.getNextOAuthLabel,
   isIncomingMessageAuthenticated,
+  isIncomingMessageSessionAuthenticated: (req: any) => isIncomingMessageSessionAuthenticated(req, metaDb),
   isIncomingMessageOriginTrusted,
 
   IdempotencyConflictError,
@@ -169,6 +183,10 @@ const runtimeProxy = createDeferredRuntimeProxy(runtimeContext);
 
 Object.assign(runtimeContext, initializeWorkflow(runtimeProxy as RuntimeContext));
 Object.assign(runtimeContext, registerApiRoutes(runtimeContext as RuntimeContext));
+
+// Register New Auth/Org Routes
+registerAuthRoutes(runtimeContext as RuntimeContext);
+registerOrgsRoutes(runtimeContext as RuntimeContext);
 
 assertRuntimeFunctionsResolved(runtimeContext, ROUTE_RUNTIME_HELPER_KEYS, "route helper wiring");
 

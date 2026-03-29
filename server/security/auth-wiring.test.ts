@@ -82,4 +82,26 @@ describe("Security Middleware Wiring", () => {
 
     expect(res.status).toBe(401);
   });
+
+  it("isIncomingMessageSessionAuthenticated should work for IncomingMessage", () => {
+    // @ts-ignore
+    const { isIncomingMessageSessionAuthenticated } = require("./auth.ts");
+    
+    const mockReq = {
+      headers: {
+        cookie: "aion_session=session-1"
+      }
+    };
+    
+    const result = isIncomingMessageSessionAuthenticated(mockReq, metaDb);
+    expect(result).toBe(true);
+
+    const mockReqInvalid = {
+      headers: {
+        cookie: "aion_session=invalid"
+      }
+    };
+    const resultInvalid = isIncomingMessageSessionAuthenticated(mockReqInvalid, metaDb);
+    expect(resultInvalid).toBe(false);
+  });
 });

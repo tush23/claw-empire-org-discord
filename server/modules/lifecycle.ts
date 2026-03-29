@@ -622,7 +622,7 @@ export function startLifecycle(ctx: RuntimeContext): void {
   const wss = new WebSocketServer({ server });
 
   wss.on("connection", (ws: WsSocket, req: IncomingMessage) => {
-    if (!isIncomingMessageOriginTrusted(req) || !isIncomingMessageAuthenticated(req)) {
+    if (!isIncomingMessageOriginTrusted(req) || !ctx.isIncomingMessageSessionAuthenticated(req)) {
       ws.close(1008, "unauthorized");
       return;
     }
