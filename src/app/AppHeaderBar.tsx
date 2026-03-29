@@ -52,6 +52,7 @@ interface AppHeaderBarProps {
   onOpenAnnouncement: () => void;
   onOpenRoomManager: () => void;
   onOpenProjectManager: () => void;
+  onOpenSearch: () => void;
   onToggleTheme: () => void;
   onToggleMobileHeaderMenu: () => void;
   onCloseMobileHeaderMenu: () => void;
@@ -82,6 +83,7 @@ export default function AppHeaderBar({
   onOpenAnnouncement,
   onOpenRoomManager,
   onOpenProjectManager,
+  onOpenSearch,
   onToggleTheme,
   onToggleMobileHeaderMenu,
   onCloseMobileHeaderMenu,
@@ -145,7 +147,7 @@ export default function AppHeaderBar({
       <div className="flex items-center gap-2">
         <div className="hidden sm:flex items-center gap-1.5 mr-2">
           <button
-            onClick={() => {/* will be wired in later task */}}
+            onClick={onOpenSearch}
             id="cmd-k-trigger"
             className="hidden md:flex items-center gap-2 px-3 h-8 rounded-lg border border-border bg-muted/50 text-xs text-muted-foreground hover:bg-muted transition-colors"
           >

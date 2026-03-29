@@ -35,6 +35,7 @@ import { useAppLabels } from "./app/useAppLabels";
 import AppLoadingScreen from "./app/AppLoadingScreen";
 import AppMainLayout from "./app/AppMainLayout";
 import AppOverlays from "./app/AppOverlays";
+import { CommandPalette } from "./components/CommandPalette";
 import { useAppActions } from "./app/useAppActions";
 import { useActiveMeetingTaskId } from "./app/useActiveMeetingTaskId";
 import { useUpdateStatusPolling } from "./app/useUpdateStatusPolling";
@@ -100,6 +101,7 @@ export default function App() {
     if (typeof window === "undefined") return "";
     return window.localStorage.getItem(UPDATE_BANNER_DISMISS_STORAGE_KEY) ?? "";
   });
+  const [cmdPaletteOpen, setCmdPaletteOpen] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState<{
     message_id: string;
     agent_id: string;
@@ -107,6 +109,19 @@ export default function App() {
     agent_avatar: string;
     content: string;
   } | null>(null);
+
+  // Global keyboard listener for Cmd+K and Ctrl+K
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setCmdPaletteOpen((open) => !open);
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
 
   const viewRef = useRef<View>("office");
   viewRef.current = view;
@@ -460,13 +475,21 @@ export default function App() {
       onDismissUpdate={() => {
         const latest = labels.effectiveUpdateStatus?.latest_version ?? "";
         setDismissedUpdateVersion(latest);
-        if (typeof window !== "undefined") {
+        if (typeof window === "undefined") {
           window.localStorage.setItem(UPDATE_BANNER_DISMISS_STORAGE_KEY, latest);
         }
       }}
       officePackBootstrappingLabel={officePackBootstrappingLabel}
-    >
+      onOpenSearch={() => setCmdPaletteOpen(true)}
+      >
+      <CommandPalette
+        open={cmdPaletteOpen}
+        onOpenChange={setCmdPaletteOpen}
+        onNavigate={setView}
+        onCreateTask={actions.handleCreateTask}
+      />
       <AppOverlays
+
         showChat={showChat}
         chatAgent={chatAgent}
         messages={messages}

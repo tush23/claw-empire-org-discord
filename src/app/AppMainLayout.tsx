@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { OnboardingWizard } from "../components/org/OnboardingWizard";
+import { getOrgStatus } from "../api/org";
 import Sidebar from "../components/Sidebar";
 import OfficeView from "../components/OfficeView";
 import Dashboard from "../components/Dashboard";
@@ -137,6 +139,7 @@ interface AppMainLayoutProps {
   onOpenRoomManager: () => void;
   onDismissAutoUpdateNotice: () => Promise<void>;
   onDismissUpdate: () => void;
+  onOpenSearch: () => void;
   officePackBootstrappingLabel?: string | null;
   children?: ReactNode;
 }
@@ -199,17 +202,27 @@ export default function AppMainLayout({
   onOpenRoomManager,
   onDismissAutoUpdateNotice,
   onDismissUpdate,
+  onOpenSearch,
   officePackBootstrappingLabel,
   children,
 }: AppMainLayoutProps) {
   const [showProjectManager, setShowProjectManager] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [orgChecked, setOrgChecked] = useState(false);
 
   useEffect(() => {
     return wsOn("notification", () => {
       setNotificationCount((c) => c + 1);
     });
   }, [wsOn]);
+
+  useEffect(() => {
+    getOrgStatus().then(status => {
+      if (!status.connected) setShowOnboarding(true);
+      setOrgChecked(true);
+    }).catch(() => setOrgChecked(true));
+  }, []);
 
   const uiLanguage =
     labels.uiLanguage === "ko" || labels.uiLanguage === "ja" || labels.uiLanguage === "zh" ? labels.uiLanguage : "en";
@@ -420,6 +433,7 @@ export default function AppMainLayout({
             onOpenAnnouncement={onOpenAnnouncement}
             onOpenRoomManager={onOpenRoomManager}
             onOpenProjectManager={() => setShowProjectManager(true)}
+            onOpenSearch={onOpenSearch}
             officePackControl={
               view === "office" || view === "agents" || view === "tasks"
                 ? {
@@ -620,6 +634,13 @@ export default function AppMainLayout({
         )}
 
         {children}
+
+        {orgChecked && (
+          <OnboardingWizard
+            open={showOnboarding}
+            onConnected={() => setShowOnboarding(false)}
+          />
+        )}
       </div>
     </I18nProvider>
   );
