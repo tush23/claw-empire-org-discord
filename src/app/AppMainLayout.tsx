@@ -141,6 +141,15 @@ interface AppMainLayoutProps {
   onDismissUpdate: () => void;
   onOpenSearch: () => void;
   officePackBootstrappingLabel?: string | null;
+  
+  // Multi-Org Props
+  user: User;
+  allOrgs: Org[];
+  currentOrg: Org;
+  onSwitchOrg: (orgId: string) => void;
+  onCreateNewOrg: () => void;
+  onLogout: () => void;
+
   children?: ReactNode;
 }
 
@@ -204,6 +213,15 @@ export default function AppMainLayout({
   onDismissUpdate,
   onOpenSearch,
   officePackBootstrappingLabel,
+
+  // Multi-Org Props
+  user,
+  allOrgs,
+  currentOrg,
+  onSwitchOrg,
+  onCreateNewOrg,
+  onLogout,
+
   children,
 }: AppMainLayoutProps) {
   const [showProjectManager, setShowProjectManager] = useState(false);
@@ -382,6 +400,12 @@ export default function AppMainLayout({
             settings={settings}
             stats={stats}
             connected={connected}
+            user={user}
+            allOrgs={allOrgs}
+            currentOrg={currentOrg}
+            onSwitchOrg={onSwitchOrg}
+            onCreateNewOrg={onCreateNewOrg}
+            onLogout={onLogout}
           />
         </div>
 

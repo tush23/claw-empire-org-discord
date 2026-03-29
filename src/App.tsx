@@ -17,9 +17,12 @@ import type {
   OfficePackProfile,
   RoomTheme,
   WorkflowPackKey,
+  User,
+  Org,
 } from "./types";
 import type { TaskReportDetail } from "./api";
 import * as api from "./api";
+import * as authApi from "./api/auth";
 import { detectBrowserLanguage, normalizeLanguage } from "./i18n";
 import { useTheme } from "./ThemeContext";
 import { ROOM_THEMES_STORAGE_KEY, UPDATE_BANNER_DISMISS_STORAGE_KEY } from "./app/constants";
@@ -51,13 +54,66 @@ import {
   resolveOfficePackSeedProvider,
 } from "./app/office-workflow-pack";
 
+// Auth Gate & Org Picker
+import AuthGate from "./components/auth/AuthGate";
+import OrgPicker from "./components/auth/OrgPicker";
+
 export type { OAuthCallbackResult } from "./app/types";
+
+type AppAuthState =
+  | { phase: "loading" }
+  | { phase: "auth_gate"; hasUsers: boolean }
+  | { phase: "org_picker"; user: User; orgs: Org[] }
+  | { phase: "ready"; user: User; orgs: Org[]; activeOrg: Org };
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const initialRoomThemes = useMemo(() => readStoredRoomThemes(), []);
   const hasLocalRoomThemesRef = useRef<boolean>(initialRoomThemes.hasStored);
 
+  // --- Auth State Machine ---
+  const [authState, setAuthState] = useState<AppAuthState>({ phase: "loading" });
+
+  const refreshAuth = useCallback(async () => {
+    try {
+      const me = await authApi.getMe();
+      if (me.status === "authenticated" && me.user) {
+        if (me.activeOrg) {
+          setAuthState({ phase: "ready", user: me.user, orgs: me.orgs, activeOrg: me.activeOrg });
+        } else {
+          setAuthState({ phase: "org_picker", user: me.user, orgs: me.orgs });
+        }
+      } else {
+        const usersRes = await authApi.hasUsers();
+        setAuthState({ phase: "auth_gate", hasUsers: usersRes.hasUsers });
+      }
+    } catch (err) {
+      console.error("Auth check failed", err);
+      setAuthState({ phase: "auth_gate", hasUsers: true });
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshAuth();
+  }, [refreshAuth]);
+
+  const handleAuthenticated = useCallback(() => {
+    void refreshAuth();
+  }, [refreshAuth]);
+
+  const handleOrgSelected = useCallback((orgId: string) => {
+    void authApi.switchOrg(orgId).then(() => {
+      window.location.reload();
+    });
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    void authApi.logout().then(() => {
+      window.location.href = "/";
+    });
+  }, []);
+
+  // --- Existing App State ---
   const [view, setView] = useState<View>("office");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -294,6 +350,7 @@ export default function App() {
     shouldIncludeSeedAgents,
   });
 
+  // Data bootstrapping only when auth is ready
   useAppBootstrapData({
     initialRoomThemes,
     hasLocalRoomThemesRef,
@@ -307,6 +364,7 @@ export default function App() {
     setDecisionInboxItems,
     setCustomRoomThemes,
     setLoading,
+    enabled: authState.phase === "ready",
   });
 
   useUpdateStatusPolling(setUpdateStatus);
@@ -398,6 +456,27 @@ export default function App() {
     [activePackKey, activePackProfile?.agents, agents],
   );
 
+  // --- Auth & Loading Guards ---
+  if (authState.phase === "loading") {
+    return <AppLoadingScreen language={detectBrowserLanguage()} title="AION" subtitle="Initializing session..." />;
+  }
+
+  if (authState.phase === "auth_gate") {
+    return <AuthGate onAuthenticated={handleAuthenticated} />;
+  }
+
+  if (authState.phase === "org_picker") {
+    return (
+      <OrgPicker 
+        user={authState.user} 
+        orgs={authState.orgs} 
+        onOrgSelected={handleOrgSelected} 
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // Ready Phase but still loading initial data
   if (loading) {
     return (
       <AppLoadingScreen language={labels.uiLanguage} title={labels.loadingTitle} subtitle={labels.loadingSubtitle} />
@@ -435,6 +514,15 @@ export default function App() {
       ceoOfficeCalls={ceoOfficeCalls}
       customRoomThemes={customRoomThemes}
       activeRoomThemeTargetId={activeRoomThemeTargetId}
+      
+      // Multi-Org Props
+      user={authState.user}
+      allOrgs={authState.orgs}
+      currentOrg={authState.activeOrg}
+      onSwitchOrg={handleOrgSelected}
+      onCreateNewOrg={() => setAuthState({ phase: "org_picker", user: authState.user, orgs: authState.orgs })}
+      onLogout={handleLogout}
+
       onCrossDeptDeliveryProcessed={(id) => setCrossDeptDeliveries((prev) => prev.filter((d) => d.id !== id))}
       onCeoOfficeCallProcessed={(id) => setCeoOfficeCalls((prev) => prev.filter((d) => d.id !== id))}
       onOpenActiveMeetingMinutes={(taskId) => setTaskPanel({ taskId, tab: "minutes" })}

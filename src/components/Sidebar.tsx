@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Department, Agent, CompanySettings } from "../types";
+import type { Department, Agent, CompanySettings, Org, User } from "../types";
 import { useI18n } from "../i18n";
 import { 
   LayoutGrid, 
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Separator } from "./ui/Separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/Tooltip";
+import OrgSwitcher from "./auth/OrgSwitcher";
 
 type View = "office" | "agents" | "dashboard" | "tasks" | "skills" | "settings" | "system-console" | "connectors" | "org-guide" | "docs" | "marketing";
 
@@ -28,6 +29,14 @@ interface SidebarProps {
   settings: CompanySettings;
   stats: any | null;
   connected: boolean;
+
+  // Multi-Org Props
+  user: User;
+  allOrgs: Org[];
+  currentOrg: Org;
+  onSwitchOrg: (orgId: string) => void;
+  onCreateNewOrg: () => void;
+  onLogout: () => void;
 }
 
 const NAV_ITEMS: { view: View; icon: LucideIcon; sprite?: string }[] = [
@@ -51,7 +60,21 @@ const NAV_SECTIONS: Array<{ label: string; views: View[] }> = [
   { label: "System", views: ["system-console", "settings"] },
 ];
 
-export default function Sidebar({ currentView, onChangeView, departments, agents, settings, stats, connected }: SidebarProps) {
+export default function Sidebar({ 
+  currentView, 
+  onChangeView, 
+  departments, 
+  agents, 
+  settings, 
+  stats, 
+  connected,
+  user,
+  allOrgs,
+  currentOrg,
+  onSwitchOrg,
+  onCreateNewOrg,
+  onLogout
+}: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const { t, locale } = useI18n();
   const workingCount = agents.filter((a) => a.status === "working").length;
@@ -165,16 +188,15 @@ export default function Sidebar({ currentView, onChangeView, departments, agents
 
       {/* User Context */}
       {!collapsed && (
-        <div className="px-4 py-4 border-t border-border/50">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-muted/30 border border-border/30">
-            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
-              {settings.ceoName?.charAt(0) || "C"}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-semibold text-foreground truncate">{settings.ceoName || "CEO"}</div>
-              <div className="text-[9px] text-muted-foreground uppercase tracking-tighter">System Administrator</div>
-            </div>
-          </div>
+        <div className="px-3 py-2">
+          <OrgSwitcher 
+            user={user}
+            orgs={allOrgs}
+            activeOrg={currentOrg}
+            onSwitchOrg={onSwitchOrg}
+            onCreateNew={onCreateNewOrg}
+            onLogout={onLogout}
+          />
         </div>
       )}
 

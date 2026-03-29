@@ -36,6 +36,7 @@ type UseAppBootstrapDataParams = {
   setDecisionInboxItems: Dispatch<SetStateAction<DecisionInboxItem[]>>;
   setCustomRoomThemes: Dispatch<SetStateAction<RoomThemeMap>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
+  enabled?: boolean;
 };
 
 export function useAppBootstrapData({
@@ -51,8 +52,10 @@ export function useAppBootstrapData({
   setDecisionInboxItems,
   setCustomRoomThemes,
   setLoading,
+  enabled = true,
 }: UseAppBootstrapDataParams): void {
   const fetchAll = useCallback(async () => {
+    if (!enabled) return;
     try {
       // Settings is loaded first because server-side /api/settings can trigger one-time
       // office-pack hydration, and we want follow-up agent/department fetches to include it.
@@ -119,6 +122,7 @@ export function useAppBootstrapData({
       setLoading(false);
     }
   }, [
+    enabled,
     hasLocalRoomThemesRef,
     initialRoomThemes.themes,
     setAgents,
