@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
-import { FolderOpen, Search, Wrench, Plug, CheckCircle2, AlertTriangle, Info, ChevronRight, Loader2 } from 'lucide-react'
+import { FolderOpen, Search, Wrench, Plug, CheckCircle2, AlertTriangle, Info, ChevronRight, Loader2, Building2, Target, Briefcase } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Badge } from '../ui/Badge'
 import * as orgApi from '../../api/org'
+import * as authApi from '../../api/auth'
 import type { ScanResult } from '../../api/org'
 
-type Step = 'connect' | 'review' | 'scaffold'
+type Step = 'identity' | 'connect' | 'review' | 'scaffold'
 
 interface Props {
   open: boolean
@@ -13,7 +14,15 @@ interface Props {
 }
 
 export function OnboardingWizard({ open, onConnected }: Props) {
-  const [step, setStep] = useState<Step>('connect')
+  const [step, setStep] = useState<Step>('identity')
+  
+  // Identity Step States
+  const [orgName, setOrgName] = useState('')
+  const [orgTagline, setOrgTagline] = useState('')
+  const [orgIndustry, setOrgIndustry] = useState('')
+  const [orgGoal, setOrgGoal] = useState('')
+
+  // Connection Step States
   const [orgPath, setOrgPath] = useState('')
   const [scanning, setScanning] = useState(false)
   const [scaffolding, setScaffolding] = useState(false)
@@ -72,6 +81,13 @@ export function OnboardingWizard({ open, onConnected }: Props) {
     setInitializing(true)
     setError(null)
     try {
+      // 1. Create Org in Meta DB
+      await authApi.createOrg({ 
+        name: orgName, 
+        tagline: orgTagline 
+      })
+
+      // 2. Initialize Data from Folder
       const r = await orgApi.initializeOrg(orgPath.trim())
       if (r.success) {
         onConnected()
@@ -92,44 +108,45 @@ export function OnboardingWizard({ open, onConnected }: Props) {
     const files = e.currentTarget.files
     if (!files || files.length === 0) return
     
-    // Try to get the relative path from first file
     const firstFile = files[0]
     const webkitPath = (firstFile as any).webkitRelativePath || ''
     
     if (webkitPath) {
-      // Extract folder name that was selected for reference
       const folderName = webkitPath.split('/')[0]
-      // Show folder name as hint, but user should provide full absolute path
       setOrgPath(folderName)
-      console.log(`📁 Selected folder: ${folderName} — Please provide the absolute path in the field above`)
     }
     
-    // Reset the input so selecting the same folder works again
     if (folderInputRef.current) {
       folderInputRef.current.value = ''
     }
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 font-sans">
       <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="p-6 pb-4 border-b border-border">
           <div className="flex items-center gap-3 mb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
-              <Plug className="w-5 h-5 text-primary" />
+              {step === 'identity' ? <Building2 className="w-5 h-5 text-primary" /> : <Plug className="w-5 h-5 text-primary" />}
             </div>
             <div>
-              <h2 className="text-base font-bold text-foreground">Connect Organization Folder</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Link a local folder to AION as your org structure</p>
+              <h2 className="text-base font-bold text-foreground">
+                {step === 'identity' ? 'Define Organization' : 'Connect Folder'}
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {step === 'identity' ? 'Tell us about your company and goals' : 'Link a local folder to AION as your org structure'}
+              </p>
             </div>
           </div>
 
           {/* Step dots */}
           <div className="flex items-center gap-2">
-            {(['connect', 'review', 'initialize'] as const).map((s, i) => {
-              const done = (step === 'review' && i === 0) || (step === 'scaffold' && i === 0)
-              const active = step === s || (step === 'scaffold' && s === 'review') || (step === 'review' && s === 'review')
+            {(['identity', 'connect', 'review', 'initialize'] as const).map((s, i) => {
+              const steps = ['identity', 'connect', 'review', 'initialize']
+              const currentIndex = steps.indexOf(step === 'scaffold' ? 'review' : step)
+              const done = i < currentIndex
+              const active = i === currentIndex
               return (
                 <div key={s} className="flex items-center gap-2">
                   <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-black border-2 transition-all ${
@@ -140,9 +157,9 @@ export function OnboardingWizard({ open, onConnected }: Props) {
                     {done ? <CheckCircle2 className="w-3 h-3" /> : i + 1}
                   </div>
                   <span className={`text-[10px] font-semibold uppercase tracking-wider ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    {s === 'connect' ? 'Connect' : s === 'review' ? 'Review' : 'Initialize'}
+                    {s.charAt(0).toUpperCase() + s.slice(1)}
                   </span>
-                  {i < 2 && <ChevronRight className="w-3 h-3 text-muted-foreground/40" />}
+                  {i < 3 && <ChevronRight className="w-3 h-3 text-muted-foreground/40" />}
                 </div>
               )
             })}
@@ -151,21 +168,79 @@ export function OnboardingWizard({ open, onConnected }: Props) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6">
+          {/* Step 0: Identity */}
+          {step === 'identity' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <Building2 className="w-3 h-3" /> Organization Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={orgName}
+                    onChange={e => setOrgName(e.target.value)}
+                    placeholder="e.g. Stark Industries"
+                    className="w-full px-3 h-10 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <Briefcase className="w-3 h-3" /> Industry
+                  </label>
+                  <select
+                    value={orgIndustry}
+                    onChange={e => setOrgIndustry(e.target.value)}
+                    className="w-full px-3 h-10 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    <option value="">Select Industry...</option>
+                    <option value="software">Software & Tech</option>
+                    <option value="legal">Legal Services</option>
+                    <option value="marketing">Marketing & Growth</option>
+                    <option value="research">Data & Research</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                  <Target className="w-3 h-3" /> Core Goal / Mission
+                </label>
+                <textarea
+                  value={orgGoal}
+                  onChange={e => setOrgGoal(e.target.value)}
+                  placeholder="What are your agents trying to achieve?"
+                  className="w-full px-3 py-2 min-h-[80px] rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tagline</label>
+                <input
+                  type="text"
+                  value={orgTagline}
+                  onChange={e => setOrgTagline(e.target.value)}
+                  placeholder="A short motto for your office"
+                  className="w-full px-3 h-10 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+              </div>
+            </div>
+          )}
+
           {/* Step 1: Connect */}
           {step === 'connect' && (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-muted/40 border border-border text-sm text-foreground/80 space-y-2">
                 <div className="flex gap-2">
                   <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <p>Paste the absolute path to a folder containing your org's <code className="font-mono text-xs bg-muted px-1 rounded">.agents/skills/</code> directory. AION will scan for departments, agents, and knowledge docs.</p>
+                  <p>Paste the absolute path to a folder where AION will store its agents and code. This folder will be isolated to <strong>{orgName}</strong>.</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Organization Root Folder</label>
-                <p className="text-xs text-muted-foreground/70 mb-3 p-2 rounded-lg bg-muted/30 border border-border/50">
-                  💡 <strong>How to get absolute path on Mac:</strong> Open Finder → Right-click your folder → Hold Option key → Click "Copy as Pathname" → Paste into field below
-                </p>
                 <div className="flex gap-2">
                   <input
                     ref={folderInputRef}
@@ -210,7 +285,6 @@ export function OnboardingWizard({ open, onConnected }: Props) {
           {/* Step 2: Review + optional Scaffold */}
           {(step === 'review' || step === 'scaffold') && scanResult && (
             <div className="space-y-4">
-              {/* Validity status */}
               <div className={`flex items-center gap-3 p-3 rounded-xl border ${
                 scanResult.isValid
                   ? 'bg-primary/10 border-primary/20 text-primary'
@@ -222,53 +296,27 @@ export function OnboardingWizard({ open, onConnected }: Props) {
                 }
                 <span className="text-sm font-bold">
                   {scanResult.isValid
-                    ? `Valid AION org detected${scaffoldDone ? ' (scaffolded)' : ''}`
+                    ? `Valid AION structure detected`
                     : `Structure incomplete — ${scanResult.missingRequired.length} required item(s) missing`
                   }
                 </span>
-                {scanResult.orgJson?.name && (
-                  <Badge variant="primary" className="ml-auto">{scanResult.orgJson.name}</Badge>
-                )}
               </div>
 
-              {/* Discovery report */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-muted/40 border border-border">
                   <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">Departments</div>
                   <div className="text-2xl font-black text-foreground">{scanResult.departments.length}</div>
-                  {scanResult.departments.slice(0, 4).map(d => (
-                    <div key={d.slug} className="text-xs text-muted-foreground">{d.name} ({d.agentCount} agent{d.agentCount !== 1 ? 's' : ''})</div>
-                  ))}
                 </div>
                 <div className="p-3 rounded-xl bg-muted/40 border border-border">
                   <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">Agents</div>
                   <div className="text-2xl font-black text-foreground">{scanResult.agents.length}</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {scanResult.knowledgeFiles.length} knowledge file{scanResult.knowledgeFiles.length !== 1 ? 's' : ''}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {scanResult.projects.length} project folder{scanResult.projects.length !== 1 ? 's' : ''}
-                  </div>
                 </div>
               </div>
 
-              {/* Warnings */}
-              {scanResult.warnings.length > 0 && (
-                <div className="space-y-1">
-                  {scanResult.warnings.map((w, i) => (
-                    <div key={i} className="flex gap-2 text-xs text-amber-500">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      {w}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Scaffold CTA */}
               {needsScaffold && !scaffoldDone && (
                 <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-3">
                   <p className="text-sm text-foreground/80">
-                    Your folder is missing required AION structure. Scaffold will create the standard template files without touching existing files.
+                    Your folder is missing required AION structure. Scaffold will create the standard template files.
                   </p>
                   <Button onClick={handleScaffold} disabled={scaffolding} variant="outline" size="sm">
                     {scaffolding ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Wrench className="w-4 h-4 mr-1" />}
@@ -288,18 +336,30 @@ export function OnboardingWizard({ open, onConnected }: Props) {
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-between p-4 pt-4 border-t border-border">
-          {step !== 'connect' ? (
-            <Button variant="ghost" size="sm" onClick={() => { setStep('connect'); setScanResult(null); setError(null) }}>
-              ← Back
-            </Button>
-          ) : <div />}
+        <div className="flex items-center justify-between p-4 pt-4 border-t border-border bg-muted/10">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            disabled={step === 'identity'}
+            onClick={() => { 
+              if (step === 'connect') setStep('identity')
+              else if (step === 'review') setStep('connect')
+              setError(null) 
+            }}
+          >
+            ← Back
+          </Button>
 
           <div className="flex gap-2">
+            {step === 'identity' && (
+              <Button onClick={() => setStep('connect')} disabled={!orgName.trim()} size="md">
+                Continue <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            )}
             {(step === 'review' || step === 'scaffold') && canInitialize && (
               <Button onClick={handleInitialize} disabled={initializing} size="md">
                 {initializing ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Plug className="w-4 h-4 mr-1" />}
-                {initializing ? 'Connecting...' : 'Connect to AION'}
+                {initializing ? 'Initializing...' : 'Start AION'}
               </Button>
             )}
           </div>
