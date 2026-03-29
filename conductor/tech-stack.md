@@ -11,7 +11,8 @@
 
 ## Backend
 - **Framework:** Express 5
-- **Database:** SQLite (zero-config embedded DB)
+- **Database:** SQLite (zero-config embedded DB). Uses a physical file-per-organization isolation pattern managed via `AsyncLocalStorage` scoping.
+- **Security:** `scrypt` password hashing, session-based cookie authentication, and dynamic CSRF protection.
 - **Real-time Communication:** WebSocket (ws)
 - **Validation:** Zod 4
 

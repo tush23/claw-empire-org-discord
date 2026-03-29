@@ -1,7 +1,7 @@
 # Product Guide: AION
 
 ## Initial Concept
-Autonomous AI Organizational System from the CEO Desk. AION is a local-first AI agent office simulator that orchestrates CLI, OAuth, and API-connected providers as a virtual company of autonomous agents, extending its reach through external social and productivity integrations.
+Autonomous AI Organizational System from the CEO Desk. AION is a multi-tenant, authenticated AI agent office simulator that orchestrates CLI, OAuth, and API-connected providers as a virtual company of autonomous agents, extending its reach through external social and productivity integrations.
 
 ## Target Users
 - **Developers:** Those looking to orchestrate and manage multiple AI coding assistants and tools from a single interface.
@@ -19,3 +19,4 @@ Autonomous AI Organizational System from the CEO Desk. AION is a local-first AI 
 
 ## Unique Value Proposition
 - **Visual Orchestration:** AION provides a unique visual layer over traditional AI orchestration, making agent activity transparent and engaging through its pixel-art interface.
+*Visual Orchestration:** AION provides a unique visual layer over traditional AI orchestration, making agent activity transparent and engaging through its pixel-art interface.
