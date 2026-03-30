@@ -23,6 +23,7 @@ import type {
 import type { TaskReportDetail } from "./api";
 import * as api from "./api";
 import * as authApi from "./api/auth";
+import { setCsrfToken } from "./api/core";
 import { detectBrowserLanguage, normalizeLanguage } from "./i18n";
 import { useTheme } from "./ThemeContext";
 import { ROOM_THEMES_STORAGE_KEY, UPDATE_BANNER_DISMISS_STORAGE_KEY } from "./app/constants";
@@ -97,7 +98,8 @@ export default function App() {
     void refreshAuth();
   }, [refreshAuth]);
 
-  const handleAuthenticated = useCallback(() => {
+  const handleAuthenticated = useCallback((csrfToken: string) => {
+    setCsrfToken(csrfToken);
     void refreshAuth();
   }, [refreshAuth]);
 

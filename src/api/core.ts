@@ -120,6 +120,10 @@ export function setApiAuthToken(token?: string | null): void {
   writeStoredApiAuthToken(normalizeApiAuthToken(token));
 }
 
+export function setCsrfToken(token: string): void {
+  writeStoredCsrfToken(normalizeCsrfToken(token));
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

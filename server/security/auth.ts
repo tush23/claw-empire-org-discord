@@ -7,6 +7,7 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   ALLOWED_ORIGINS,
   ALLOWED_ORIGIN_SUFFIXES,
+  ALLOW_ALL_ORIGINS,
   SESSION_AUTH_TOKEN,
   SESSION_COOKIE_NAME,
 } from "../config/runtime.ts";
@@ -35,9 +36,23 @@ export function isTrustedOrigin(origin: string): boolean {
   try {
     const u = new URL(origin);
     if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+    
+    // Auto-allow loopback hostnames (localhost, 127.0.0.1, ::1) with any port
     if (isLoopbackHostname(u.hostname)) return true;
+    
+    // Check exact match in ALLOWED_ORIGINS
     if (ALLOWED_ORIGINS.includes(origin)) return true;
-    return ALLOWED_ORIGIN_SUFFIXES.some((suffix) => u.hostname.endsWith(suffix));
+    
+    // Check hostname suffix match in ALLOWED_ORIGIN_SUFFIXES
+    if (ALLOWED_ORIGIN_SUFFIXES.some((suffix) => u.hostname.endsWith(suffix))) return true;
+    
+    // Development mode: allow all origins if ALLOW_ALL_ORIGINS is enabled
+    // This is useful for local development with various ports and IPs
+    if (ALLOW_ALL_ORIGINS) {
+      return true;
+    }
+    
+    return false;
   } catch {
     return false;
   }
@@ -204,6 +219,15 @@ export function installSecurityMiddleware(app: Express, { metaDb }: { metaDb: Da
     origin(origin, callback) {
       if (!origin) return callback(null, true);
       if (isTrustedOrigin(origin)) return callback(null, true);
+      
+      // Log rejected origin for debugging
+      console.warn(`[CORS] Rejected origin: ${origin}`);
+      console.warn(`[CORS] Allowed origins: ${ALLOWED_ORIGINS.join(", ") || "(none)"}`);
+      console.warn(`[CORS] Allowed suffixes: ${ALLOWED_ORIGIN_SUFFIXES.join(", ")}`);
+      if (!ALLOW_ALL_ORIGINS) {
+        console.warn(`[CORS] Tip: Set ALLOW_ALL_ORIGINS=true in .env to allow all origins in development`);
+      }
+      
       return callback(new Error("origin_not_allowed"));
     },
     credentials: true,
@@ -255,6 +279,9 @@ export function installSecurityMiddleware(app: Express, { metaDb }: { metaDb: Da
       return next();
     }
 
+    // Valid session — signal auth even if no active org
+    res.locals.hasUserSession = true;
+
     // Attach orgDb if active org exists
     if (session.db_path) {
       const orgDb = getOrgDb(session.db_path);
@@ -267,8 +294,8 @@ export function installSecurityMiddleware(app: Express, { metaDb }: { metaDb: Da
   app.use((req, res, next) => {
     if (!req.path.startsWith("/api/")) return next();
     if (isPublicApiPath(req.path)) return next();
-    
-    const isSessionAuth = !!requestDbStore.getStore();
+
+    const isSessionAuth = !!requestDbStore.getStore() || !!res.locals.hasUserSession;
     if (!isSessionAuth && !isAuthenticated(req)) {
       return res.status(401).json({ error: "unauthorized" });
     }
