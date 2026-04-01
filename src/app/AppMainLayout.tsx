@@ -141,7 +141,7 @@ interface AppMainLayoutProps {
   onDismissUpdate: () => void;
   onOpenSearch: () => void;
   officePackBootstrappingLabel?: string | null;
-  
+
   // Multi-Org Props
   user: User;
   allOrgs: Org[];
@@ -236,10 +236,12 @@ export default function AppMainLayout({
   }, [wsOn]);
 
   useEffect(() => {
-    getOrgStatus().then(status => {
-      if (!status.connected) setShowOnboarding(true);
-      setOrgChecked(true);
-    }).catch(() => setOrgChecked(true));
+    getOrgStatus()
+      .then((status) => {
+        if (!status.connected) setShowOnboarding(true);
+        setOrgChecked(true);
+      })
+      .catch(() => setOrgChecked(true));
   }, []);
 
   const uiLanguage =
@@ -382,10 +384,10 @@ export default function AppMainLayout({
   );
 
   const currentProjectId = useMemo(() => {
-      if (tasksForActivePack.length > 0 && tasksForActivePack[0].project_id) {
-          return tasksForActivePack[0].project_id;
-      }
-      return null;
+    if (tasksForActivePack.length > 0 && tasksForActivePack[0].project_id) {
+      return tasksForActivePack[0].project_id;
+    }
+    return null;
   }, [tasksForActivePack]);
 
   return (
@@ -417,8 +419,9 @@ export default function AppMainLayout({
           />
         )}
         <div
-          className={`fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:hidden ${mobileNavOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
-            }`}
+          className={`fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:hidden ${
+            mobileNavOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
+          }`}
         >
           <Sidebar
             currentView={view}
@@ -431,6 +434,12 @@ export default function AppMainLayout({
             settings={settings}
             stats={stats}
             connected={connected}
+            user={user}
+            allOrgs={allOrgs}
+            currentOrg={currentOrg}
+            onSwitchOrg={onSwitchOrg}
+            onCreateNewOrg={onCreateNewOrg}
+            onLogout={onLogout}
           />
         </div>
 
@@ -461,11 +470,11 @@ export default function AppMainLayout({
             officePackControl={
               view === "office" || view === "agents" || view === "tasks"
                 ? {
-                  label: officePackLabel,
-                  value: officePackKey,
-                  options: officePackOptions,
-                  onChange: onChangeOfficeWorkflowPack,
-                }
+                    label: officePackLabel,
+                    value: officePackKey,
+                    options: officePackOptions,
+                    onChange: onChangeOfficeWorkflowPack,
+                  }
                 : null
             }
             onToggleTheme={toggleTheme}
@@ -587,23 +596,25 @@ export default function AppMainLayout({
             )}
 
             {view === "agents" && (
-              <AgentManager
-                agents={managerAgents}
-                departments={managerDepartments}
-                onAgentsChange={onAgentsChange}
-                activeOfficeWorkflowPack={officePackKey}
-                dbBackedOfficePack={isHydratedOfficePack}
-                onSaveOfficePackProfile={async (packKey, profile) => {
-                  if (packKey === "development") return;
-                  await onSaveSettings({
-                    ...settings,
-                    officePackProfiles: {
-                      ...(settings.officePackProfiles ?? {}),
-                      [packKey]: profile,
-                    },
-                  });
-                }}
-              />
+              <div className="flex-1 overflow-y-auto min-h-0">
+                <AgentManager
+                  agents={managerAgents}
+                  departments={managerDepartments}
+                  onAgentsChange={onAgentsChange}
+                  activeOfficeWorkflowPack={officePackKey}
+                  dbBackedOfficePack={isHydratedOfficePack}
+                  onSaveOfficePackProfile={async (packKey, profile) => {
+                    if (packKey === "development") return;
+                    await onSaveSettings({
+                      ...settings,
+                      officePackProfiles: {
+                        ...(settings.officePackProfiles ?? {}),
+                        [packKey]: profile,
+                      },
+                    });
+                  }}
+                />
+              </div>
             )}
 
             {view === "system-console" && (
@@ -662,7 +673,11 @@ export default function AppMainLayout({
         {orgChecked && (
           <OnboardingWizard
             open={showOnboarding}
-            onConnected={() => setShowOnboarding(false)}
+            onConnected={() => {
+              setShowOnboarding(false);
+              onAgentsChange();
+            }}
+            existingOrg={currentOrg}
           />
         )}
       </div>

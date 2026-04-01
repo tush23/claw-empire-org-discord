@@ -5,20 +5,22 @@ import { Badge } from '../ui/Badge'
 import * as orgApi from '../../api/org'
 import * as authApi from '../../api/auth'
 import type { ScanResult } from '../../api/org'
+import type { Org } from '../../types'
 
 type Step = 'identity' | 'connect' | 'review' | 'scaffold'
 
 interface Props {
   open: boolean
   onConnected: () => void
+  existingOrg?: Org
 }
 
-export function OnboardingWizard({ open, onConnected }: Props) {
-  const [step, setStep] = useState<Step>('identity')
-  
+export function OnboardingWizard({ open, onConnected, existingOrg }: Props) {
+  const [step, setStep] = useState<Step>(existingOrg ? 'connect' : 'identity')
+
   // Identity Step States
-  const [orgName, setOrgName] = useState('')
-  const [orgTagline, setOrgTagline] = useState('')
+  const [orgName, setOrgName] = useState(existingOrg?.name ?? '')
+  const [orgTagline, setOrgTagline] = useState(existingOrg?.tagline ?? '')
   const [orgIndustry, setOrgIndustry] = useState('')
   const [orgGoal, setOrgGoal] = useState('')
 
@@ -81,11 +83,13 @@ export function OnboardingWizard({ open, onConnected }: Props) {
     setInitializing(true)
     setError(null)
     try {
-      // 1. Create Org in Meta DB
-      await authApi.createOrg({ 
-        name: orgName, 
-        tagline: orgTagline 
-      })
+      // 1. Create Org in Meta DB only if one doesn't already exist
+      if (!existingOrg) {
+        await authApi.createOrg({
+          name: orgName,
+          tagline: orgTagline
+        })
+      }
 
       // 2. Initialize Data from Folder
       const r = await orgApi.initializeOrg(orgPath.trim())
@@ -337,14 +341,14 @@ export function OnboardingWizard({ open, onConnected }: Props) {
 
         {/* Footer actions */}
         <div className="flex items-center justify-between p-4 pt-4 border-t border-border bg-muted/10">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            disabled={step === 'identity'}
-            onClick={() => { 
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={step === 'identity' || (!!existingOrg && step === 'connect')}
+            onClick={() => {
               if (step === 'connect') setStep('identity')
               else if (step === 'review') setStep('connect')
-              setError(null) 
+              setError(null)
             }}
           >
             ← Back

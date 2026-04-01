@@ -79,6 +79,7 @@ export const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
   .split(",")
   .map((v) => v.trim())
   .filter(Boolean);
+export const ALLOW_ALL_ORIGINS = process.env.ALLOW_ALL_ORIGINS === "true";
 
 // ---------------------------------------------------------------------------
 // Production static file serving
